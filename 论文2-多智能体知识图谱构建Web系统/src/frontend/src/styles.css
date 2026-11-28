@@ -1,0 +1,46 @@
+:root {
+  --ink: #1f2a37;
+  --muted: #6b7785;
+  --line: #e4e8ee;
+  --bg: #f4f6f9;
+  --brand: #2f5d8a;
+  --brand-dark: #1e3f61;
+  --accent: #c8792b;
+}
+html, body, #app { height: 100%; margin: 0; }
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font-size: 14px;
+}
+.page { padding: 20px 24px 32px; }
+.page-title { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+.page-desc { color: var(--muted); margin: 0 0 18px; font-size: 13px; }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
+.panel + .panel { margin-top: 16px; }
+.panel-title { font-weight: 600; margin: 0 0 12px; font-size: 15px; display: flex; align-items: center; justify-content: space-between; }
+.muted { color: var(--muted); }
+.row { display: flex; gap: 16px; }
+.row > .grow { flex: 1; min-width: 0; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.stat { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
+.stat .num { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat .label { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.triple { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; }
+.triple b { color: var(--brand); font-weight: 600; }
+.evidence { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.el-table { --el-table-header-bg-color: #f7f9fb; }
+
+/* Element Plus 主色改为系统的品牌色 */
+:root {
+  --el-color-primary: #2f5d8a;
+  --el-color-primary-light-3: #6d8dad;
+  --el-color-primary-light-5: #97aec5;
+  --el-color-primary-light-7: #c1cedc;
+  --el-color-primary-light-8: #d5dfe8;
+  --el-color-primary-light-9: #eaeff3;
+  --el-color-primary-dark-2: #264a6e;
+}
+.label-row { display: flex; justify-content: space-between; align-items: center; width: 100%; }

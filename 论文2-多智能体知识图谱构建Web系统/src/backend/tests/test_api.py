@@ -169,6 +169,8 @@ def test_task_validation_and_upload(client):
 
 def test_schema_management_and_permissions(client):
     h = login(client)
+    # 内置 Schema 入库时已补全默认字段，前端可以直接使用
+    assert all({"examples", "guidelines", "language"} <= set(s["content"]) for s in client.get("/api/schemas", headers=h).json())
     custom = {"name": "测试", "language": "zh", "entity_types": [{"name": "人物"}],
               "relation_types": [{"name": "朋友", "domain": ["人物"], "range": ["人物"], "symmetric": True}]}
     created = client.post("/api/schemas", headers=h, json=custom)

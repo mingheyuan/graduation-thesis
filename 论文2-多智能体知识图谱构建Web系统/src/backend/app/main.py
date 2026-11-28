@@ -18,6 +18,7 @@ from .config import PROJECT_ROOT, Settings, get_settings
 from .db.database import Database
 from .graph.base import GraphStore
 from .graph.memory import MemoryGraphStore
+from .kg.models import KGSchema
 from .llm.client import LLMClient
 from .security import hash_password
 from .services.builder import BuildService
@@ -38,7 +39,8 @@ def make_store(settings: Settings) -> GraphStore:
 def seed(db: Database, settings: Settings) -> None:
     """首次启动：写入内置 Schema，创建管理员账号。"""
     for path in sorted(BUILTIN_DIR.glob("*.json")):
-        content = json.loads(path.read_text(encoding="utf-8"))
+        # 经数据模型校验并补全默认字段后再入库
+        content = KGSchema.model_validate(json.loads(path.read_text(encoding="utf-8"))).model_dump()
         if db.get_schema_by_name(content["name"]) is None:
             db.save_schema(content, builtin=True)
     if db.get_user(settings.admin_username) is None:

@@ -290,6 +290,6 @@ class AuditAgent:
             if len(tails) > 1 or conflict_existing:
                 for t in items:
                     t.status = "pending"
-                    others = [bb.node(x).name for x in tails if x != t.tail_id] + [e["name"] for e in conflict_existing]
+                    others = sorted(bb.node(x).name for x in tails if x != t.tail_id) + [e["name"] for e in conflict_existing]
                     t.reason = f"函数型关系取值冲突（另有：{'、'.join(others)}）。" + t.reason
                     bb.bump("audit_conflicts")
