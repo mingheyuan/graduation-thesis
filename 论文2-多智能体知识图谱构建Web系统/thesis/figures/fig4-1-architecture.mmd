@@ -1,0 +1,22 @@
+flowchart TB
+    subgraph L1["表现层：Vue 3 单页应用"]
+        direction LR
+        U1["图谱构建"] ~~~ U2["图谱可视化"] ~~~ U3["图谱查询"] ~~~ U4["知识管理"] ~~~ U5["审核中心"]
+    end
+    subgraph L2["服务层：FastAPI"]
+        direction LR
+        S1["REST 接口<br/>SSE 进度推送"] ~~~ S2["认证鉴权"] ~~~ S3["构建任务服务"] ~~~ S4["图谱问答服务"]
+    end
+    subgraph L3["智能体层"]
+        direction LR
+        CO["协调器"] --> EA["实体抽取<br/>智能体"] --> RA["关系抽取<br/>智能体"] --> FA["知识融合<br/>智能体"] --> AA["知识审核<br/>智能体"]
+        BB[("黑板<br/>共享数据与消息")] ~~~ LLM["大模型客户端<br/>缓存 · 重试"]
+    end
+    subgraph L4["数据层与外部服务"]
+        direction LR
+        G[("Neo4j<br/>图数据库")] ~~~ DB[("SQLite<br/>业务库")] ~~~ EXT["大模型服务<br/>OpenAI 兼容接口"]
+    end
+    L1 <-->|"HTTP / JSON"| L2
+    L2 -->|"提交任务 · 读取结果"| L3
+    L3 -->|"查询已有知识 · 写入图谱 · 调用模型"| L4
+    L2 -->|"图查询 · 业务数据读写"| L4

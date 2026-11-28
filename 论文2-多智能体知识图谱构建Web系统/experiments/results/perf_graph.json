@@ -1,0 +1,50 @@
+{
+ "entities": 10000,
+ "relations": 30000,
+ "seed": 42,
+ "repeat": 100,
+ "backend": "Neo4j 5 Community (Docker, heap 384m)",
+ "note": "进程内调用 FastAPI 接口，时间含鉴权、查询与序列化",
+ "results": {
+  "统计概览 /graph/stats": {
+   "median_ms": 50.3,
+   "p95_ms": 87.7,
+   "max_ms": 111.6
+  },
+  "实体检索（关键字） /graph/entities": {
+   "median_ms": 18.3,
+   "p95_ms": 34.8,
+   "max_ms": 65.9
+  },
+  "实体详情 /graph/entities/{id}": {
+   "median_ms": 14.6,
+   "p95_ms": 24.6,
+   "max_ms": 186.7
+  },
+  "1 跳邻域 /graph/neighbors": {
+   "median_ms": 13.6,
+   "p95_ms": 24.4,
+   "max_ms": 88.1
+  },
+  "2 跳邻域 /graph/neighbors": {
+   "median_ms": 17.5,
+   "p95_ms": 25.9,
+   "max_ms": 74.2
+  },
+  "最短路径 /graph/path": {
+   "median_ms": 15.9,
+   "p95_ms": 23.9,
+   "max_ms": 32.7
+  },
+  "三元组查询 /graph/relations": {
+   "median_ms": 18.9,
+   "p95_ms": 31.3,
+   "max_ms": 43.0
+  },
+  "子图（200 节点） /graph/subgraph": {
+   "median_ms": 81.5,
+   "p95_ms": 102.4,
+   "max_ms": 134.2
+  }
+ }
+}

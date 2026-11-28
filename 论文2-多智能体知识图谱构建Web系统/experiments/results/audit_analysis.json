@@ -1,0 +1,20 @@
+{
+ "conll04": {
+  "rejected_not_in_gold": 45,
+  "rejected_in_gold": 10,
+  "revised_in_gold": 2,
+  "revised_not_in_gold": 2,
+  "feedback_in_gold": 0,
+  "feedback_not_in_gold": 8,
+  "rejection_precision": 0.8182
+ },
+ "duie": {
+  "rejected_not_in_gold": 135,
+  "rejected_in_gold": 68,
+  "revised_in_gold": 12,
+  "revised_not_in_gold": 26,
+  "feedback_in_gold": 8,
+  "feedback_not_in_gold": 11,
+  "rejection_precision": 0.665
+ }
+}
