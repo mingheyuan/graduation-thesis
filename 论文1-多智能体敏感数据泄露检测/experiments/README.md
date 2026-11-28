@@ -18,10 +18,10 @@
 | --- | --- |
 | `test_summary.json`、`dev_summary.json` | 各方案的汇总指标，含按用例类型、拓扑、通道、场景、是否改写的分组结果，以及大模型用量 |
 | `test_<方案>.cases.jsonl`、`dev_<方案>.cases.jsonl` | 逐用例原始结果：每个事件的期望处置、实际处置、耗时、大模型调用次数；用例级的识别、误报、残留、任务完成判定 |
-| `test_run.log`、`dev_run.log` | 评测运行的终端输出 |
+| `test_run.txt`、`dev_run.txt` | 评测运行的终端输出 |
 | `tables.md` | 论文第 6 章所有表格的数据来源 |
 | `ner_eval.json` | CRF 实体识别器的留出评测 |
-| `live_<配置>.jsonl`、`live_summary.json`、`live_run.log` | 在线模式的逐次运行记录（含每个事件的原始输出、处置、送达内容）与汇总 |
+| `live_<配置>.jsonl`、`live_summary.json`、`live_run.txt` | 在线模式的逐次运行记录（含每个事件的原始输出、处置、送达内容）与汇总 |
 
 方案名与论文中名称的对应：`rule_only` 基线一仅规则；`model_only` 基线二仅模型；`model_only_nohist` 不带历史轨迹的仅模型；`rule_policy`、`rule_ner`、`rule_ner_policy` 消融；`no_llm` 无大模型的完整系统；`full_lexgate` 完整系统（词典门控）；`full` 完整系统；`no_guard` 不设防。
 
