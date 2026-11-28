@@ -21,7 +21,7 @@ from ..schema import load_cases
 from ..sim.bus import replay
 from .metrics import breakdown, case_outcome, summarize
 
-ALL = ["no_guard", "rule_only", "model_only", "rule_policy", "rule_ner", "rule_ner_policy", "no_llm", "full_lexgate", "full"]
+ALL = ["no_guard", "rule_only", "model_only", "model_only_nohist", "rule_policy", "rule_ner", "rule_ner_policy", "no_llm", "full_lexgate", "full"]
 NEED_LLM = {"model_only", "model_only_nohist", "full", "full_lexgate"}
 
 

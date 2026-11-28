@@ -32,7 +32,7 @@ python -m pytest -q tests          # 26 项测试，约 1 秒
 
 ```bash
 cd src
-python -m mas_dlp.eval.run --split test --methods all     # 9 个方案，约 1 分钟
+python -m mas_dlp.eval.run --split test --methods all     # 10 个方案，读缓存约 10 秒
 cd ..
 python experiments/make_tables.py     # 生成 experiments/results/tables.md
 python experiments/make_figures.py    # 生成 experiments/figures/*.png
@@ -52,7 +52,7 @@ cd src && python -m mas_dlp.eval.run --split dev --methods rule_only rule_ner_po
 cd src
 python -m mas_dlp.datagen.generate --seed 20261129     # 生成用例，确定性，不需要密钥
 python -m mas_dlp.datagen.paraphrase --seed 20261129   # 改写测试用例；读缓存，不需要密钥
-python -m mas_dlp.detect.ner_train --seed 20261129     # 训练 CRF 实体识别器，约 25 秒
+python -m mas_dlp.detect.ner_train --seed 20261129     # 训练 CRF 实体识别器，约 23 秒
 python -m mas_dlp.sim.live --runs 4                    # 在线模式；读缓存
 ```
 
@@ -93,7 +93,7 @@ python scripts/errors.py test full miss                                      # �
 | 分级处置并评估处置后任务能否完成 | 放行、脱敏改写、降级摘要、阻断、转人工确认；报告任务完成率与安全完成率 |
 | 3–5 个角色智能体的模拟场景，合成用例集 | 招聘简历流转、客服工单处理两个场景；每条用例 3–5 个智能体；全部数据为程序合成 |
 | 不少于 300 条用例上报告识别率、误报率、端到端时延、任务完成率，并与仅规则、仅模型对比 | 测试集 492 条；另有逐层消融与在线模式验证 |
-| 文献不少于 20 篇、外文不少于三分之一 | 50 条，其中外文 33 篇，逐条核实 |
+| 文献不少于 20 篇、外文不少于三分之一 | 50 条，其中外文 36 篇，逐条核实 |
 
 ## 约束的落实
 
