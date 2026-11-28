@@ -1,0 +1,1093 @@
+{
+  "name": "redocred",
+  "description": "Re-DocRED 数据集的 Schema：维基百科文档中的 96 种 Wikidata 关系",
+  "language": "en",
+  "entity_types": [
+    {
+      "name": "PER",
+      "description": "a person"
+    },
+    {
+      "name": "ORG",
+      "description": "an organization: company, institution, government body, band, team, political party, etc."
+    },
+    {
+      "name": "LOC",
+      "description": "a geographic location: country, region, city, river, mountain, etc."
+    },
+    {
+      "name": "TIME",
+      "description": "a date, year or time period"
+    },
+    {
+      "name": "NUM",
+      "description": "a number or quantity"
+    },
+    {
+      "name": "MISC",
+      "description": "other named things: works of art, songs, albums, books, films, events, awards, languages, products, etc."
+    }
+  ],
+  "relation_types": [
+    {
+      "name": "located in the administrative territorial entity",
+      "description": "the item is located on the territory of the following administrative entity. Use P276 for specifying locations that are non-administrative places and for items about events. Use P1382 if the item falls only partially into the administrative entity",
+      "domain": [
+        "LOC",
+        "ORG"
+      ],
+      "range": [
+        "LOC"
+      ]
+    },
+    {
+      "name": "country",
+      "description": "sovereign state that this subject item is in (not to be used for human beings)",
+      "domain": [
+        "LOC",
+        "ORG",
+        "MISC"
+      ],
+      "range": [
+        "LOC"
+      ]
+    },
+    {
+      "name": "country of citizenship",
+      "description": "the object is a country that recognizes the subject as its citizen",
+      "domain": [
+        "PER"
+      ],
+      "range": [
+        "LOC"
+      ]
+    },
+    {
+      "name": "contains the administrative territorial entity",
+      "description": "(list of) direct subdivisions of an administrative territorial entity",
+      "domain": [
+        "LOC"
+      ],
+      "range": [
+        "LOC"
+      ]
+    },
+    {
+      "name": "notable work",
+      "description": "notable scientific, artistic or literary work, or other work of significance among subject's works",
+      "domain": [
+        "PER",
+        "ORG"
+      ],
+      "range": [
+        "MISC",
+        "PER"
+      ]
+    },
+    {
+      "name": "has part(s)",
+      "description": "part of this subject; inverse property of \"part of\" (P361). See also \"has parts of the class\" (P2670).",
+      "domain": [
+        "ORG",
+        "MISC",
+        "LOC"
+      ],
+      "range": [
+        "MISC",
+        "PER",
+        "LOC",
+        "ORG"
+      ]
+    },
+    {
+      "name": "part of",
+      "description": "object of which the subject is a part (as directly as possible); inverse property of \"has part\" (P527, see also \"has parts of the class\" (P2670))",
+      "domain": [
+        "PER",
+        "LOC",
+        "MISC",
+        "ORG"
+      ],
+      "range": [
+        "ORG",
+        "MISC",
+        "LOC"
+      ]
+    },
+    {
+      "name": "performer",
+      "description": "actor, musician, band or other performer associated with this role or musical work",
+      "domain": [
+        "MISC",
+        "PER"
+      ],
+      "range": [
+        "PER",
+        "ORG"
+      ]
+    },
+    {
+      "name": "publication date",
+      "description": "date or point in time when a work or product was first published or released",
+      "domain": [
+        "MISC"
+      ],
+      "range": [
+        "TIME"
+      ]
+    },
+    {
+      "name": "member of",
+      "description": "organization, club or musical group to which the subject belongs. Do not use for membership in ethnic or social groups, nor for holding a political position, such as a member of parliament (use P39 for that)",
+      "domain": [
+        "PER",
+        "LOC"
+      ],
+      "range": [
+        "ORG"
+      ]
+    },
+    {
+      "name": "applies to jurisdiction",
+      "description": "the item (institution, law, public office, public register, etc) or statement belongs to or has power over or applies to the value (a territorial jurisdiction: a country, state, municipality, etc)",
+      "domain": [
+        "PER",
+        "ORG",
+        "MISC"
+      ],
+      "range": [
+        "LOC"
+      ]
+    },
+    {
+      "name": "date of birth",
+      "description": "date on which the subject was born",
+      "domain": [
+        "PER"
+      ],
+      "range": [
+        "TIME"
+      ]
+    },
+    {
+      "name": "participant",
+      "description": "person, group of people or organization (object) that actively takes/took part in an event or process (subject). Preferably qualify with \"object has role\" (P3831). Use P1923 for participants that are teams.",
+      "domain": [
+        "MISC"
+      ],
+      "range": [
+        "PER",
+        "ORG",
+        "LOC"
+      ]
+    },
+    {
+      "name": "participant in",
+      "description": "event in which a person, organization or creative work was/is a participant; inverse of P710 or P1923",
+      "domain": [
+        "PER",
+        "ORG",
+        "LOC"
+      ],
+      "range": [
+        "MISC"
+      ]
+    },
+    {
+      "name": "date of death",
+      "description": "date on which the subject died",
+      "domain": [
+        "PER"
+      ],
+      "range": [
+        "TIME"
+      ]
+    },
+    {
+      "name": "country of origin",
+      "description": "country of origin of this item (creative work, food, phrase, product, etc.)",
+      "domain": [
+        "MISC"
+      ],
+      "range": [
+        "LOC"
+      ]
+    },
+    {
+      "name": "record label",
+      "description": "brand and trademark associated with the marketing of subject music recordings and music videos",
+      "domain": [
+        "MISC",
+        "PER",
+        "ORG"
+      ],
+      "range": [
+        "ORG"
+      ]
+    },
+    {
+      "name": "cast member",
+      "description": "actor in the subject production [use \"character role\" (P453) and/or \"name of the character role\" (P4633) as qualifiers] [use \"voice actor\" (P725) for voice-only role] - [use \"recorded participant\" (P11108) for non-fiction productions]",
+      "domain": [
+        "MISC"
+      ],
+      "range": [
+        "PER"
+      ]
+    },
+    {
+      "name": "inception",
+      "description": "time when an entity begins to exist; for date of official opening use P1619",
+      "domain": [
+        "ORG",
+        "LOC",
+        "MISC"
+      ],
+      "range": [
+        "TIME"
+      ]
+    },
+    {
+      "name": "continent",
+      "description": "continent of which the subject is a part",
+      "domain": [
+        "LOC"
+      ],
+      "range": [
+        "LOC"
+      ]
+    },
+    {
+      "name": "sibling",
+      "description": "the subject and the object have at least one common parent (brother, sister, etc. including half-siblings); use \"relative\" (P1038) for siblings-in-law (brother-in-law, sister-in-law, etc.) and step-siblings (step-brothers, step-sisters, etc.)",
+      "domain": [
+        "PER"
+      ],
+      "range": [
+        "PER"
+      ]
+    },
+    {
+      "name": "child",
+      "description": "subject has object as child. Do not use for stepchildren—use \"relative\" (P1038), qualified with \"kinship to subject\" (P1039)",
+      "domain": [
+        "PER"
+      ],
+      "range": [
+        "PER"
+      ]
+    },
+    {
+      "name": "place of birth",
+      "description": "most specific known birth location of a person, animal or fictional character",
+      "domain": [
+        "PER"
+      ],
+      "range": [
+        "LOC"
+      ]
+    },
+    {
+      "name": "present in work",
+      "description": "this (fictional or fictionalized) entity, place, or person appears in that work as part of the narration (use P2860 for works citing other works, P361/P1433 for works being part of other works, P1343 for entities described in non-fictional accounts)",
+      "domain": [
+        "PER"
+      ],
+      "range": [
+        "MISC"
+      ]
+    },
+    {
+      "name": "spouse",
+      "description": "the subject has the object as their spouse (husband, wife, partner, etc.). Use \"unmarried partner\" (P451) for non-married companions",
+      "domain": [
+        "PER"
+      ],
+      "range": [
+        "PER"
+      ]
+    },
+    {
+      "name": "participated in conflict",
+      "description": "battles, wars or other military engagements in which the person or item participated",
+      "domain": [
+        "PER",
+        "ORG",
+        "MISC"
+      ],
+      "range": [
+        "MISC"
+      ]
+    },
+    {
+      "name": "follows",
+      "description": "immediately prior item in a series of which the subject is a part, preferably use as qualifier of P179 [if the subject has replaced the preceding item, e.g. political offices, use \"replaces\" (P1365)]",
+      "domain": [
+        "MISC",
+        "ORG",
+        "LOC"
+      ],
+      "range": [
+        "MISC",
+        "ORG",
+        "LOC"
+      ]
+    },
+    {
+      "name": "followed by",
+      "description": "immediately following item in a series of which the subject is a part, preferably use as qualifier of P179 [if the subject has been replaced, e.g. political offices, use \"replaced by\" (P1366)]",
+      "domain": [
+        "MISC",
+        "ORG",
+        "LOC"
+      ],
+      "range": [
+        "MISC",
+        "ORG",
+        "LOC"
+      ]
+    },
+    {
+      "name": "educated at",
+      "description": "educational institution attended by subject",
+      "domain": [
+        "PER"
+      ],
+      "range": [
+        "ORG",
+        "LOC"
+      ]
+    },
+    {
+      "name": "author",
+      "description": "main creator(s) of a written work (use on works, not humans); use P2093 (author name string) when Wikidata item is unknown or does not exist",
+      "domain": [
+        "MISC"
+      ],
+      "range": [
+        "PER"
+      ]
+    },
+    {
+      "name": "father",
+      "description": "male parent of the subject. For stepfather, use \"stepparent\" (P3448)",
+      "domain": [
+        "PER"
+      ],
+      "range": [
+        "PER"
+      ]
+    },
+    {
+      "name": "platform",
+      "description": "platform for which a work was developed or released, or the specific platform version of a software product",
+      "domain": [
+        "MISC"
+      ],
+      "range": [
+        "MISC"
+      ]
+    },
+    {
+      "name": "located in or next to body of water",
+      "description": "body of water on or next to which a place is located",
+      "domain": [
+        "LOC"
+      ],
+      "range": [
+        "LOC"
+      ]
+    },
+    {
+      "name": "employer",
+      "description": "person or organization for which the subject works or worked",
+      "domain": [
+        "PER"
+      ],
+      "range": [
+        "ORG"
+      ]
+    },
+    {
+      "name": "creator",
+      "description": "maker of this creative work or other object (where no more specific property exists)",
+      "domain": [
+        "PER",
+        "MISC"
+      ],
+      "range": [
+        "PER",
+        "ORG"
+      ]
+    },
+    {
+      "name": "member of political party",
+      "description": "the political party of which a person is or has been a member or otherwise affiliated",
+      "domain": [
+        "PER"
+      ],
+      "range": [
+        "ORG"
+      ]
+    },
+    {
+      "name": "developer",
+      "description": "organization or person that developed the item",
+      "domain": [
+        "MISC"
+      ],
+      "range": [
+        "ORG",
+        "PER"
+      ]
+    },
+    {
+      "name": "owned by",
+      "description": "owner of the subject",
+      "domain": [
+        "ORG",
+        "MISC",
+        "LOC"
+      ],
+      "range": [
+        "ORG"
+      ]
+    },
+    {
+      "name": "member of sports team",
+      "description": "sports teams or clubs that the subject represents or represented",
+      "domain": [
+        "PER"
+      ],
+      "range": [
+        "ORG"
+      ]
+    },
+    {
+      "name": "characters",
+      "description": "characters which appear in this item (like plays, operas, operettas, books, comics, films, TV series, video games)",
+      "domain": [
+        "MISC"
+      ],
+      "range": [
+        "PER"
+      ]
+    },
+    {
+      "name": "head of government",
+      "description": "head of the executive power of this town, city, municipality, state, country, or other governmental body",
+      "domain": [
+        "LOC"
+      ],
+      "range": [
+        "PER"
+      ]
+    },
+    {
+      "name": "languages spoken, written or signed",
+      "description": "language(s) that a person or a people speaks, writes or signs, including the native language(s)",
+      "domain": [
+        "PER"
+      ],
+      "range": [
+        "MISC",
+        "LOC"
+      ]
+    },
+    {
+      "name": "religion or worldview",
+      "description": "religion of a person, organization or religious building, or associated with this subject",
+      "domain": [
+        "PER",
+        "ORG",
+        "LOC"
+      ],
+      "range": [
+        "ORG",
+        "LOC"
+      ]
+    },
+    {
+      "name": "league or competition",
+      "description": "league or competition in which team or player has played, or in which an event occurs",
+      "domain": [
+        "ORG"
+      ],
+      "range": [
+        "ORG",
+        "MISC"
+      ]
+    },
+    {
+      "name": "director",
+      "description": "director(s) of film, TV-series, stageplay, video game or similar",
+      "domain": [
+        "MISC"
+      ],
+      "range": [
+        "PER"
+      ]
+    },
+    {
+      "name": "award received",
+      "description": "award or recognition received by a person, organization or creative work",
+      "domain": [
+        "PER",
+        "MISC"
+      ],
+      "range": [
+        "MISC"
+      ]
+    },
+    {
+      "name": "location",
+      "description": "location of the object, structure or event; use P131 to indicate the containing administrative entity, P8138 for statistical entities, or P706 for geographic entities; use P7153 for locations associated with the object",
+      "domain": [
+        "MISC"
+      ],
+      "range": [
+        "LOC"
+      ]
+    },
+    {
+      "name": "legislative body",
+      "description": "legislative body governing this entity; political institution with elected representatives, such as a parliament/legislature or council",
+      "domain": [
+        "LOC"
+      ],
+      "range": [
+        "ORG"
+      ]
+    },
+    {
+      "name": "publisher",
+      "description": "organization or person responsible for publishing a work, such as a book, periodical, printed music, podcast, game or software",
+      "domain": [
+        "MISC"
+      ],
+      "range": [
+        "ORG",
+        "MISC"
+      ]
+    },
+    {
+      "name": "located in/on physical feature",
+      "description": "located on the specified (geo)physical feature. Should not be used when the value is only political/administrative (P131) or a mountain range (P4552). Use P206 for things in/on bodies of water.",
+      "domain": [
+        "LOC"
+      ],
+      "range": [
+        "LOC"
+      ]
+    },
+    {
+      "name": "head of state",
+      "description": "official with the highest formal authority in a country/state",
+      "domain": [
+        "LOC"
+      ],
+      "range": [
+        "PER"
+      ]
+    },
+    {
+      "name": "place of death",
+      "description": "most specific known (e.g. city instead of country, or hospital instead of city) death location of a person, animal or fictional character",
+      "domain": [
+        "PER"
+      ],
+      "range": [
+        "LOC"
+      ]
+    },
+    {
+      "name": "official language",
+      "description": "language designated as official by this item",
+      "domain": [
+        "LOC"
+      ],
+      "range": [
+        "MISC",
+        "LOC"
+      ]
+    },
+    {
+      "name": "original broadcaster",
+      "description": "network(s) or service(s) that originally broadcast a radio or television program",
+      "domain": [
+        "MISC"
+      ],
+      "range": [
+        "ORG",
+        "MISC"
+      ]
+    },
+    {
+      "name": "headquarters location",
+      "description": "city or town where an organization's headquarters is or has been situated. Use P276 qualifier for specific building",
+      "domain": [
+        "ORG",
+        "LOC",
+        "MISC"
+      ],
+      "range": [
+        "LOC"
+      ]
+    },
+    {
+      "name": "producer",
+      "description": "person(s) who produced the film, musical work, theatrical production, etc. (for film, this does not include executive producers, associate producers, etc.) [for production company, use P272, video games - use P178]",
+      "domain": [
+        "MISC"
+      ],
+      "range": [
+        "PER"
+      ]
+    },
+    {
+      "name": "part of the series",
+      "description": "series which contains the subject",
+      "domain": [
+        "MISC"
+      ],
+      "range": [
+        "MISC"
+      ]
+    },
+    {
+      "name": "genre",
+      "description": "creative work's genre or an artist's field of work (P101). Use main subject (P921) to relate creative works to their topic",
+      "domain": [
+        "PER",
+        "MISC",
+        "ORG"
+      ],
+      "range": [
+        "MISC"
+      ]
+    },
+    {
+      "name": "screenwriter",
+      "description": "person(s) who wrote the script for subject item",
+      "domain": [
+        "MISC"
+      ],
+      "range": [
+        "PER"
+      ]
+    },
+    {
+      "name": "child organization or unit",
+      "description": "child organization/unit of an org./unit; usually a fully owned separate org.; for non-independent sub-units, see org. division (P199); opposite of parent org./unit (P749); use instance of (P31) to distinguish org. (Q43229) and org. unit (Q10387680)",
+      "domain": [
+        "ORG"
+      ],
+      "range": [
+        "ORG",
+        "MISC"
+      ]
+    },
+    {
+      "name": "parent organization or unit",
+      "description": "parent organization or unit of an organization or unit, opposite of child organization or unit (P355); use instance of (P31) to distinguish organization (Q43229) and organization unit (Q10387680)",
+      "domain": [
+        "ORG",
+        "MISC"
+      ],
+      "range": [
+        "ORG"
+      ]
+    },
+    {
+      "name": "instance of",
+      "description": "type to which this subject corresponds/belongs. Different from P279 (subclass of); for example: K2 is an instance of mountain; volcano is a subclass of mountain",
+      "domain": [
+        "MISC",
+        "ORG",
+        "LOC"
+      ],
+      "range": [
+        "MISC",
+        "ORG",
+        "LOC"
+      ]
+    },
+    {
+      "name": "start time",
+      "description": "time an entity begins to exist or a statement starts being valid",
+      "domain": [
+        "MISC"
+      ],
+      "range": [
+        "TIME"
+      ]
+    },
+    {
+      "name": "founder",
+      "description": "founder or co-founder of this organization, religion, place or entity",
+      "domain": [
+        "ORG",
+        "MISC",
+        "LOC",
+        "PER"
+      ],
+      "range": [
+        "PER"
+      ]
+    },
+    {
+      "name": "work location",
+      "description": "location where persons or organisations were actively participating in employment, business or other work",
+      "domain": [
+        "PER"
+      ],
+      "range": [
+        "LOC",
+        "ORG"
+      ]
+    },
+    {
+      "name": "mouth of the watercourse",
+      "description": "the body of water to which the watercourse drains",
+      "domain": [
+        "LOC"
+      ],
+      "range": [
+        "LOC"
+      ]
+    },
+    {
+      "name": "operator",
+      "description": "person, profession, organization or entity that operates the equipment, facility, or service",
+      "domain": [
+        "LOC",
+        "MISC",
+        "ORG"
+      ],
+      "range": [
+        "ORG"
+      ]
+    },
+    {
+      "name": "military branch",
+      "description": "branch to which this military unit, award, office, or person belongs, e.g. Royal Navy",
+      "domain": [
+        "PER",
+        "ORG"
+      ],
+      "range": [
+        "ORG"
+      ]
+    },
+    {
+      "name": "point in time",
+      "description": "date something took place, existed or a statement was true; for providing time use the \"refine date\" property (P4241)",
+      "domain": [
+        "MISC",
+        "LOC"
+      ],
+      "range": [
+        "TIME"
+      ]
+    },
+    {
+      "name": "dissolved, abolished or demolished",
+      "description": "point in time at which the subject (organisation, building) ceased to exist; see \"date of official closure\" (P3999) for closing a facility, \"service retirement\" (P730) for retiring equipment, \"discontinued date\" (P2669) for stopping a product",
+      "domain": [
+        "ORG",
+        "LOC",
+        "MISC"
+      ],
+      "range": [
+        "TIME"
+      ]
+    },
+    {
+      "name": "capital",
+      "description": "seat of government of a country, province, state or other type of administrative territorial entity",
+      "domain": [
+        "LOC"
+      ],
+      "range": [
+        "LOC"
+      ]
+    },
+    {
+      "name": "capital of",
+      "description": "country, state, department, canton or other administrative division of which the municipality is the governmental seat",
+      "domain": [
+        "LOC"
+      ],
+      "range": [
+        "LOC"
+      ]
+    },
+    {
+      "name": "basin country",
+      "description": "country that have drainage to/from or border the body of water",
+      "domain": [
+        "LOC"
+      ],
+      "range": [
+        "LOC"
+      ]
+    },
+    {
+      "name": "composer",
+      "description": "person(s) who wrote the music [for lyricist, use \"lyrics by\" (P676)]",
+      "domain": [
+        "MISC"
+      ],
+      "range": [
+        "PER"
+      ]
+    },
+    {
+      "name": "mother",
+      "description": "female parent of the subject. For stepmother, use \"stepparent\" (P3448)",
+      "domain": [
+        "PER"
+      ],
+      "range": [
+        "PER"
+      ]
+    },
+    {
+      "name": "ethnic group",
+      "description": "subject's ethnicity (consensus is that a VERY high standard of proof is needed for this field to be used. In general this means 1) the subject claims it themselves, or 2) it is widely agreed on by scholars, or 3) is fictional and portrayed as such)",
+      "domain": [
+        "LOC",
+        "PER"
+      ],
+      "range": [
+        "LOC",
+        "ORG",
+        "MISC"
+      ]
+    },
+    {
+      "name": "production company",
+      "description": "company that produced this film, audio or performing arts work",
+      "domain": [
+        "MISC"
+      ],
+      "range": [
+        "ORG"
+      ]
+    },
+    {
+      "name": "subclass of",
+      "description": "this item is a subclass (subset) of that item; ALL instances of this item are instances of that item; different from P31 (instance of), e.g.: volcano is a subclass of mountain; Everest is an instance of mountain",
+      "domain": [
+        "MISC",
+        "ORG"
+      ],
+      "range": [
+        "MISC",
+        "ORG",
+        "LOC"
+      ]
+    },
+    {
+      "name": "chairperson",
+      "description": "presiding member of an organization, group or body",
+      "domain": [
+        "ORG"
+      ],
+      "range": [
+        "PER"
+      ]
+    },
+    {
+      "name": "manufacturer",
+      "description": "(main or final) manufacturer or producer of this product",
+      "domain": [
+        "MISC"
+      ],
+      "range": [
+        "ORG"
+      ]
+    },
+    {
+      "name": "parent taxon",
+      "description": "closest parent taxon of the taxon in question",
+      "domain": [
+        "MISC",
+        "LOC"
+      ],
+      "range": [
+        "MISC"
+      ]
+    },
+    {
+      "name": "original language of film or TV show",
+      "description": "language in which a film or a performance work was originally created. Deprecated for written works and songs; use P407 (\"language of work or name\") instead.",
+      "domain": [
+        "MISC"
+      ],
+      "range": [
+        "MISC",
+        "LOC"
+      ]
+    },
+    {
+      "name": "end time",
+      "description": "moment when an entity ceases to exist and a statement stops being entirely valid or no longer be true",
+      "domain": [
+        "MISC"
+      ],
+      "range": [
+        "TIME"
+      ]
+    },
+    {
+      "name": "location of formation",
+      "description": "location where a group or organization was formed",
+      "domain": [
+        "ORG"
+      ],
+      "range": [
+        "LOC"
+      ]
+    },
+    {
+      "name": "replaces",
+      "description": "person, state or item replaced. Use \"structure replaces\" (P1398) for structures. Use \"follows\" (P155) if the previous item was not replaced or predecessor and successor are identical",
+      "domain": [
+        "LOC",
+        "ORG",
+        "MISC"
+      ],
+      "range": [
+        "LOC",
+        "ORG",
+        "MISC"
+      ]
+    },
+    {
+      "name": "replaced by",
+      "description": "other person or item which continues the item by replacing it in its role. Use P156 (\"followed by\") if the item is not replaced nor identical, but adds to the series (e.g. books in a series)",
+      "domain": [
+        "LOC",
+        "ORG",
+        "MISC"
+      ],
+      "range": [
+        "LOC",
+        "ORG",
+        "MISC"
+      ]
+    },
+    {
+      "name": "narrative location",
+      "description": "the narrative of the work is set in this location",
+      "domain": [
+        "MISC"
+      ],
+      "range": [
+        "LOC"
+      ]
+    },
+    {
+      "name": "lyricist",
+      "description": "author of song lyrics",
+      "domain": [
+        "MISC"
+      ],
+      "range": [
+        "PER"
+      ]
+    },
+    {
+      "name": "residence",
+      "description": "the place where the person is or has been, resident",
+      "domain": [
+        "PER"
+      ],
+      "range": [
+        "LOC"
+      ]
+    },
+    {
+      "name": "product or material produced",
+      "description": "material or product, including services, produced or provided by an organization, industry, facility, or process",
+      "domain": [
+        "ORG"
+      ],
+      "range": [
+        "MISC",
+        "ORG"
+      ]
+    },
+    {
+      "name": "territory claimed by",
+      "description": "administrative divisions that claim control of a given area",
+      "domain": [
+        "LOC"
+      ],
+      "range": [
+        "LOC",
+        "ORG"
+      ]
+    },
+    {
+      "name": "position held",
+      "description": "subject currently or formerly holds the object position or public office",
+      "domain": [
+        "PER"
+      ],
+      "range": [
+        "MISC",
+        "ORG",
+        "PER",
+        "LOC"
+      ]
+    },
+    {
+      "name": "influenced by",
+      "description": "the subject (person, idea, etc.) was influenced or inspired by this object entity, e.g. \"Heidegger was influenced by Aristotle\"",
+      "domain": [
+        "PER",
+        "MISC"
+      ],
+      "range": [
+        "PER",
+        "MISC"
+      ]
+    },
+    {
+      "name": "twinned administrative body",
+      "description": "twin towns, sister cities, twinned municipalities and other localities that have a partnership or cooperative agreement, either legally or informally acknowledged by their governments",
+      "domain": [
+        "LOC"
+      ],
+      "range": [
+        "LOC"
+      ]
+    },
+    {
+      "name": "separated from",
+      "description": "subject was founded or started by separating from identified object",
+      "domain": [
+        "LOC",
+        "ORG"
+      ],
+      "range": [
+        "LOC",
+        "ORG"
+      ]
+    },
+    {
+      "name": "unemployment rate",
+      "description": "portion of a workforce population that is not employed",
+      "domain": [
+        "LOC"
+      ],
+      "range": [
+        "NUM",
+        "TIME"
+      ]
+    }
+  ],
+  "guidelines": "The text is a tokenized Wikipedia passage (tokens separated by spaces). Copy entity names exactly as they appear. Relations may hold between entities mentioned in different sentences."
+}

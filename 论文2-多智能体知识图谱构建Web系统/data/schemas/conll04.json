@@ -1,0 +1,76 @@
+{
+  "name": "conll04",
+  "description": "CoNLL04 数据集的 Schema：新闻句子中的人物、地点、组织及其关系",
+  "language": "en",
+  "entity_types": [
+    {
+      "name": "Peop",
+      "description": "a person, referred to by name"
+    },
+    {
+      "name": "Loc",
+      "description": "a geographic location: country, state, city, region, mountain, river, and also buildings, venues and other facilities"
+    },
+    {
+      "name": "Org",
+      "description": "an organization: company, government body, agency, party, team, institution, etc."
+    },
+    {
+      "name": "Other",
+      "description": "any other named or numeric expression: date, time, quantity, percentage, money, event, nationality, title of a work, etc."
+    }
+  ],
+  "relation_types": [
+    {
+      "name": "Work_For",
+      "description": "the person works for, is employed by, leads, represents, or is a member/official of the organization",
+      "domain": [
+        "Peop"
+      ],
+      "range": [
+        "Org"
+      ]
+    },
+    {
+      "name": "Kill",
+      "description": "the head person killed (shot dead, assassinated, murdered) the tail person, also when expressed as 'Y's assassin X' or 'X, convicted of killing Y'",
+      "domain": [
+        "Peop"
+      ],
+      "range": [
+        "Peop"
+      ]
+    },
+    {
+      "name": "OrgBased_In",
+      "description": "the organization is based, headquartered or located in the location",
+      "domain": [
+        "Org"
+      ],
+      "range": [
+        "Loc"
+      ]
+    },
+    {
+      "name": "Live_In",
+      "description": "the person lives in, was born in, comes from, is a national/resident of, or holds public office in the location (also when expressed by a modifier, e.g. 'Atlanta businessman X', 'French president X')",
+      "domain": [
+        "Peop"
+      ],
+      "range": [
+        "Loc"
+      ]
+    },
+    {
+      "name": "Located_In",
+      "description": "the head location is geographically inside the tail location",
+      "domain": [
+        "Loc"
+      ],
+      "range": [
+        "Loc"
+      ]
+    }
+  ],
+  "guidelines": "The text is a tokenized news sentence (tokens separated by spaces). Copy entity names exactly as they appear, including the spaces between tokens. A relation counts as expressed in the text when it is stated directly or through an apposition, possessive or modifier (e.g. 'Atlanta businessman Neil Estes' expresses that Neil Estes lives in Atlanta)."
+}
