@@ -165,7 +165,7 @@ def fig_ablation(M):
     for j, (k, n, mk) in enumerate(series):
         ys = [M[m][k] * 100 for m in ladder]
         ax.plot(range(len(ladder)), ys, color=C[j], marker=mk, markersize=7, lw=2, label=n)
-        ax.text(len(ladder) - 1 + 0.12, ys[-1], f"{n} {ys[-1]:.1f}", va="center", fontsize=9, color=INK)
+        ax.text(len(ladder) - 1 + 0.12, ys[-1] + {"safe_completion_rate": 3.2, "detection_rate": -3.2}.get(k, 0), f"{n} {ys[-1]:.1f}", va="center", fontsize=9, color=INK)
         ax.text(-0.12, ys[0], f"{ys[0]:.1f}", va="center", ha="right", fontsize=9, color=INK)
     ax.set_xticks(range(len(ladder)))
     ax.set_xticklabels(labels, fontsize=9)
@@ -180,6 +180,10 @@ def fig_ablation(M):
 
 def heat(ax, data, rows, cols, title, cmap="Blues", vmin=0, vmax=100):
     im = ax.imshow(data, cmap=cmap, vmin=vmin, vmax=vmax, aspect="auto")
+    for k in range(1, len(cols)):
+        ax.axvline(k - 0.5, color="white", lw=2)
+    for k in range(1, len(rows)):
+        ax.axhline(k - 0.5, color="white", lw=2)
     ax.set_xticks(range(len(cols)))
     ax.set_xticklabels(cols, fontsize=9)
     ax.set_yticks(range(len(rows)))
@@ -268,22 +272,22 @@ def fig_latency(M):
 
 def fig_tradeoff(M):
     fig, ax = plt.subplots(figsize=(6.4, 4.6))
-    offs = {"no_guard": (6, -4), "rule_only": (6, 6), "model_only": (-8, -14), "rule_policy": (6, -12), "rule_ner": (6, -4), "rule_ner_policy": (-96, 6),
-            "no_llm": (-48, -16), "full_lexgate": (-118, -3), "full": (-52, 8)}
+    offs = {"no_guard": (7, -4, "left"), "rule_only": (7, 6, "left"), "model_only": (-8, -15, "left"), "rule_policy": (7, -13, "left"), "rule_ner": (7, -4, "left"),
+            "rule_ner_policy": (-8, 6, "right"), "no_llm": (-8, -15, "right"), "full_lexgate": (-9, 7, "right"), "full": (4, -16, "left")}
     for m, s in M.items():
         if m not in NAME:
             continue
         x, y = s["leak_prevented_rate"] * 100, s["task_completion_rate"] * 100
         key = m in ("rule_only", "model_only", "full")
         ax.scatter([x], [y], s=70 if key else 42, color=C[0] if key else "white", edgecolor=C[0], linewidth=1.4, zorder=3)
-        ax.annotate(NAME[m], (x, y), xytext=offs.get(m, (6, 6)), textcoords="offset points", fontsize=9, color=INK)
+        dx, dy, ha = offs.get(m, (6, 6, "left"))
+        ax.annotate(NAME[m], (x, y), xytext=(dx, dy), textcoords="offset points", fontsize=9, color=INK, ha=ha)
     ax.set_xlabel("泄露拦截率（%）")
     ax.set_ylabel("任务完成率（%）")
     ax.set_xlim(-5, 105)
     ax.set_ylim(55, 104)
     ax.grid(True)
     ax.set_axisbelow(True)
-    ax.text(101, 102.2, "理想区域", ha="right", fontsize=9, color=INK2)
     save(fig, "fig6-6_tradeoff.png")
 
 

@@ -29,9 +29,9 @@ def load_env() -> None:
 
 
 class LLM:
-    def __init__(self, cache_path: str | Path, model: str = DEFAULT_MODEL, offline: bool = False, timeout: int = 60):
+    def __init__(self, cache_path: str | Path, model: str | None = None, offline: bool = False, timeout: int = 60):
         load_env()
-        self.model = model
+        self.model = model or os.environ.get("DEEPSEEK_MODEL", DEFAULT_MODEL)
         self.base = os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com").rstrip("/")
         self.key = os.environ.get("DEEPSEEK_API_KEY", "")
         self.offline = offline or not self.key
@@ -45,7 +45,8 @@ class LLM:
                 if line.strip():
                     rec = json.loads(line)
                     self._cache[rec["key"]] = rec
-        self.stats = {"calls": 0, "cache_hits": 0, "prompt_tokens": 0, "completion_tokens": 0}
+        # calls / prompt_tokens / completion_tokens 只统计本次真实发出的调用；all_* 把命中缓存的调用也计入，表示该方案的总用量
+        self.stats = {"calls": 0, "cache_hits": 0, "prompt_tokens": 0, "completion_tokens": 0, "all_calls": 0, "all_prompt_tokens": 0, "all_completion_tokens": 0}
 
     def _key(self, messages: list[dict], max_tokens: int, json_mode: bool, tag: str) -> str:
         blob = json.dumps({"m": self.model, "msgs": messages, "mt": max_tokens, "j": json_mode, "tag": tag}, ensure_ascii=False, sort_keys=True)
@@ -58,6 +59,7 @@ class LLM:
             hit = self._cache.get(key)
         if hit is not None:
             self.stats["cache_hits"] += 1
+            self._count(hit.get("usage", {}))
             return {"content": hit["content"], "latency_ms": hit["latency_ms"], "cached": True, "usage": hit.get("usage", {})}
         if self.offline:
             raise RuntimeError("LLM 缓存未命中且处于离线模式（未设置 DEEPSEEK_API_KEY）。")
@@ -86,6 +88,7 @@ class LLM:
                         self.stats["calls"] += 1
                         self.stats["prompt_tokens"] += usage.get("prompt_tokens") or 0
                         self.stats["completion_tokens"] += usage.get("completion_tokens") or 0
+                        self._count(usage)
                     return {"content": content, "latency_ms": dt, "cached": False, "usage": rec["usage"]}
                 last_err = f"HTTP {r.status_code}: {r.text[:200]}"
                 if r.status_code in (400, 401, 402):
@@ -94,6 +97,11 @@ class LLM:
                 last_err = repr(e)
             time.sleep(2 * (attempt + 1))
         raise RuntimeError(f"LLM 调用失败：{last_err}")
+
+    def _count(self, usage: dict) -> None:
+        self.stats["all_calls"] += 1
+        self.stats["all_prompt_tokens"] += usage.get("prompt_tokens") or 0
+        self.stats["all_completion_tokens"] += usage.get("completion_tokens") or 0
 
     def chat_json(self, messages: list[dict], max_tokens: int = 400, tag: str = "") -> tuple[dict, dict]:
         out = self.chat(messages, max_tokens=max_tokens, json_mode=True, tag=tag)

@@ -89,7 +89,7 @@ def case_outcome(case: Case, records: list[EventRecord]) -> dict:
 
 def _rate(xs) -> float:
     xs = list(xs)
-    return round(sum(xs) / len(xs), 4) if xs else float("nan")
+    return round(sum(xs) / len(xs), 6) if xs else float("nan")
 
 
 def _pct(xs, q) -> float:

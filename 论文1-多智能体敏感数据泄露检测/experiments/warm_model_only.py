@@ -1,5 +1,6 @@
 """预先并发调用“仅模型”基线并把返回落盘缓存；正式评测时命中缓存，耗时取缓存中记录的真实调用耗时。
 用法：python experiments/warm_model_only.py data/cases_test.jsonl [并发数] [最多用例数]
+环境变量 NOHIST=1 时预热“不带历史轨迹”的变体。
 """
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -15,11 +16,14 @@ cases = load_cases(sys.argv[1])
 workers = int(sys.argv[2]) if len(sys.argv) > 2 else 4
 if len(sys.argv) > 3:
     cases = cases[:: max(1, len(cases) // int(sys.argv[3]))][: int(sys.argv[3])]
-llm = LLM(ROOT / "experiments" / "llm_cache" / "model_only.jsonl")
+import os  # noqa: E402
+
+NOHIST = os.environ.get("NOHIST") == "1"
+llm = LLM(ROOT / "experiments" / "llm_cache" / ("model_only_nohist.jsonl" if NOHIST else "model_only.jsonl"))
 
 
 def run(case):
-    g = ModelOnlyGuard(llm)
+    g = ModelOnlyGuard(llm, history=not NOHIST)
     g.start(case.scenario, case.topology, case.agents, case.context)
     out = []
     for e in case.events:
