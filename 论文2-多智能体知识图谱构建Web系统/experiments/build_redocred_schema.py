@@ -26,6 +26,24 @@ ENTITY_TYPES = [
 ]
 
 
+# 根据训练集标注习惯总结的补充约定（对所有被比较的系统相同）
+GUIDELINES = (
+    "The text is a tokenized Wikipedia passage (tokens separated by spaces). Copy entity names exactly as they appear. "
+    "The relations follow Wikidata conventions and are annotated liberally:\n"
+    "- Be exhaustive: cover every pair of listed entities between which a relation holds, including pairs whose "
+    "mentions are in different sentences.\n"
+    "- A nationality adjective (e.g. 'German') is a LOC entity standing for the country. A person described by a "
+    "nationality adjective, or as 'from X' / 'X-born', has 'country of citizenship' X.\n"
+    "- Every place, organization, work or event that the text places in a country has 'country' (or 'country of "
+    "origin' for works).\n"
+    "- A place inside a larger administrative unit (neighbourhood in a city, city in a state, state in a country) "
+    "has 'located in the administrative territorial entity'; the reverse direction is 'contains the administrative "
+    "territorial entity'. Output both directions.\n"
+    "- Inverse relations are both annotated, e.g. 'part of' / 'has part(s)', 'participant' / 'participant in', "
+    "'father' or 'mother' / 'child', 'follows' / 'followed by'."
+)
+
+
 def fetch_wikidata(pids: list[str]) -> dict[str, dict]:
     out = {}
     for i in range(0, len(pids), 40):
@@ -81,8 +99,7 @@ def main() -> None:
         "language": "en",
         "entity_types": [{"name": n, "description": d} for n, d in ENTITY_TYPES],
         "relation_types": relations,
-        "guidelines": "The text is a tokenized Wikipedia passage (tokens separated by spaces). Copy entity names exactly "
-        "as they appear. Relations may hold between entities mentioned in different sentences.",
+        "guidelines": GUIDELINES,
     }
     (ROOT / "data" / "schemas" / "redocred.json").write_text(
         json.dumps(schema, ensure_ascii=False, indent=2), encoding="utf-8"

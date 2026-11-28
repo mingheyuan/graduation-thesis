@@ -1,0 +1,22 @@
+{
+ "seed": 42,
+ "n": 16,
+ "ids": [
+  "train-61",
+  "train-109",
+  "train-429",
+  "train-747",
+  "train-968",
+  "train-983",
+  "train-987",
+  "train-1319",
+  "train-1376",
+  "train-1409",
+  "train-1512",
+  "train-1821",
+  "train-1901",
+  "train-2011",
+  "train-2555",
+  "train-3009"
+ ]
+}

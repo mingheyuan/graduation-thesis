@@ -26,6 +26,7 @@ from app.pipeline.orchestrator import Coordinator
 CONFIGS = {
     "single": BuildOptions(mode="single", fusion=False, audit=False, workers=1),
     "ma_extract": BuildOptions(mode="multi", fusion=False, audit=False, workers=1),
+    "ma_audit_rule": BuildOptions(mode="multi", fusion=False, audit=True, audit_llm=False, feedback=False, workers=1),
     "ma_audit_nofb": BuildOptions(mode="multi", fusion=False, audit=True, feedback=False, workers=1),
     "ma_full": BuildOptions(mode="multi", fusion=False, audit=True, feedback=True, workers=1),
 }
@@ -145,7 +146,8 @@ def main() -> None:
 
     # 配对自助检验：各配置相对单智能体基线、完整系统相对仅抽取
     tests = {}
-    for a, b in [("single", "ma_extract"), ("single", "ma_full"), ("ma_extract", "ma_full"), ("ma_extract", "ma_audit_nofb")]:
+    for a, b in [("single", "ma_extract"), ("single", "ma_full"), ("ma_extract", "ma_full"),
+                 ("ma_extract", "ma_audit_rule"), ("ma_extract", "ma_audit_nofb"), ("ma_audit_nofb", "ma_full")]:
         if a in raw and b in raw:
             tests[f"{b}_vs_{a}"] = {
                 "entity": paired_bootstrap(raw[a][0], raw[b][0]),
@@ -153,10 +155,9 @@ def main() -> None:
             }
     summary = {
         "dataset": args.dataset, "split": args.split, "n": len(data), "seed": SEED,
-        "model": llm.model, "fewshot_ids": [e.text[:0] or None for e in []],
+        "model": llm.model, "n_fewshot": len(schema.examples),
         "metrics": metrics, "significance": tests,
     }
-    summary.pop("fewshot_ids")
     (out_dir / "metrics.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     print("结果写入", out_dir)
 

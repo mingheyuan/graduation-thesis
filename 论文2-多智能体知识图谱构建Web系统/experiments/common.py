@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import random
 import sys
 from pathlib import Path
@@ -25,7 +26,10 @@ RESULTS_DIR = ROOT / "experiments" / "results"
 def make_llm(cache_name: str) -> LLMClient:
     """每组实验一个缓存文件；缓存只含"请求哈希 → 响应"，可以公开。"""
     settings = get_settings()
-    return LLMClient.from_settings(settings, cache_path=str(CACHE_DIR / f"{cache_name}.jsonl"))
+    llm = LLMClient.from_settings(settings, cache_path=str(CACHE_DIR / f"{cache_name}.jsonl"))
+    # MAKG_CACHE_ONLY=1：只读缓存，不发出任何 API 请求（复现论文结果时使用，无需密钥）
+    llm.cache_only = os.environ.get("MAKG_CACHE_ONLY") == "1"
+    return llm
 
 
 def schema_with_examples(

@@ -68,6 +68,7 @@ class Blackboard:
     nodes: list[FusedEntity] = field(default_factory=list)
     triples: list[FusedTriple] = field(default_factory=list)
     mention_index: dict[str, str] = field(default_factory=dict)  # norm_key -> node id
+    triple_index: dict[tuple[str, str, str], FusedTriple] = field(default_factory=dict)  # 去重用
     messages: list[AgentMessage] = field(default_factory=list)
     stats: dict = field(default_factory=dict)
     on_message: Callable[[AgentMessage], None] | None = None

@@ -33,6 +33,7 @@ class AuditAgent:
         self.llm = llm
         self.relation_agent = relation_agent
         self.facts = facts
+        # 智能体实例被多个构建任务共用：除这把锁外不保存任何运行期状态
         self._lock = threading.Lock()  # 各文本块并行审核，写黑板时加锁
 
     # ------------------------------------------------------------------
@@ -41,7 +42,7 @@ class AuditAgent:
         from concurrent.futures import ThreadPoolExecutor
 
         ids = sorted({t.chunk_id for t in bb.triples} | set(bb.chunk_entities)) if chunk_ids is None else chunk_ids
-        self._seen = {triple_key(bb.schema, t.head_id, t.relation, t.tail_id): t for t in bb.triples}
+        bb.triple_index = {triple_key(bb.schema, t.head_id, t.relation, t.tail_id): t for t in bb.triples}
         for t in bb.triples:
             self.rule_check(bb, t)
         if bb.options.audit_llm and self.llm is not None:
@@ -218,17 +219,17 @@ class AuditAgent:
         if new_key == old_key:
             t.status = "accepted"
             return
-        if new_key in self._seen:  # 修正后与已有三元组重复
+        if new_key in bb.triple_index:  # 修正后与已有三元组重复
             t.status = "rejected"
             t.reason = (t.reason + "（修正后与已有三元组重复）").strip()
             return
-        self._seen.pop(old_key, None)
+        bb.triple_index.pop(old_key, None)
         original = f"({t.head_mention}, {t.relation}, {t.tail_mention})"
         t.head_id, t.tail_id, t.relation = head_id, tail_id, rel.name
         t.head_mention, t.tail_mention = head, tail
         t.source, t.status = "revise", "accepted"
         t.reason = f"由 {original} 修正。{t.reason}"
-        self._seen[new_key] = t
+        bb.triple_index[new_key] = t
         bb.bump("audit_revised")
 
     # ------------------------------------------------------------------
@@ -244,7 +245,7 @@ class AuditAgent:
             if not text_contains(chunk.text, head) or not text_contains(chunk.text, tail):
                 continue
             h_id, t_id = bb.mention_index.get(norm_key(head)), bb.mention_index.get(norm_key(tail))
-            if h_id and t_id and triple_key(bb.schema, h_id, rel.name, t_id) in self._seen:
+            if h_id and t_id and triple_key(bb.schema, h_id, rel.name, t_id) in bb.triple_index:
                 continue  # 候选中已有（含已被拒绝的）
             suggestions.append({"head": head, "relation": rel.name, "tail": tail})
         if not suggestions:
@@ -259,7 +260,7 @@ class AuditAgent:
             chunk_id,
         )
         for tr in self.relation_agent.supplement(bb, chunk, suggestions):
-            ft = add_triple(bb, self._seen, tr.head, tr.relation, tr.tail, tr.evidence, chunk_id, "feedback")
+            ft = add_triple(bb, tr.head, tr.relation, tr.tail, tr.evidence, chunk_id, "feedback")
             if ft is None:
                 continue
             self.rule_check(bb, ft)

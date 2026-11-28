@@ -1,0 +1,722 @@
+{
+ "dataset": "redocred",
+ "split": "train",
+ "n": 16,
+ "seed": 42,
+ "model": "deepseek-chat",
+ "metrics": {
+  "single": {
+   "entity_mention": {
+    "p": 0.8503184713375797,
+    "r": 0.7899408284023669,
+    "f1": 0.8190184049079755,
+    "tp": 267,
+    "pred": 314,
+    "gold": 338,
+    "ci95": {
+     "p": [
+      0.7629179331306991,
+      0.9230769230769231
+     ],
+     "r": [
+      0.7226890756302521,
+      0.8482142857142857
+     ],
+     "f1": [
+      0.7454242928452578,
+      0.8831562974203339
+     ]
+    }
+   },
+   "entity_pairwise": {
+    "p": 0.0,
+    "r": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "pred": 0,
+    "gold": 9,
+    "ci95": {
+     "p": [
+      0.0,
+      0.0
+     ],
+     "r": [
+      0.0,
+      0.0
+     ],
+     "f1": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "relation_fact": {
+    "p": 0.48936170212765956,
+    "r": 0.4017467248908297,
+    "f1": 0.44124700239808157,
+    "tp": 184,
+    "pred": 376,
+    "gold": 458,
+    "ci95": {
+     "p": [
+      0.38028169014084506,
+      0.6091954022988506
+     ],
+     "r": [
+      0.3150406504065041,
+      0.4916864608076009
+     ],
+     "f1": [
+      0.350606394707828,
+      0.5304437564499485
+     ]
+    }
+   },
+   "split_entity_rate": 0.033210332103321034,
+   "split_entities": 9,
+   "matched_gold_entities": 271,
+   "overmerged_node_rate": 0.007194244604316547,
+   "overmerged_nodes": 2,
+   "matched_nodes": 278,
+   "duplicate_facts": 3,
+   "avg_nodes_per_doc": 19.5625,
+   "avg_gold_entities_per_doc": 19.625,
+   "llm_usage": {
+    "calls": 16,
+    "local_cache_hits": 0,
+    "prompt_tokens": 92428,
+    "completion_tokens": 19059,
+    "server_cached_tokens": 71680
+   },
+   "wall_seconds": 8.7,
+   "pipeline_stats": {
+    "chunks": 16,
+    "entity_dropped": 0,
+    "fusion_llm_merges": 0,
+    "fusion_llm_pairs": 0,
+    "fusion_mentions": 313,
+    "fusion_nodes": 313,
+    "fusion_rule_merges": 0,
+    "fusion_triples_in": 376,
+    "fusion_triples_out": 376,
+    "triple_dropped": 3
+   }
+  },
+  "ma_extract": {
+   "entity_mention": {
+    "p": 0.8299120234604106,
+    "r": 0.8372781065088757,
+    "f1": 0.833578792341679,
+    "tp": 283,
+    "pred": 341,
+    "gold": 338,
+    "ci95": {
+     "p": [
+      0.770949720670391,
+      0.8830769230769231
+     ],
+     "r": [
+      0.7932011331444759,
+      0.8830769230769231
+     ],
+     "f1": [
+      0.7859327217125383,
+      0.8761904761904761
+     ]
+    }
+   },
+   "entity_pairwise": {
+    "p": 0.0,
+    "r": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "pred": 0,
+    "gold": 15,
+    "ci95": {
+     "p": [
+      0.0,
+      0.0
+     ],
+     "r": [
+      0.0,
+      0.0
+     ],
+     "f1": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "relation_fact": {
+    "p": 0.43373493975903615,
+    "r": 0.3930131004366812,
+    "f1": 0.41237113402061853,
+    "tp": 180,
+    "pred": 415,
+    "gold": 458,
+    "ci95": {
+     "p": [
+      0.32397408207343414,
+      0.5483091787439613
+     ],
+     "r": [
+      0.30049261083743845,
+      0.4854586129753915
+     ],
+     "f1": [
+      0.3168316831683168,
+      0.5039370078740157
+     ]
+    }
+   },
+   "split_entity_rate": 0.052083333333333336,
+   "split_entities": 15,
+   "matched_gold_entities": 288,
+   "overmerged_node_rate": 0.006644518272425249,
+   "overmerged_nodes": 2,
+   "matched_nodes": 301,
+   "duplicate_facts": 2,
+   "avg_nodes_per_doc": 21.1875,
+   "avg_gold_entities_per_doc": 19.625,
+   "llm_usage": {
+    "calls": 32,
+    "local_cache_hits": 0,
+    "prompt_tokens": 178100,
+    "completion_tokens": 21023,
+    "server_cached_tokens": 142592
+   },
+   "wall_seconds": 11.5,
+   "pipeline_stats": {
+    "chunks": 16,
+    "entity_dropped": 0,
+    "fusion_llm_merges": 0,
+    "fusion_llm_pairs": 0,
+    "fusion_mentions": 339,
+    "fusion_nodes": 339,
+    "fusion_rule_merges": 0,
+    "fusion_triples_in": 415,
+    "fusion_triples_out": 415,
+    "triple_dropped": 4
+   }
+  },
+  "ma_fusion_rule": {
+   "entity_mention": {
+    "p": 0.8299120234604106,
+    "r": 0.8372781065088757,
+    "f1": 0.833578792341679,
+    "tp": 283,
+    "pred": 341,
+    "gold": 338,
+    "ci95": {
+     "p": [
+      0.770949720670391,
+      0.8830769230769231
+     ],
+     "r": [
+      0.7932011331444759,
+      0.8830769230769231
+     ],
+     "f1": [
+      0.7859327217125383,
+      0.8761904761904761
+     ]
+    }
+   },
+   "entity_pairwise": {
+    "p": 0.3333333333333333,
+    "r": 0.6,
+    "f1": 0.42857142857142855,
+    "tp": 9,
+    "pred": 27,
+    "gold": 15,
+    "ci95": {
+     "p": [
+      0.16363636363636364,
+      0.6666666666666666
+     ],
+     "r": [
+      0.35714285714285715,
+      0.8571428571428571
+     ],
+     "f1": [
+      0.2352941176470588,
+      0.6666666666666666
+     ]
+    }
+   },
+   "relation_fact": {
+    "p": 0.44358974358974357,
+    "r": 0.3777292576419214,
+    "f1": 0.4080188679245283,
+    "tp": 173,
+    "pred": 390,
+    "gold": 458,
+    "ci95": {
+     "p": [
+      0.345679012345679,
+      0.5442708333333334
+     ],
+     "r": [
+      0.29867674858223064,
+      0.46301369863013697
+     ],
+     "f1": [
+      0.326530612244898,
+      0.4863731656184487
+     ]
+    }
+   },
+   "split_entity_rate": 0.020833333333333332,
+   "split_entities": 6,
+   "matched_gold_entities": 288,
+   "overmerged_node_rate": 0.04659498207885305,
+   "overmerged_nodes": 13,
+   "matched_nodes": 279,
+   "duplicate_facts": 0,
+   "avg_nodes_per_doc": 19.5,
+   "avg_gold_entities_per_doc": 19.625,
+   "llm_usage": {
+    "calls": 32,
+    "local_cache_hits": 32,
+    "prompt_tokens": 178100,
+    "completion_tokens": 21023,
+    "server_cached_tokens": 142592
+   },
+   "wall_seconds": 0.1,
+   "pipeline_stats": {
+    "chunks": 16,
+    "entity_dropped": 0,
+    "fusion_llm_merges": 0,
+    "fusion_llm_pairs": 0,
+    "fusion_mentions": 339,
+    "fusion_nodes": 312,
+    "fusion_rule_merges": 28,
+    "fusion_triples_in": 415,
+    "fusion_triples_out": 390,
+    "triple_dropped": 4
+   }
+  },
+  "ma_fusion": {
+   "entity_mention": {
+    "p": 0.8299120234604106,
+    "r": 0.8372781065088757,
+    "f1": 0.833578792341679,
+    "tp": 283,
+    "pred": 341,
+    "gold": 338,
+    "ci95": {
+     "p": [
+      0.770949720670391,
+      0.8830769230769231
+     ],
+     "r": [
+      0.7932011331444759,
+      0.8830769230769231
+     ],
+     "f1": [
+      0.7859327217125383,
+      0.8761904761904761
+     ]
+    }
+   },
+   "entity_pairwise": {
+    "p": 0.6428571428571429,
+    "r": 0.6,
+    "f1": 0.6206896551724138,
+    "tp": 9,
+    "pred": 14,
+    "gold": 15,
+    "ci95": {
+     "p": [
+      0.38461538461538464,
+      0.9090909090909091
+     ],
+     "r": [
+      0.35714285714285715,
+      0.8571428571428571
+     ],
+     "f1": [
+      0.380952380952381,
+      0.8275862068965517
+     ]
+    }
+   },
+   "relation_fact": {
+    "p": 0.45363408521303256,
+    "r": 0.3951965065502183,
+    "f1": 0.4224037339556593,
+    "tp": 181,
+    "pred": 399,
+    "gold": 458,
+    "ci95": {
+     "p": [
+      0.3518930957683742,
+      0.5595567867036011
+     ],
+     "r": [
+      0.311804008908686,
+      0.48104956268221577
+     ],
+     "f1": [
+      0.33738191632928477,
+      0.5054945054945055
+     ]
+    }
+   },
+   "split_entity_rate": 0.020833333333333332,
+   "split_entities": 6,
+   "matched_gold_entities": 288,
+   "overmerged_node_rate": 0.020833333333333332,
+   "overmerged_nodes": 6,
+   "matched_nodes": 288,
+   "duplicate_facts": 0,
+   "avg_nodes_per_doc": 20.1875,
+   "avg_gold_entities_per_doc": 19.625,
+   "llm_usage": {
+    "calls": 45,
+    "local_cache_hits": 42,
+    "prompt_tokens": 183845,
+    "completion_tokens": 22078,
+    "server_cached_tokens": 143104
+   },
+   "wall_seconds": 1.1,
+   "pipeline_stats": {
+    "chunks": 16,
+    "entity_dropped": 0,
+    "fusion_llm_merges": 15,
+    "fusion_llm_pairs": 27,
+    "fusion_mentions": 339,
+    "fusion_nodes": 323,
+    "fusion_rule_merges": 1,
+    "fusion_triples_in": 415,
+    "fusion_triples_out": 399,
+    "triple_dropped": 4
+   }
+  },
+  "ma_audit": {
+   "entity_mention": {
+    "p": 0.85625,
+    "r": 0.8106508875739645,
+    "f1": 0.8328267477203647,
+    "tp": 274,
+    "pred": 320,
+    "gold": 338,
+    "ci95": {
+     "p": [
+      0.7908496732026143,
+      0.9088145896656535
+     ],
+     "r": [
+      0.7636363636363637,
+      0.8575581395348837
+     ],
+     "f1": [
+      0.7848101265822786,
+      0.8729446935724964
+     ]
+    }
+   },
+   "entity_pairwise": {
+    "p": 0.0,
+    "r": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "pred": 0,
+    "gold": 12,
+    "ci95": {
+     "p": [
+      0.0,
+      0.0
+     ],
+     "r": [
+      0.0,
+      0.0
+     ],
+     "f1": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "relation_fact": {
+    "p": 0.5631067961165048,
+    "r": 0.3799126637554585,
+    "f1": 0.45371577574967403,
+    "tp": 174,
+    "pred": 309,
+    "gold": 458,
+    "ci95": {
+     "p": [
+      0.47232472324723246,
+      0.6411149825783972
+     ],
+     "r": [
+      0.28132387706855794,
+      0.4823529411764706
+     ],
+     "f1": [
+      0.360655737704918,
+      0.5382585751978892
+     ]
+    }
+   },
+   "split_entity_rate": 0.043795620437956206,
+   "split_entities": 12,
+   "matched_gold_entities": 274,
+   "overmerged_node_rate": 0.007042253521126761,
+   "overmerged_nodes": 2,
+   "matched_nodes": 284,
+   "duplicate_facts": 1,
+   "avg_nodes_per_doc": 19.9375,
+   "avg_gold_entities_per_doc": 19.625,
+   "llm_usage": {
+    "calls": 62,
+    "local_cache_hits": 32,
+    "prompt_tokens": 370929,
+    "completion_tokens": 66572,
+    "server_cached_tokens": 296576
+   },
+   "wall_seconds": 35.2,
+   "pipeline_stats": {
+    "audit_accepted": 309,
+    "audit_entity_dropped": 22,
+    "audit_entity_retyped": 7,
+    "audit_feedback_added": 36,
+    "audit_feedback_suggested": 84,
+    "audit_llm_rejected": 88,
+    "audit_pending": 54,
+    "audit_rejected": 88,
+    "audit_revised": 10,
+    "chunks": 16,
+    "entity_dropped": 0,
+    "entity_feedback": 2,
+    "fusion_llm_merges": 0,
+    "fusion_llm_pairs": 0,
+    "fusion_mentions": 339,
+    "fusion_nodes": 339,
+    "fusion_rule_merges": 0,
+    "fusion_triples_in": 415,
+    "fusion_triples_out": 415,
+    "triple_dropped": 4
+   }
+  },
+  "ma_full": {
+   "entity_mention": {
+    "p": 0.8584615384615385,
+    "r": 0.8254437869822485,
+    "f1": 0.8416289592760181,
+    "tp": 279,
+    "pred": 325,
+    "gold": 338,
+    "ci95": {
+     "p": [
+      0.7928994082840237,
+      0.910828025477707
+     ],
+     "r": [
+      0.7784810126582279,
+      0.8708609271523179
+     ],
+     "f1": [
+      0.7920227920227919,
+      0.8826291079812206
+     ]
+    }
+   },
+   "entity_pairwise": {
+    "p": 0.6428571428571429,
+    "r": 0.6923076923076923,
+    "f1": 0.6666666666666666,
+    "tp": 9,
+    "pred": 14,
+    "gold": 13,
+    "ci95": {
+     "p": [
+      0.38461538461538464,
+      0.9090909090909091
+     ],
+     "r": [
+      0.4166666666666667,
+      1.0
+     ],
+     "f1": [
+      0.4210526315789474,
+      0.8888888888888888
+     ]
+    }
+   },
+   "relation_fact": {
+    "p": 0.544891640866873,
+    "r": 0.38427947598253276,
+    "f1": 0.4507042253521127,
+    "tp": 176,
+    "pred": 323,
+    "gold": 458,
+    "ci95": {
+     "p": [
+      0.484,
+      0.6081504702194357
+     ],
+     "r": [
+      0.28888888888888886,
+      0.48011363636363635
+     ],
+     "f1": [
+      0.37209302325581395,
+      0.5260416666666666
+     ]
+    }
+   },
+   "split_entity_rate": 0.014285714285714285,
+   "split_entities": 4,
+   "matched_gold_entities": 280,
+   "overmerged_node_rate": 0.02158273381294964,
+   "overmerged_nodes": 6,
+   "matched_nodes": 278,
+   "duplicate_facts": 0,
+   "avg_nodes_per_doc": 19.375,
+   "avg_gold_entities_per_doc": 19.625,
+   "llm_usage": {
+    "calls": 76,
+    "local_cache_hits": 66,
+    "prompt_tokens": 385228,
+    "completion_tokens": 68934,
+    "server_cached_tokens": 311168
+   },
+   "wall_seconds": 35.8,
+   "pipeline_stats": {
+    "audit_accepted": 323,
+    "audit_entity_dropped": 17,
+    "audit_entity_retyped": 7,
+    "audit_feedback_added": 56,
+    "audit_feedback_suggested": 98,
+    "audit_llm_rejected": 83,
+    "audit_pending": 46,
+    "audit_rejected": 86,
+    "audit_revised": 6,
+    "audit_rule_rejected": 3,
+    "chunks": 16,
+    "entity_dropped": 0,
+    "entity_feedback": 2,
+    "fusion_llm_merges": 15,
+    "fusion_llm_pairs": 27,
+    "fusion_mentions": 339,
+    "fusion_nodes": 323,
+    "fusion_rule_merges": 1,
+    "fusion_triples_in": 415,
+    "fusion_triples_out": 399,
+    "triple_dropped": 4
+   }
+  }
+ },
+ "significance": {
+  "ma_fusion_vs_ma_extract": {
+   "pair": {
+    "delta_f1": 0.6206896551724138,
+    "ci95": [
+     0.3846153846153846,
+     0.8148148148148148
+    ],
+    "p_value": 0.0
+   },
+   "rel": {
+    "delta_f1": 0.010032599935040742,
+    "ci95": [
+     -0.0022975525224400717,
+     0.023127354390031885
+    ],
+    "p_value": 0.0708
+   }
+  },
+  "ma_fusion_vs_ma_fusion_rule": {
+   "pair": {
+    "delta_f1": 0.19211822660098526,
+    "ci95": [
+     0.03750000000000003,
+     0.3735849056603773
+    ],
+    "p_value": 0.0026
+   },
+   "rel": {
+    "delta_f1": 0.014384866031130983,
+    "ci95": [
+     0.0021807049548132063,
+     0.029916074612494348
+    ],
+    "p_value": 0.0104
+   }
+  },
+  "ma_full_vs_ma_extract": {
+   "pair": {
+    "delta_f1": 0.6666666666666666,
+    "ci95": [
+     0.4285714285714285,
+     0.8888888888888888
+    ],
+    "p_value": 0.0
+   },
+   "rel": {
+    "delta_f1": 0.03833309133149415,
+    "ci95": [
+     0.005313171926127125,
+     0.06882626458098157
+    ],
+    "p_value": 0.0102
+   }
+  },
+  "ma_full_vs_single": {
+   "pair": {
+    "delta_f1": 0.6666666666666666,
+    "ci95": [
+     0.4285714285714285,
+     0.8888888888888888
+    ],
+    "p_value": 0.0
+   },
+   "rel": {
+    "delta_f1": 0.00945722295403112,
+    "ci95": [
+     -0.040084257906040144,
+     0.05518742146075334
+    ],
+    "p_value": 0.3418
+   }
+  },
+  "ma_full_vs_ma_fusion": {
+   "pair": {
+    "delta_f1": 0.04597701149425282,
+    "ci95": [
+     0.0,
+     0.13445378151260512
+    ],
+    "p_value": 0.1154
+   },
+   "rel": {
+    "delta_f1": 0.02830049139645341,
+    "ci95": [
+     -0.0005370771189034951,
+     0.05667138142385669
+    ],
+    "p_value": 0.0278
+   }
+  },
+  "ma_audit_vs_ma_extract": {
+   "pair": {
+    "delta_f1": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_value": 1.0
+   },
+   "rel": {
+    "delta_f1": 0.0413446417290555,
+    "ci95": [
+     0.004285136611362261,
+     0.07439174066854382
+    ],
+    "p_value": 0.0144
+   }
+  }
+ }
+}

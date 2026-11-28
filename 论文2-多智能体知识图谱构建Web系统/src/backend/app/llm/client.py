@@ -102,6 +102,7 @@ class LLMClient:
         timeout: float = 120.0,
         max_retries: int = 4,
         transport: Callable[[dict], dict] | None = None,
+        cache_only: bool = False,
     ):
         self.base_url = base_url.rstrip("/")
         self.model = model
@@ -111,6 +112,8 @@ class LLMClient:
         self.timeout = timeout
         self.max_retries = max_retries
         self.usage = Usage()
+        # 只读缓存模式：缓存未命中时报错而不是调用模型，用于零成本复现实验结果
+        self.cache_only = cache_only
         # transport 可注入，测试时用假模型替代真实 HTTP 调用
         self._transport = transport or self._http_transport
         self._http = httpx.Client(timeout=timeout) if transport is None else None
@@ -186,6 +189,8 @@ class LLMClient:
             self.usage.add(r)
             return r
 
+        if self.cache_only:
+            raise LLMError("缓存未命中（当前为只读缓存模式，不会调用大模型）")
         data = self._transport(body)
         try:
             content = data["choices"][0]["message"]["content"] or ""

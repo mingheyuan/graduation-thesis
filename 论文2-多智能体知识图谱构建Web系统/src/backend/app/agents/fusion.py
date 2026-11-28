@@ -135,7 +135,8 @@ class FusionAgent:
     # ------------------------------------------------------------------
     def run(self, bb: Blackboard) -> None:
         opts = bb.options
-        protos = self._build_protos(bb)
+        # 注意：同一个智能体实例会被多个构建任务并发使用，运行期数据一律放在局部变量或黑板上
+        protos, contexts = self._build_protos(bb)
         n_mentions = len(protos)
         uf = UnionFind(len(protos))
         merged_rule = merged_llm = asked = 0
@@ -159,7 +160,7 @@ class FusionAgent:
                         decisions.append({"a": protos[i].name, "b": protos[j].name, "same": True, "by": f"rule:{why}"})
             elif opts.fusion_llm and self.llm is not None and ambiguous:
                 asked = len(ambiguous)
-                for i, j, same, reason in self._adjudicate(bb, protos, ambiguous):
+                for i, j, same, reason in self._adjudicate(bb, protos, ambiguous, contexts):
                     decisions.append({"a": protos[i].name, "b": protos[j].name, "same": same, "by": "llm", "reason": reason})
                     if same and self._can_union(uf, protos, i, j):
                         uf.union(i, j)
@@ -190,7 +191,7 @@ class FusionAgent:
             )
 
     # ------------------------------------------------------------------
-    def _build_protos(self, bb: Blackboard) -> list[Proto]:
+    def _build_protos(self, bb: Blackboard) -> tuple[list[Proto], dict[int, str]]:
         by_key: dict[str, Proto] = {}
         for cid in sorted(bb.chunk_entities):
             for e in bb.chunk_entities[cid]:
@@ -205,9 +206,7 @@ class FusionAgent:
                     p.types[e.type] += 1
                 if cid not in p.chunk_ids:
                     p.chunk_ids.append(cid)
-        self._key_to_proto = {k: p.idx for k, p in by_key.items()}
-        self._contexts = self._collect_contexts(bb, by_key)
-        return list(by_key.values())
+        return list(by_key.values()), self._collect_contexts(bb, by_key)
 
     @staticmethod
     def _collect_contexts(bb: Blackboard, by_key: dict[str, Proto]) -> dict[int, str]:
@@ -273,7 +272,7 @@ class FusionAgent:
                     ambiguous.append((i, j, why))
         return auto, ambiguous
 
-    def _adjudicate(self, bb: Blackboard, protos: list[Proto], pairs: list[tuple[int, int, str]]):
+    def _adjudicate(self, bb: Blackboard, protos: list[Proto], pairs: list[tuple[int, int, str]], contexts: dict[int, str]):
         lang = bb.schema.language
         for start in range(0, len(pairs), BATCH):
             batch = pairs[start : start + BATCH]
@@ -282,8 +281,8 @@ class FusionAgent:
                 items.append(
                     {
                         "id": k,
-                        "a": {"name": protos[i].name, "type": protos[i].type, "context": self._context(protos[i])},
-                        "b": {"name": protos[j].name, "type": protos[j].type, "context": self._context(protos[j])},
+                        "a": {"name": protos[i].name, "type": protos[i].type, "context": self._context(protos[i], contexts)},
+                        "b": {"name": protos[j].name, "type": protos[j].type, "context": self._context(protos[j], contexts)},
                     }
                 )
             data, _ = self.llm.chat_json(prompts.fusion_messages(lang, items))
@@ -295,12 +294,13 @@ class FusionAgent:
                 same, reason = verdicts.get(k, (False, "未返回判定"))
                 yield i, j, same, reason
 
-    def _context(self, p: Proto) -> str:
+    @staticmethod
+    def _context(p: Proto, contexts: dict[int, str]) -> str:
         if p.graph is not None:
             desc = p.graph.get("description") or ""
             aliases = "、".join(p.graph.get("aliases") or [])
             return f"（图谱中已有实体）{desc} {('别名: ' + aliases) if aliases else ''}".strip()
-        return self._contexts.get(p.idx, "")
+        return contexts.get(p.idx, "")
 
     @staticmethod
     def _can_union(uf: UnionFind, protos: list[Proto], i: int, j: int) -> bool:
@@ -347,11 +347,10 @@ class FusionAgent:
             for n in names:
                 bb.mention_index[norm_key(n)] = node.id
 
-        bb.triples = []
-        seen: dict[tuple[str, str, str], FusedTriple] = {}
+        bb.triples, bb.triple_index = [], {}
         for cid in sorted(bb.chunk_triples):
             for t in bb.chunk_triples[cid]:
-                add_triple(bb, seen, t.head, t.relation, t.tail, t.evidence, cid, "extract")
+                add_triple(bb, t.head, t.relation, t.tail, t.evidence, cid, "extract")
 
     @staticmethod
     def _canonical(names: Counter) -> str:
@@ -379,7 +378,6 @@ def triple_key(schema: KGSchema, head_id: str, relation: str, tail_id: str) -> t
 
 def add_triple(
     bb: Blackboard,
-    seen: dict[tuple[str, str, str], FusedTriple],
     head: str,
     relation: str,
     tail: str,
@@ -391,7 +389,7 @@ def add_triple(
     head_id = ensure_node(bb, head, chunk_id=chunk_id)
     tail_id = ensure_node(bb, tail, chunk_id=chunk_id)
     key = triple_key(bb.schema, head_id, relation, tail_id)
-    if key in seen:
+    if key in bb.triple_index:
         return None
     ft = FusedTriple(
         id=f"t{len(bb.triples) + 1}",
@@ -404,6 +402,6 @@ def add_triple(
         chunk_id=chunk_id,
         source=source,  # type: ignore[arg-type]
     )
-    seen[key] = ft
+    bb.triple_index[key] = ft
     bb.triples.append(ft)
     return ft

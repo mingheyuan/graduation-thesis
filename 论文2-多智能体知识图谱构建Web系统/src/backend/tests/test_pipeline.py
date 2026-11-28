@@ -250,3 +250,63 @@ def test_coordinator_multi_chunk_runs_each_chunk(schema, make_llm):
                                     chunks=["马云在杭州创办了阿里巴巴。", "马云在杭州创办了阿里巴巴。再说一遍。"])
     assert sorted(r for r, _ in script.calls) == ["关系抽取智能体"] * 2 + ["实体抽取智能体"] * 2
     assert len(result.nodes) == 3 and len(result.triples) == 2  # 跨块去重
+
+
+def test_shared_coordinator_is_safe_under_concurrency(schema, make_llm):
+    """同一个协调器并发处理多篇文本时，结果必须与逐篇处理一致（智能体不能持有跨任务的状态）。"""
+    from concurrent.futures import ThreadPoolExecutor
+    import time
+
+    def entities(messages):
+        text = messages[-1]["content"]
+        time.sleep(0.01)
+        k = text.split("第")[1].split("号")[0]
+        return {"entities": [{"name": f"公司{k}", "type": "机构"}, {"name": f"公司{k}集团", "type": "机构"},
+                             {"name": f"张{k}", "type": "人物"}]}
+
+    def relations(messages):
+        k = messages[-1]["content"].split("第")[1].split("号")[0]
+        return {"triples": [{"head": f"公司{k}", "relation": "创始人", "tail": f"张{k}"},
+                            {"head": f"公司{k}集团", "relation": "创始人", "tail": f"张{k}"}]}
+
+    def fusion(messages):
+        time.sleep(0.01)
+        user = messages[-1]["content"]
+        k = user.split("公司")[1][0]
+        assert f"第{k}号" in user  # 上下文必须来自本篇文本
+        return {"decisions": [{"id": 1, "same": True, "reason": ""}]}
+
+    def audit(messages):
+        time.sleep(0.01)
+        return {"reviews": [{"id": 1, "verdict": "accept", "confidence": 0.9}], "missing": []}
+
+    def texts():
+        return [f"第{k}号文本：张{k}创办了公司{k}，后来改名公司{k}集团。" for k in "0123456789"]
+
+    def run(parallel: bool):
+        llm, _ = make_llm({"实体抽取智能体": entities, "关系抽取智能体": relations, "知识融合智能体": fusion, "知识审核智能体": audit})
+        co = Coordinator(llm)
+        build = lambda t: co.build(t, schema, BuildOptions(workers=1), chunks=[t])  # noqa: E731
+        if parallel:
+            with ThreadPoolExecutor(8) as pool:
+                results = list(pool.map(build, texts()))
+        else:
+            results = [build(t) for t in texts()]
+        return [(sorted((n.name, tuple(n.aliases)) for n in r.nodes),
+                 sorted((t.head_mention, t.relation, t.tail_mention, t.status) for t in r.triples)) for r in results]
+
+    assert run(parallel=True) == run(parallel=False)
+    nodes, triples = run(parallel=True)[3]
+    assert ("公司3集团", ("公司3",)) in nodes and len(triples) == 1 and triples[0][3] == "accepted"
+
+
+def test_agents_keep_no_per_run_state(schema, make_llm):
+    """回归测试：智能体实例上不得残留某次构建的数据（否则并发构建会互相串扰）。"""
+    llm, _ = make_llm(REPLIES)
+    co = Coordinator(llm)
+    before = {name: set(vars(agent)) for name, agent in vars(co).items() if name.endswith("_agent")}
+    co.build("马云在杭州创办了阿里巴巴。", schema, BuildOptions())
+    after = {name: set(vars(agent)) for name, agent in vars(co).items() if name.endswith("_agent")}
+    assert before == after
+    assert set(vars(co.audit_agent)) == {"llm", "relation_agent", "facts", "_lock"}
+    assert set(vars(co.fusion_agent)) == {"llm", "graph"}
