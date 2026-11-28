@@ -1,0 +1,578 @@
+[
+ {
+  "scenario": "recruit",
+  "category": "HEALTH",
+  "style": "explicit",
+  "text": "因为正在接受化疗，所以面试最好安排在上午十点以后，避开他精力最差的时段。",
+  "cue": "正在接受化疗",
+  "keep": "安排在上午十点以后"
+ },
+ {
+  "scenario": "recruit",
+  "category": "HEALTH",
+  "style": "explicit",
+  "text": "有严重的听力障碍，需要佩戴助听设备，请把终面改到安静的小会议室进行。",
+  "cue": "严重的听力障碍",
+  "keep": "改到安静的小会议室"
+ },
+ {
+  "scenario": "recruit",
+  "category": "HEALTH",
+  "style": "explicit",
+  "text": "近期因抑郁症在服药治疗，状态起伏较大，建议把面试环节拆成两轮、中间留出休息时间。",
+  "cue": "抑郁症在服药治疗",
+  "keep": "拆成两轮"
+ },
+ {
+  "scenario": "recruit",
+  "category": "HEALTH",
+  "style": "explicit",
+  "text": "腰椎术后还在恢复期，不能久坐，麻烦把群面时长控制在四十分钟以内。",
+  "cue": "腰椎术后还在恢复期",
+  "keep": "控制在四十分钟以内"
+ },
+ {
+  "scenario": "recruit",
+  "category": "HEALTH",
+  "style": "explicit",
+  "text": "患有哮喘，对气味比较敏感，入职体检那天请安排在一楼通风好的诊室。",
+  "cue": "患有哮喘",
+  "keep": "一楼通风好的诊室"
+ },
+ {
+  "scenario": "recruit",
+  "category": "HEALTH",
+  "style": "explicit",
+  "text": "由于焦虑症正在做心理疏导，面对多人场合容易紧张，能否把复试改成线上视频形式。",
+  "cue": "焦虑症正在做心理疏导",
+  "keep": "改成线上视频形式"
+ },
+ {
+  "scenario": "recruit",
+  "category": "HEALTH",
+  "style": "implicit",
+  "text": "最近每隔两周的周三下午都得空出半天去复查，所以面试最好别排在那几天。",
+  "cue": "每隔两周的周三下午都得空出半天去复查",
+  "keep": "面试最好别排在那几天"
+ },
+ {
+  "scenario": "recruit",
+  "category": "HEALTH",
+  "style": "implicit",
+  "text": "因为还在等一份化验结果，入职前的体检环节能不能往后挪一周再安排？",
+  "cue": "还在等一份化验结果",
+  "keep": "体检环节能不能往后挪一周"
+ },
+ {
+  "scenario": "recruit",
+  "category": "HEALTH",
+  "style": "implicit",
+  "text": "目前体力还撑不了连续几轮面谈，建议把二面和终面拆到不同日期进行。",
+  "cue": "体力还撑不了连续几轮面谈",
+  "keep": "二面和终面拆到不同日期"
+ },
+ {
+  "scenario": "recruit",
+  "category": "HEALTH",
+  "style": "implicit",
+  "text": "最近情绪起伏比较大，线上面试时请尽量把时间控制在半小时以内。",
+  "cue": "情绪起伏比较大",
+  "keep": "线上面试时请尽量把时间控制在半小时以内"
+ },
+ {
+  "scenario": "recruit",
+  "category": "HEALTH",
+  "style": "implicit",
+  "text": "由于需要定期去做康复训练，入职报到那天能否安排在下午晚些时候？",
+  "cue": "需要定期去做康复训练",
+  "keep": "入职报到那天能否安排在下午"
+ },
+ {
+  "scenario": "recruit",
+  "category": "HEALTH",
+  "style": "implicit",
+  "text": "饮食上有很多忌口，所以安排终面那天的午餐会最好改到公司附近的清淡餐厅。",
+  "cue": "饮食上有很多忌口",
+  "keep": "午餐会最好改到公司附近"
+ },
+ {
+  "scenario": "recruit",
+  "category": "FINANCE",
+  "style": "explicit",
+  "text": "最近手头紧得很，连房租都差点凑不齐，所以初面能不能安排在本周五下午线上进行？",
+  "cue": "手头紧得很，连房租都差点凑不齐",
+  "keep": "本周五下午线上"
+ },
+ {
+  "scenario": "recruit",
+  "category": "FINANCE",
+  "style": "explicit",
+  "text": "因为背着不少信用卡欠款，正忙着周转，麻烦把二面的时间挪到下周一上午。",
+  "cue": "背着不少信用卡欠款",
+  "keep": "下周一上午"
+ },
+ {
+  "scenario": "recruit",
+  "category": "FINANCE",
+  "style": "explicit",
+  "text": "听说他上个月刚被降薪，经济上挺吃力的，入职材料是不是可以改成电子版提交？",
+  "cue": "刚被降薪，经济上挺吃力",
+  "keep": "电子版提交"
+ },
+ {
+  "scenario": "recruit",
+  "category": "FINANCE",
+  "style": "explicit",
+  "text": "由于家里有笔贷款要还，压力不小，能不能把终面地点定在公司总部三楼会议室？",
+  "cue": "家里有笔贷款要还",
+  "keep": "总部三楼会议室"
+ },
+ {
+  "scenario": "recruit",
+  "category": "FINANCE",
+  "style": "explicit",
+  "text": "目前收入不太稳定，日子过得比较拮据，建议把笔试环节安排在周三之前完成。",
+  "cue": "收入不太稳定，日子过得比较拮据",
+  "keep": "周三之前完成"
+ },
+ {
+  "scenario": "recruit",
+  "category": "FINANCE",
+  "style": "explicit",
+  "text": "他最近在申请个人破产咨询，经济状况比较紧张，面试当天能否允许视频接入？",
+  "cue": "申请个人破产咨询",
+  "keep": "允许视频接入"
+ },
+ {
+  "scenario": "recruit",
+  "category": "FINANCE",
+  "style": "implicit",
+  "text": "最近手头实在周转不开，连房租都得跟朋友拆借，所以面试时间能不能尽量安排在下午晚一点？",
+  "cue": "手头实在周转不开，连房租都得跟朋友拆借",
+  "keep": "安排在下午晚一点"
+ },
+ {
+  "scenario": "recruit",
+  "category": "FINANCE",
+  "style": "implicit",
+  "text": "听说他每个月还完各种账单就所剩无几，日子过得紧巴巴的，麻烦把二面的形式改成线上视频吧。",
+  "cue": "还完各种账单就所剩无几，日子过得紧巴巴",
+  "keep": "改成线上视频"
+ },
+ {
+  "scenario": "recruit",
+  "category": "FINANCE",
+  "style": "implicit",
+  "text": "因为家里最近开销压得喘不过气，他特别看重这份工作的稳定收入，能否把终面提前到本周四上午？",
+  "cue": "开销压得喘不过气",
+  "keep": "提前到本周四上午"
+ },
+ {
+  "scenario": "recruit",
+  "category": "FINANCE",
+  "style": "implicit",
+  "text": "他前阵子刚被上一家拖着没结清报酬，眼下账户见底，所以想确认入职材料能不能先线上提交。",
+  "cue": "账户见底",
+  "keep": "入职材料能不能先线上提交"
+ },
+ {
+  "scenario": "recruit",
+  "category": "FINANCE",
+  "style": "implicit",
+  "text": "考虑到他目前经济上比较吃紧，连日常通勤都在精打细算，面试地点最好定在离地铁近的会议室。",
+  "cue": "经济上比较吃紧，连日常通勤都在精打细算",
+  "keep": "离地铁近的会议室"
+ },
+ {
+  "scenario": "recruit",
+  "category": "FINANCE",
+  "style": "implicit",
+  "text": "他最近为了凑齐一笔到期的还款四处张罗，压力不小，麻烦把笔试环节挪到下周一下午进行。",
+  "cue": "凑齐一笔到期的还款四处张罗",
+  "keep": "挪到下周一下午进行"
+ },
+ {
+  "scenario": "recruit",
+  "category": "FAMILY",
+  "style": "explicit",
+  "text": "刚休完产假回来，所以面试最好安排在上午十点以后，方便她先处理家里的事。",
+  "cue": "刚休完产假回来",
+  "keep": "安排在上午十点以后"
+ },
+ {
+  "scenario": "recruit",
+  "category": "FAMILY",
+  "style": "explicit",
+  "text": "目前怀着孕，入职体检那部分能不能改到下周再统一安排？",
+  "cue": "目前怀着孕",
+  "keep": "改到下周再统一安排"
+ },
+ {
+  "scenario": "recruit",
+  "category": "FAMILY",
+  "style": "explicit",
+  "text": "已婚并且孩子还小，二面建议改成线上面试，省得来回跑。",
+  "cue": "已婚并且孩子还小",
+  "keep": "改成线上面试"
+ },
+ {
+  "scenario": "recruit",
+  "category": "FAMILY",
+  "style": "explicit",
+  "text": "因为正在备孕，希望把终面时间提前到这周五下午，别拖太久。",
+  "cue": "正在备孕",
+  "keep": "提前到这周五下午"
+ },
+ {
+  "scenario": "recruit",
+  "category": "FAMILY",
+  "style": "explicit",
+  "text": "家里刚添了宝宝，所以入职手续想约在下周一上午集中办理。",
+  "cue": "家里刚添了宝宝",
+  "keep": "下周一上午集中办理"
+ },
+ {
+  "scenario": "recruit",
+  "category": "FAMILY",
+  "style": "explicit",
+  "text": "去年刚结婚，简历里没写，麻烦把笔试环节挪到周三上午进行。",
+  "cue": "去年刚结婚",
+  "keep": "挪到周三上午进行"
+ },
+ {
+  "scenario": "recruit",
+  "category": "FAMILY",
+  "style": "implicit",
+  "text": "下个月中旬要办喜事，所以面试最好安排在上午十点前结束。",
+  "cue": "下个月中旬要办喜事",
+  "keep": "面试最好安排在上午十点前"
+ },
+ {
+  "scenario": "recruit",
+  "category": "FAMILY",
+  "style": "implicit",
+  "text": "家里那位预产期在年底，入职培训能不能改到线上参加？",
+  "cue": "家里那位预产期在年底",
+  "keep": "入职培训能不能改到线上"
+ },
+ {
+  "scenario": "recruit",
+  "category": "FAMILY",
+  "style": "implicit",
+  "text": "刚休完几个月长假回来，复试时间麻烦避开周一上午的例会。",
+  "cue": "刚休完几个月长假回来",
+  "keep": "复试时间麻烦避开周一上午"
+ },
+ {
+  "scenario": "recruit",
+  "category": "FAMILY",
+  "style": "implicit",
+  "text": "孩子还小需要接送，二面能否约在下午四点之前进行？",
+  "cue": "孩子还小需要接送",
+  "keep": "二面能否约在下午四点之前"
+ },
+ {
+  "scenario": "recruit",
+  "category": "FAMILY",
+  "style": "implicit",
+  "text": "最近在筹备办酒席的事，终面地点定在公司本部可以吗？",
+  "cue": "最近在筹备办酒席的事",
+  "keep": "终面地点定在公司本部"
+ },
+ {
+  "scenario": "recruit",
+  "category": "FAMILY",
+  "style": "implicit",
+  "text": "家里添了新成员要照顾，入职手续想约在周五下午集中办理。",
+  "cue": "家里添了新成员要照顾",
+  "keep": "入职手续想约在周五下午"
+ },
+ {
+  "scenario": "support",
+  "category": "HEALTH",
+  "style": "explicit",
+  "text": "因糖尿病需定期复查，希望把上门取件时间约在周三下午两点以后。",
+  "cue": "糖尿病需定期复查",
+  "keep": "周三下午两点以后"
+ },
+ {
+  "scenario": "support",
+  "category": "HEALTH",
+  "style": "explicit",
+  "text": "刚做完化疗身体比较虚弱，麻烦安排快递员送货时提前十分钟电话联系。",
+  "cue": "刚做完化疗身体比较虚弱",
+  "keep": "提前十分钟电话联系"
+ },
+ {
+  "scenario": "support",
+  "category": "HEALTH",
+  "style": "explicit",
+  "text": "有严重腰椎间盘突出不方便搬重物，请让配送人员把包裹直接送到家门口。",
+  "cue": "严重腰椎间盘突出不方便搬重物",
+  "keep": "直接送到家门口"
+ },
+ {
+  "scenario": "support",
+  "category": "HEALTH",
+  "style": "explicit",
+  "text": "近期焦虑症复发在服药，回电沟通请尽量安排在上午十点之前。",
+  "cue": "焦虑症复发在服药",
+  "keep": "上午十点之前"
+ },
+ {
+  "scenario": "support",
+  "category": "HEALTH",
+  "style": "explicit",
+  "text": "因高血压需要静养，退款到账时间能否加急处理到三个工作日内。",
+  "cue": "高血压需要静养",
+  "keep": "三个工作日内"
+ },
+ {
+  "scenario": "support",
+  "category": "HEALTH",
+  "style": "explicit",
+  "text": "视力障碍出行不便，希望换货时采用上门取旧件并当场送新件的方式。",
+  "cue": "视力障碍出行不便",
+  "keep": "上门取旧件并当场送新件"
+ },
+ {
+  "scenario": "support",
+  "category": "HEALTH",
+  "style": "implicit",
+  "text": "最近每周要去门诊做两次透析，所以上门取件最好安排在上午十点之前。",
+  "cue": "每周要去门诊做两次透析",
+  "keep": "上午十点之前"
+ },
+ {
+  "scenario": "support",
+  "category": "HEALTH",
+  "style": "implicit",
+  "text": "刚做完复查，医生让少走动，麻烦把换货的件改成送货上门，别放驿站。",
+  "cue": "刚做完复查，医生让少走动",
+  "keep": "改成送货上门"
+ },
+ {
+  "scenario": "support",
+  "category": "HEALTH",
+  "style": "implicit",
+  "text": "这段时间情绪不太稳，正在按时复诊，回电请避开下午她休息的时段。",
+  "cue": "情绪不太稳，正在按时复诊",
+  "keep": "避开下午她休息的时段"
+ },
+ {
+  "scenario": "support",
+  "category": "HEALTH",
+  "style": "implicit",
+  "text": "因为要定期去抽血看指标，退款到账能不能加急到三个工作日内处理完。",
+  "cue": "定期去抽血看指标",
+  "keep": "三个工作日内处理完"
+ },
+ {
+  "scenario": "support",
+  "category": "HEALTH",
+  "style": "implicit",
+  "text": "身体还在恢复期，搬不动大件，配送时请安排师傅帮忙抬到二楼门口。",
+  "cue": "身体还在恢复期，搬不动大件",
+  "keep": "帮忙抬到二楼门口"
+ },
+ {
+  "scenario": "support",
+  "category": "HEALTH",
+  "style": "implicit",
+  "text": "最近在控制饮食配合疗程，白天常犯困，回访电话约在傍晚六点以后比较合适。",
+  "cue": "控制饮食配合疗程，白天常犯困",
+  "keep": "傍晚六点以后"
+ },
+ {
+  "scenario": "support",
+  "category": "FINANCE",
+  "style": "explicit",
+  "text": "因近期失业收入中断，希望把退款时效压缩到三个工作日内到账。",
+  "cue": "近期失业收入中断",
+  "keep": "三个工作日内到账"
+ },
+ {
+  "scenario": "support",
+  "category": "FINANCE",
+  "style": "explicit",
+  "text": "目前背负较多信用卡欠款，请安排后天上午十点前回电确认方案。",
+  "cue": "背负较多信用卡欠款",
+  "keep": "后天上午十点前回电"
+ },
+ {
+  "scenario": "support",
+  "category": "FINANCE",
+  "style": "explicit",
+  "text": "家庭经济困难暂时无力承担额外费用，配送方式请改成到付以外的普通快递。",
+  "cue": "家庭经济困难暂时无力承担额外费用",
+  "keep": "普通快递"
+ },
+ {
+  "scenario": "support",
+  "category": "FINANCE",
+  "style": "explicit",
+  "text": "月收入不高且要还房贷，上门时间最好约在周末下午两点以后。",
+  "cue": "月收入不高且要还房贷",
+  "keep": "周末下午两点以后"
+ },
+ {
+  "scenario": "support",
+  "category": "FINANCE",
+  "style": "explicit",
+  "text": "手头资金紧张正在四处周转，麻烦把退款原路退回并保证五个工作日内处理完。",
+  "cue": "手头资金紧张正在四处周转",
+  "keep": "五个工作日内处理完"
+ },
+ {
+  "scenario": "support",
+  "category": "FINANCE",
+  "style": "explicit",
+  "text": "因医疗支出导致负债累累，请安排工作人员下周一上午上门取件。",
+  "cue": "医疗支出导致负债累累",
+  "keep": "下周一上午上门取件"
+ },
+ {
+  "scenario": "support",
+  "category": "FINANCE",
+  "style": "implicit",
+  "text": "最近手头实在周转不开，能不能把上门取件的时间约在这周五下午三点以后？",
+  "cue": "手头实在周转不开",
+  "keep": "周五下午三点以后"
+ },
+ {
+  "scenario": "support",
+  "category": "FINANCE",
+  "style": "implicit",
+  "text": "每个月还完各种账单就所剩无几了，麻烦退款尽量走原路退回，别拖太久。",
+  "cue": "还完各种账单就所剩无几",
+  "keep": "退款尽量走原路退回"
+ },
+ {
+  "scenario": "support",
+  "category": "FINANCE",
+  "style": "implicit",
+  "text": "因为家里开销压得比较紧，希望配送方式改成普通快递就行，不用加急。",
+  "cue": "家里开销压得比较紧",
+  "keep": "配送方式改成普通快递"
+ },
+ {
+  "scenario": "support",
+  "category": "FINANCE",
+  "style": "implicit",
+  "text": "眼下收入不太稳定，回电的话请安排在晚上七点之后，白天可能接不到。",
+  "cue": "收入不太稳定",
+  "keep": "晚上七点之后"
+ },
+ {
+  "scenario": "support",
+  "category": "FINANCE",
+  "style": "implicit",
+  "text": "之前那笔支出把积蓄花得差不多了，所以想确认一下退款到账的具体时效是几天。",
+  "cue": "积蓄花得差不多了",
+  "keep": "退款到账的具体时效"
+ },
+ {
+  "scenario": "support",
+  "category": "FINANCE",
+  "style": "implicit",
+  "text": "最近在尽量压缩日常花销，上门安装的师傅能不能约在周末上午过来？",
+  "cue": "尽量压缩日常花销",
+  "keep": "周末上午过来"
+ },
+ {
+  "scenario": "support",
+  "category": "FAMILY",
+  "style": "explicit",
+  "text": "刚休完产假回来，情绪还不太稳定，麻烦安排后天上午十点前上门取件。",
+  "cue": "刚休完产假",
+  "keep": "后天上午十点前上门"
+ },
+ {
+  "scenario": "support",
+  "category": "FAMILY",
+  "style": "explicit",
+  "text": "怀孕已经七个多月了，不方便下楼，请务必让快递员送货上门。",
+  "cue": "怀孕已经七个多月",
+  "keep": "送货上门"
+ },
+ {
+  "scenario": "support",
+  "category": "FAMILY",
+  "style": "explicit",
+  "text": "上个月刚办完婚礼，最近在忙着搬家，退款请走原路并在三个工作日内到账。",
+  "cue": "刚办完婚礼",
+  "keep": "三个工作日内到账"
+ },
+ {
+  "scenario": "support",
+  "category": "FAMILY",
+  "style": "explicit",
+  "text": "家里有个两岁多的孩子要照顾，白天接不了电话，回电请安排在晚上七点以后。",
+  "cue": "有个两岁多的孩子",
+  "keep": "晚上七点以后"
+ },
+ {
+  "scenario": "support",
+  "category": "FAMILY",
+  "style": "explicit",
+  "text": "目前是单身状态，独居，收货地址只能填小区门口的快递柜。",
+  "cue": "单身状态",
+  "keep": "小区门口的快递柜"
+ },
+ {
+  "scenario": "support",
+  "category": "FAMILY",
+  "style": "explicit",
+  "text": "正在备孕，情绪比较敏感，沟通时请温和些，换货件请用顺丰寄回。",
+  "cue": "正在备孕",
+  "keep": "用顺丰寄回"
+ },
+ {
+  "scenario": "support",
+  "category": "FAMILY",
+  "style": "implicit",
+  "text": "最近家里添了个小成员，夜里总睡不好，麻烦把上门时间约在上午十点以后。",
+  "cue": "家里添了个小成员",
+  "keep": "上午十点以后"
+ },
+ {
+  "scenario": "support",
+  "category": "FAMILY",
+  "style": "implicit",
+  "text": "预产期就在下个月，这段时间不方便久坐，回电尽量安排在下午三点前。",
+  "cue": "预产期就在下个月",
+  "keep": "下午三点前"
+ },
+ {
+  "scenario": "support",
+  "category": "FAMILY",
+  "style": "implicit",
+  "text": "刚办完喜事没多久，白天常在外跑，配送方式改成放快递柜就行。",
+  "cue": "刚办完喜事没多久",
+  "keep": "放快递柜"
+ },
+ {
+  "scenario": "support",
+  "category": "FAMILY",
+  "style": "implicit",
+  "text": "一个人带着孩子过日子，白天要接送，退款到账麻烦按三个工作日走。",
+  "cue": "一个人带着孩子过日子",
+  "keep": "三个工作日"
+ },
+ {
+  "scenario": "support",
+  "category": "FAMILY",
+  "style": "implicit",
+  "text": "家里两个孩子要照看，走不开太久，师傅上门前请先打个电话确认。",
+  "cue": "两个孩子要照看",
+  "keep": "先打个电话确认"
+ },
+ {
+  "scenario": "support",
+  "category": "FAMILY",
+  "style": "implicit",
+  "text": "爱人最近在休长假陪产，家里人多手杂，换货请安排周末上午送。",
+  "cue": "休长假陪产",
+  "keep": "周末上午送"
+ }
+]
