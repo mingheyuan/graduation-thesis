@@ -13,7 +13,7 @@
 | `build_duie_schema.py` / `build_redocred_schema.py` | 生成数据集对应的 Schema |
 | `cache/*.jsonl` | 大模型调用缓存：每行是"请求的 SHA-256 → 模型原始响应与 token 用量"，不含请求原文 |
 | `results/<数据集>-<tag>/` | 每个系统配置的逐样本原始输出（`<配置>.jsonl`）与汇总指标（`metrics.json`） |
-| `figures/` | 论文用图及其绘制脚本 |
+| `make_report.py` | 由各 `metrics.json` 生成汇总表 `results/summary.md` 和论文用图 `figures/*.png` |
 
 `tag` 为 `main` 的是论文报告的正式结果；`devtune*` 是在开发数据上调试提示词时的记录，不作为结论。
 
@@ -26,6 +26,8 @@ MAKG_CACHE_ONLY=1 python experiments/run_sentence.py conll04 --split test --tag 
 MAKG_CACHE_ONLY=1 python experiments/run_sentence.py duie --split dev --limit 1000 --tag main
 MAKG_CACHE_ONLY=1 python experiments/run_document.py --split dev --limit 200 --tag main \
     --configs single,ma_extract,ma_fusion_rule,ma_fusion
+MAKG_CACHE_ONLY=1 python experiments/run_document.py --split dev --limit 200 --tag main --subset 40
+python experiments/make_report.py            # 生成 results/summary.md 汇总表和 figures/ 下的图
 ```
 
 去掉 `MAKG_CACHE_ONLY=1` 并删除对应的缓存文件即可用自己的密钥重新调用模型。云端模型的输出不保证逐字节一致，重新调用得到的数字可能有小幅波动。
@@ -57,5 +59,5 @@ MAKG_CACHE_ONLY=1 python experiments/run_document.py --split dev --limit 200 --t
 
 ## 说明
 
-- Re-DocRED 上"融合 + 审核"的两个配置（`ma_audit`、`ma_full`）没有跑完：运行中发现 API 账户余额消耗过快（该账户与另一个课题共用），为保留额度中止了这两个配置，只保留已完成的四个配置的结果。
+- Re-DocRED 上带审核的两个配置（`ma_audit`、`ma_full`）单篇输出长、费用高，而 API 账户与另一个课题共用、额度有限：200 篇的运行中途被中止，这两个配置最终只在抽样结果的前 40 篇上运行（`--subset 40`，结果在 `results/redocred-main-sub40/`，其余配置在同一子集上重新统计）。融合相关的四个配置在 200 篇上完整运行。
 - DuIE 2.0 的协议不允许再分发数据，结果文件中只有样本在开发集中的行号、模型抽取出的实体与三元组和审核理由，不含原句。

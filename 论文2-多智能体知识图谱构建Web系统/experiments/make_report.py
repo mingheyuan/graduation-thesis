@@ -1,0 +1,341 @@
+"""由 experiments/results/*/metrics.json 生成论文用的汇总表（results/summary.md）和图（figures/*.png）。
+
+用法: python experiments/make_report.py
+图表配色取自一组经色觉障碍可分辨性校验的分类色（蓝、橙），双系列图同时用斜线纹理区分，
+保证黑白打印时仍可辨认。
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent
+RES = ROOT / "results"
+FIG = ROOT / "figures"
+
+BLUE, ORANGE, INK, MUTED, GRID = "#2a78d6", "#eb6834", "#0b0b0b", "#52514e", "#e6e5e1"
+plt.rcParams.update({
+    "font.sans-serif": ["PingFang SC", "Hiragino Sans GB", "Songti SC", "Arial Unicode MS", "Microsoft YaHei", "SimHei"],
+    "axes.unicode_minus": False, "font.size": 10.5, "axes.edgecolor": GRID, "axes.labelcolor": MUTED,
+    "xtick.color": MUTED, "ytick.color": MUTED, "text.color": INK, "axes.titlesize": 11.5, "axes.titleweight": "bold",
+    "figure.dpi": 100, "savefig.dpi": 220, "savefig.bbox": "tight", "hatch.linewidth": 0.6,
+})
+
+SENT_CONFIGS = [
+    ("single", "单智能体基线"),
+    ("ma_extract", "实体+关系智能体"),
+    ("ma_audit_rule", "+审核（仅规则）"),
+    ("ma_audit_nofb", "+审核（规则+大模型）"),
+    ("ma_full", "完整系统（含反馈）"),
+]
+SHORT = {"single": "单智能体", "ma_extract": "实体+关系", "ma_audit_rule": "+规则审核", "ma_audit_nofb": "+大模型审核", "ma_full": "完整系统"}
+DOC_CONFIGS = [
+    ("single", "单智能体基线"),
+    ("ma_extract", "实体+关系智能体（无融合）"),
+    ("ma_fusion_rule", "+融合（纯规则）"),
+    ("ma_fusion", "+融合智能体"),
+    ("ma_audit", "+审核（无融合）"),
+    ("ma_full", "完整系统（融合+审核）"),
+]
+
+
+def load(name: str) -> dict:
+    return json.loads((RES / name / "metrics.json").read_text(encoding="utf-8"))
+
+
+def pct(x: float) -> str:
+    return f"{100 * x:.2f}"
+
+
+def style(ax, grid_axis: str = "y") -> None:
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.grid(axis=grid_axis, color=GRID, linewidth=0.8)
+    ax.set_axisbelow(True)
+    ax.tick_params(length=0)
+
+
+# ---------------------------------------------------------------------------
+# 表
+# ---------------------------------------------------------------------------
+def sentence_table(m: dict, entity_label: str) -> list[str]:
+    lines = [f"| 系统 | {entity_label} P | R | F1 | 关系 P | R | F1（95% 置信区间） | 关系宏平均 F1 |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for key, label in SENT_CONFIGS:
+        x = m["metrics"][key]
+        e, r = x["entity"], x["relation"]
+        lo, hi = r["ci95"]["f1"]
+        lines.append(f"| {label} | {pct(e['p'])} | {pct(e['r'])} | {pct(e['f1'])} | {pct(r['p'])} | {pct(r['r'])} | "
+                     f"{pct(r['f1'])}（{pct(lo)}–{pct(hi)}） | {pct(x['relation_macro']['f1'])} |")
+    return lines
+
+
+def significance_table(m: dict, pairs: list[tuple[str, str]], key: str = "relation") -> list[str]:
+    names = dict(SENT_CONFIGS)
+    lines = ["| 比较（B 相对 A） | F1 差值（百分点） | 95% 置信区间 | 单侧 p 值 |", "| --- | --- | --- | --- |"]
+    for a, b in pairs:
+        t = m["significance"].get(f"{b}_vs_{a}")
+        if not t:
+            continue
+        t = t[key]
+        lines.append(f"| {names[b]} 相对 {names[a]} | {100 * t['delta_f1']:+.2f} | "
+                     f"[{100 * t['ci95'][0]:+.2f}, {100 * t['ci95'][1]:+.2f}] | {t['p_value']:.3f} |")
+    return lines
+
+
+def audit_table(m: dict) -> list[str]:
+    lines = ["| 系统 | 候选三元组 | 通过 | 拒绝 | 待复核 | 审核修正 | 反馈补充 |", "| --- | --- | --- | --- | --- | --- | --- |"]
+    for key, label in SENT_CONFIGS[2:]:
+        s = m["metrics"][key]["triple_status"]
+        total = sum(s.get(k, 0) for k in ("accepted", "rejected", "pending"))
+        lines.append(f"| {label} | {total} | {s.get('accepted', 0)} | {s.get('rejected', 0)} | {s.get('pending', 0)} | "
+                     f"{s.get('source_revise', 0)} | {s.get('source_feedback', 0)} |")
+    return lines
+
+
+def cost_table(m: dict, configs) -> list[str]:
+    n = m["n"]
+    lines = ["| 系统 | 平均调用次数 | 平均输入 token | 其中服务端缓存命中 | 平均输出 token | 估算费用（元/千条） |", "| --- | --- | --- | --- | --- | --- |"]
+    for key, label in configs:
+        if key not in m["metrics"]:
+            continue
+        u = m["metrics"][key]["llm_usage"]
+        miss = u["prompt_tokens"] - u["server_cached_tokens"]
+        cost = (miss * 1 + u["server_cached_tokens"] * 0.02 + u["completion_tokens"] * 4) / 1e6 / n * 1000
+        lines.append(f"| {label} | {u['calls'] / n:.2f} | {u['prompt_tokens'] / n:.0f} | {u['server_cached_tokens'] / n:.0f} | "
+                     f"{u['completion_tokens'] / n:.0f} | {cost:.2f} |")
+    return lines
+
+
+def document_table(m: dict) -> list[str]:
+    lines = ["| 系统 | 提及 F1 | 归并 P | 归并 R | 归并 F1 | 被拆分实体占比 | 误合并节点占比 | 重复事实数 | 事实 P | 事实 R | 事实 F1 |",
+             "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for key, label in DOC_CONFIGS:
+        if key not in m["metrics"]:
+            continue
+        x = m["metrics"][key]
+        e, p, r = x["entity_mention"], x["entity_pairwise"], x["relation_fact"]
+        merged = key in ("ma_fusion_rule", "ma_fusion", "ma_full")
+        pw = [pct(p["p"]), pct(p["r"]), pct(p["f1"])] if merged else ["—", "—", "—"]
+        lines.append(f"| {label} | {pct(e['f1'])} | {' | '.join(pw)} | {pct(x['split_entity_rate'])}% | "
+                     f"{pct(x['overmerged_node_rate'])}% | {x['duplicate_facts']} | {pct(r['p'])} | {pct(r['r'])} | {pct(r['f1'])} |")
+    return lines
+
+
+def per_label_table(m: dict, section: str, a: str, b: str) -> list[str]:
+    names = dict(SENT_CONFIGS)
+    pa, pb = m["metrics"][a][section]["per_label"], m["metrics"][b][section]["per_label"]
+    lines = [f"| 类型 | 标注数 | {names[a]} P / R / F1 | {names[b]} P / R / F1 |", "| --- | --- | --- | --- |"]
+    for k in sorted(pa, key=lambda k: -pa[k]["gold"]):
+        fa, fb = pa[k], pb.get(k, {"p": 0, "r": 0, "f1": 0})
+        lines.append(f"| {k} | {fa['gold']} | {pct(fa['p'])} / {pct(fa['r'])} / {pct(fa['f1'])} | {pct(fb['p'])} / {pct(fb['r'])} / {pct(fb['f1'])} |")
+    return lines
+
+
+# ---------------------------------------------------------------------------
+# 图
+# ---------------------------------------------------------------------------
+def fig_sentence_f1(conll: dict, duie: dict) -> None:
+    fig, axes = plt.subplots(1, 2, figsize=(10.4, 3.9), sharey=False)
+    for ax, (m, title) in zip(axes, [(conll, "CoNLL04 测试集（288 句）"), (duie, "DuIE 2.0 开发集抽样（1000 句）")]):
+        keys = [k for k, _ in SENT_CONFIGS]
+        f1 = [100 * m["metrics"][k]["relation"]["f1"] for k in keys]
+        lo = [100 * m["metrics"][k]["relation"]["ci95"]["f1"][0] for k in keys]
+        hi = [100 * m["metrics"][k]["relation"]["ci95"]["f1"][1] for k in keys]
+        xs = range(len(keys))
+        ax.bar(xs, f1, width=0.5, color=BLUE, zorder=2)
+        ax.errorbar(xs, f1, yerr=[[f - l for f, l in zip(f1, lo)], [h - f for f, h in zip(f1, hi)]],
+                    fmt="none", ecolor=INK, elinewidth=1, capsize=3, zorder=3)
+        for x, f, h in zip(xs, f1, hi):
+            ax.text(x, h + 0.5, f"{f:.1f}", ha="center", va="bottom", fontsize=10, color=INK)
+        ax.set_xticks(list(xs), [SHORT[k] for k in keys], fontsize=9.5)
+        ax.set_ylim(min(lo) - 6, max(hi) + 4)
+        ax.set_title(title, loc="left")
+        ax.set_ylabel("关系抽取 F1（%）")
+        style(ax)
+    fig.tight_layout(w_pad=3)
+    fig.savefig(FIG / "fig_sentence_f1.png")
+    plt.close(fig)
+
+
+def fig_pr_tradeoff(conll: dict, duie: dict) -> None:
+    fig, axes = plt.subplots(1, 2, figsize=(10.4, 4.3))
+    offsets = {"single": (6, -12), "ma_extract": (6, 6), "ma_audit_rule": (6, -12), "ma_audit_nofb": (-8, 8), "ma_full": (6, -13)}
+    for ax, (m, title) in zip(axes, [(conll, "CoNLL04 测试集"), (duie, "DuIE 2.0 开发集抽样")]):
+        pts = {k: (100 * m["metrics"][k]["relation"]["r"], 100 * m["metrics"][k]["relation"]["p"]) for k, _ in SENT_CONFIGS}
+        rs, ps = [v[0] for v in pts.values()], [v[1] for v in pts.values()]
+        x0, x1, y0, y1 = min(rs) - 3, max(rs) + 4, min(ps) - 3, max(ps) + 3
+        # 等 F1 线（浅灰）帮助比较
+        for f in range(40, 90, 2):
+            xs = [x0 + i * (x1 - x0) / 80 for i in range(81)]
+            ys = [f * x / (2 * x - f) if 2 * x - f > 0 else None for x in xs]
+            ax.plot(xs, ys, color=GRID, linewidth=0.8, zorder=1)
+            xm = x1 - 0.2
+            ym = f * xm / (2 * xm - f)
+            if y0 < ym < y1:
+                ax.text(xm, ym, f"F1={f}", fontsize=7.5, color=MUTED, ha="right", va="bottom")
+        ks = list(pts)
+        ax.plot([pts[k][0] for k in ks], [pts[k][1] for k in ks], color=BLUE, linewidth=1.2, alpha=0.5, zorder=2)
+        for k in ks:
+            ax.scatter(*pts[k], s=64, color=BLUE, edgecolor="white", linewidth=2, zorder=3)
+            ha = "right" if offsets[k][0] < 0 else "left"
+            ax.annotate(SHORT[k], pts[k], xytext=offsets[k], textcoords="offset points", fontsize=9.5, color=INK, ha=ha)
+        ax.set_xlim(x0, x1)
+        ax.set_ylim(y0, y1)
+        ax.set_xlabel("召回率（%）")
+        ax.set_ylabel("精确率（%）")
+        ax.set_title(title, loc="left")
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.tick_params(length=0)
+    fig.tight_layout(w_pad=3)
+    fig.savefig(FIG / "fig_pr_tradeoff.png")
+    plt.close(fig)
+
+
+def fig_per_relation(conll: dict) -> None:
+    a, b = conll["metrics"]["single"]["relation_macro"]["per_label"], conll["metrics"]["ma_full"]["relation_macro"]["per_label"]
+    labels = sorted(a, key=lambda k: -a[k]["gold"])
+    fig, ax = plt.subplots(figsize=(7.6, 3.8))
+    w = 0.34
+    xs = range(len(labels))
+    ax.bar([x - w / 2 - 0.015 for x in xs], [100 * a[k]["f1"] for k in labels], width=w, color=BLUE, label="单智能体基线", zorder=2)
+    ax.bar([x + w / 2 + 0.015 for x in xs], [100 * b[k]["f1"] for k in labels], width=w, color=ORANGE, hatch="///",
+           edgecolor="white", linewidth=0, label="完整系统", zorder=2)
+    for x, k in zip(xs, labels):
+        ax.text(x - w / 2 - 0.015, 100 * a[k]["f1"] + 0.8, f"{100 * a[k]['f1']:.1f}", ha="center", fontsize=9)
+        ax.text(x + w / 2 + 0.015, 100 * b[k]["f1"] + 0.8, f"{100 * b[k]['f1']:.1f}", ha="center", fontsize=9)
+    ax.set_xticks(list(xs), [f"{k}\n（{a[k]['gold']} 例）" for k in labels], fontsize=9.5)
+    ax.set_ylabel("关系抽取 F1（%）")
+    ax.set_ylim(40, 82)
+    ax.legend(frameon=False, loc="upper right", ncol=2)
+    ax.set_title("CoNLL04 各关系类型的 F1", loc="left")
+    style(ax)
+    fig.savefig(FIG / "fig_per_relation.png")
+    plt.close(fig)
+
+
+def fig_fusion(doc: dict) -> None:
+    fig, axes = plt.subplots(1, 3, figsize=(12, 3.9), gridspec_kw={"width_ratios": [1.25, 1.15, 0.9]})
+    rule, agent, none = doc["metrics"]["ma_fusion_rule"], doc["metrics"]["ma_fusion"], doc["metrics"]["ma_extract"]
+    w = 0.34
+    # (a) 成对归并 P/R/F1
+    ax = axes[0]
+    for i, (key, name) in enumerate([("p", "精确率"), ("r", "召回率"), ("f1", "F1")]):
+        va, vb = 100 * rule["entity_pairwise"][key], 100 * agent["entity_pairwise"][key]
+        ax.bar(i - w / 2 - 0.015, va, width=w, color=BLUE, zorder=2, label="纯规则融合" if i == 0 else None)
+        ax.bar(i + w / 2 + 0.015, vb, width=w, color=ORANGE, hatch="///", edgecolor="white", linewidth=0, zorder=2,
+               label="融合智能体" if i == 0 else None)
+        ax.text(i - w / 2 - 0.015, va + 1.2, f"{va:.1f}", ha="center", fontsize=9)
+        ax.text(i + w / 2 + 0.015, vb + 1.2, f"{vb:.1f}", ha="center", fontsize=9)
+    ax.set_xticks([0, 1, 2], ["精确率", "召回率", "F1"])
+    ax.set_ylim(0, 88)
+    ax.set_ylabel("成对归并指标（%）")
+    ax.set_title("(a) 实体归并质量", loc="left")
+    ax.legend(frameon=False, loc="upper right", fontsize=9)
+    style(ax)
+    # (b) 被拆分实体占比 / 误合并节点占比
+    ax = axes[1]
+    for i, (x, name) in enumerate([(none, "无融合"), (rule, "纯规则"), (agent, "融合智能体")]):
+        va, vb = 100 * x["split_entity_rate"], 100 * x["overmerged_node_rate"]
+        ax.bar(i - w / 2 - 0.015, va, width=w, color=BLUE, zorder=2, label="被拆分实体占比" if i == 0 else None)
+        ax.bar(i + w / 2 + 0.015, vb, width=w, color=ORANGE, hatch="///", edgecolor="white", linewidth=0, zorder=2,
+               label="误合并节点占比" if i == 0 else None)
+        ax.text(i - w / 2 - 0.015, va + 0.15, f"{va:.1f}", ha="center", fontsize=9)
+        ax.text(i + w / 2 + 0.015, vb + 0.15, f"{vb:.1f}", ha="center", fontsize=9)
+    ax.set_xticks([0, 1, 2], ["无融合", "纯规则", "融合智能体"])
+    ax.set_ylim(0, 10.5)
+    ax.set_ylabel("占比（%）")
+    ax.set_title("(b) 两类归并错误", loc="left")
+    ax.legend(frameon=False, loc="upper right", fontsize=9)
+    style(ax)
+    # (c) 重复事实数
+    ax = axes[2]
+    vals = [none["duplicate_facts"], rule["duplicate_facts"], agent["duplicate_facts"]]
+    ax.bar([0, 1, 2], vals, width=0.42, color=BLUE, zorder=2)
+    for i, v in enumerate(vals):
+        ax.text(i, v + 5, str(v), ha="center", fontsize=9.5)
+    ax.set_xticks([0, 1, 2], ["无融合", "纯规则", "融合智能体"])
+    ax.set_ylabel("重复输出的事实数")
+    ax.set_ylim(0, max(vals) * 1.15)
+    ax.set_title("(c) 冗余事实", loc="left")
+    style(ax)
+    fig.tight_layout(w_pad=2.5)
+    fig.savefig(FIG / "fig_fusion.png")
+    plt.close(fig)
+
+
+def fig_cost(conll: dict, duie: dict) -> None:
+    fig, axes = plt.subplots(1, 2, figsize=(10.4, 3.7))
+    keys = [k for k, _ in SENT_CONFIGS if k != "ma_audit_rule"]
+    for ax, (m, title) in zip(axes, [(conll, "CoNLL04"), (duie, "DuIE 2.0")]):
+        n = m["n"]
+        calls = [m["metrics"][k]["llm_usage"]["calls"] / n for k in keys]
+        ax.bar(range(len(keys)), calls, width=0.45, color=BLUE, zorder=2)
+        for i, k in enumerate(keys):
+            out = m["metrics"][k]["llm_usage"]["completion_tokens"] / n
+            ax.text(i, calls[i] + 0.06, f"{calls[i]:.2f} 次\n输出 {out:.0f} token", ha="center", fontsize=9, linespacing=1.4)
+        ax.set_xticks(range(len(keys)), [SHORT[k] for k in keys], fontsize=9.5)
+        ax.set_ylim(0, 4.2)
+        ax.set_ylabel("每句平均模型调用次数")
+        ax.set_title(title, loc="left")
+        style(ax)
+    fig.tight_layout(w_pad=3)
+    fig.savefig(FIG / "fig_cost.png")
+    plt.close(fig)
+
+
+def main() -> None:
+    FIG.mkdir(exist_ok=True)
+    conll, duie, doc, sub = load("conll04-main"), load("duie-main"), load("redocred-main"), load("redocred-main-sub40")
+    sent_pairs = [("single", "ma_extract"), ("ma_extract", "ma_audit_rule"), ("ma_extract", "ma_audit_nofb"),
+                  ("ma_audit_nofb", "ma_full"), ("ma_extract", "ma_full"), ("single", "ma_full")]
+    out = ["# 实验结果汇总", "", "本文件由 `experiments/make_report.py` 根据各 `metrics.json` 自动生成，论文中的数字均取自这里。指标单位为百分比。", ""]
+    out += ["## 1 CoNLL04 测试集（288 句）", "", '实体按"名称 + 类型"匹配；关系按"头实体、关系、尾实体"匹配。', ""]
+    out += sentence_table(conll, "实体") + ["", "配对自助检验（关系 F1，5000 次重采样）：", ""] + significance_table(conll, sent_pairs)
+    out += ["", "实体 F1 的配对检验：", ""] + significance_table(conll, [("single", "ma_extract"), ("ma_extract", "ma_full"), ("single", "ma_full")], "entity")
+    out += ["", "审核结论统计：", ""] + audit_table(conll)
+    out += ["", "各实体类型（单智能体基线与完整系统）：", ""] + per_label_table(conll, "entity_macro", "single", "ma_full")
+    out += ["", "各关系类型（单智能体基线与完整系统）：", ""] + per_label_table(conll, "relation_macro", "single", "ma_full")
+    out += ["", "调用开销：", ""] + cost_table(conll, SENT_CONFIGS)
+    out += ["", "## 2 DuIE 2.0 开发集抽样（1000 句）", "", "DuIE 只标注了参与关系的实体，这里的实体指标只统计最终三元组中出现的实体（不区分类型）。", ""]
+    out += sentence_table(duie, "关系实体") + ["", "配对自助检验（关系 F1）：", ""] + significance_table(duie, sent_pairs)
+    out += ["", "审核结论统计：", ""] + audit_table(duie) + ["", "调用开销：", ""] + cost_table(duie, SENT_CONFIGS)
+    out += ["", "## 3 Re-DocRED 开发集抽样（200 篇）：知识融合", ""] + document_table(doc)
+    out += ["", "配对自助检验（成对归并 F1 / 关系事实 F1）：", ""]
+    out += ["| 比较（B 相对 A） | 归并 F1 差值 | p 值 | 事实 F1 差值 | p 值 |", "| --- | --- | --- | --- | --- |"]
+    names = dict(DOC_CONFIGS)
+    for a, b in [("ma_extract", "ma_fusion"), ("ma_fusion_rule", "ma_fusion")]:
+        t = doc["significance"][f"{b}_vs_{a}"]
+        out.append(f"| {names[b]} 相对 {names[a]} | {100 * t['pair']['delta_f1']:+.2f} | {t['pair']['p_value']:.3f} | "
+                   f"{100 * t['rel']['delta_f1']:+.2f} | {t['rel']['p_value']:.3f} |")
+    st = doc["metrics"]["ma_fusion"]["pipeline_stats"]
+    out += ["", f"融合过程统计（200 篇）：实体名 {st['fusion_mentions']} 个，归并为 {st['fusion_nodes']} 个节点；规则直接合并 {st['fusion_rule_merges']} 次；"
+            f"交大模型判定的候选对 {st['fusion_llm_pairs']} 对，其中判为同一实体 {st['fusion_llm_merges']} 对；三元组 {st['fusion_triples_in']} → {st['fusion_triples_out']}。"]
+    out += ["", "调用开销：", ""] + cost_table(doc, DOC_CONFIGS)
+    out += ["", "## 4 Re-DocRED 子集（200 篇中的前 40 篇）：完整流水线", "",
+            "带审核的两个配置因 API 额度限制只在前 40 篇上运行，其余配置在同一子集上重新统计以便比较。", ""]
+    out += document_table(sub) + ["", "配对自助检验（关系事实 F1）：", ""]
+    out += ["| 比较（B 相对 A） | 事实 F1 差值 | 95% 置信区间 | p 值 |", "| --- | --- | --- | --- |"]
+    for a, b in [("single", "ma_full"), ("ma_extract", "ma_full"), ("ma_fusion", "ma_full"), ("ma_extract", "ma_audit")]:
+        t = sub["significance"][f"{b}_vs_{a}"]["rel"]
+        out.append(f"| {names[b]} 相对 {names[a]} | {100 * t['delta_f1']:+.2f} | [{100 * t['ci95'][0]:+.2f}, {100 * t['ci95'][1]:+.2f}] | {t['p_value']:.3f} |")
+    s2 = sub["metrics"]["ma_full"]["pipeline_stats"]
+    out += ["", f"完整流水线的审核统计（40 篇）：通过 {s2['audit_accepted']} 条，拒绝 {s2['audit_rejected']} 条（其中规则拒绝 {s2.get('audit_rule_rejected', 0)} 条），"
+            f"修正 {s2['audit_revised']} 条；审核智能体提出疑似遗漏 {s2['audit_feedback_suggested']} 条，经关系抽取智能体复核后补入 {s2['audit_feedback_added']} 条；"
+            f"剔除实体 {s2['audit_entity_dropped']} 个。"]
+    out += ["", "调用开销：", ""] + cost_table(sub, DOC_CONFIGS)
+    (RES / "summary.md").write_text("\n".join(out) + "\n", encoding="utf-8")
+
+    fig_sentence_f1(conll, duie)
+    fig_pr_tradeoff(conll, duie)
+    fig_per_relation(conll)
+    fig_fusion(doc)
+    fig_cost(conll, duie)
+    print("已生成 results/summary.md 和 figures/ 下 5 张图")
+
+
+if __name__ == "__main__":
+    main()

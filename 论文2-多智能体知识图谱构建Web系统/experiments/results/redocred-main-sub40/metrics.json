@@ -1,0 +1,726 @@
+{
+ "dataset": "redocred",
+ "split": "dev",
+ "n": 40,
+ "seed": 42,
+ "model": "deepseek-chat",
+ "metrics": {
+  "single": {
+   "entity_mention": {
+    "p": 0.8294762484774665,
+    "r": 0.8107142857142857,
+    "f1": 0.8199879590608068,
+    "tp": 681,
+    "pred": 821,
+    "gold": 840,
+    "ci95": {
+     "p": [
+      0.7879133409350056,
+      0.865979381443299
+     ],
+     "r": [
+      0.7768496420047732,
+      0.841743119266055
+     ],
+     "f1": [
+      0.7840290381125227,
+      0.8516355140186916
+     ]
+    }
+   },
+   "entity_pairwise": {
+    "p": 0.0,
+    "r": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "pred": 0,
+    "gold": 57,
+    "ci95": {
+     "p": [
+      0.0,
+      0.0
+     ],
+     "r": [
+      0.0,
+      0.0
+     ],
+     "f1": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "relation_fact": {
+    "p": 0.3821138211382114,
+    "r": 0.3228021978021978,
+    "f1": 0.3499627699180939,
+    "tp": 470,
+    "pred": 1230,
+    "gold": 1456,
+    "ci95": {
+     "p": [
+      0.3188167625308135,
+      0.45202020202020204
+     ],
+     "r": [
+      0.27371469949312094,
+      0.3768768768768769
+     ],
+     "f1": [
+      0.3011889035667107,
+      0.4007462686567164
+     ]
+    }
+   },
+   "split_entity_rate": 0.06083086053412463,
+   "split_entities": 41,
+   "matched_gold_entities": 674,
+   "overmerged_node_rate": 0.005571030640668524,
+   "overmerged_nodes": 4,
+   "matched_nodes": 718,
+   "duplicate_facts": 68,
+   "avg_nodes_per_doc": 20.55,
+   "avg_gold_entities_per_doc": 19.25,
+   "llm_usage": {
+    "calls": 40,
+    "local_cache_hits": 40,
+    "prompt_tokens": 232068,
+    "completion_tokens": 57625,
+    "server_cached_tokens": 215040
+   },
+   "wall_seconds": 0.2,
+   "pipeline_stats": {
+    "chunks": 40,
+    "entity_dropped": 0,
+    "fusion_llm_merges": 0,
+    "fusion_llm_pairs": 0,
+    "fusion_mentions": 821,
+    "fusion_nodes": 822,
+    "fusion_rule_merges": 0,
+    "fusion_triples_in": 1230,
+    "fusion_triples_out": 1230,
+    "triple_dropped": 1
+   }
+  },
+  "ma_extract": {
+   "entity_mention": {
+    "p": 0.8004484304932735,
+    "r": 0.85,
+    "f1": 0.8244803695150116,
+    "tp": 714,
+    "pred": 892,
+    "gold": 840,
+    "ci95": {
+     "p": [
+      0.7497129735935706,
+      0.847045191193511
+     ],
+     "r": [
+      0.8140643623361145,
+      0.8845238095238095
+     ],
+     "f1": [
+      0.7823960880195598,
+      0.8643761301989149
+     ]
+    }
+   },
+   "entity_pairwise": {
+    "p": 0.0,
+    "r": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "pred": 0,
+    "gold": 73,
+    "ci95": {
+     "p": [
+      0.0,
+      0.0
+     ],
+     "r": [
+      0.0,
+      0.0
+     ],
+     "f1": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "relation_fact": {
+    "p": 0.41504854368932037,
+    "r": 0.35233516483516486,
+    "f1": 0.3811292719167905,
+    "tp": 513,
+    "pred": 1236,
+    "gold": 1456,
+    "ci95": {
+     "p": [
+      0.3588328075709779,
+      0.4758269720101781
+     ],
+     "r": [
+      0.2981843575418994,
+      0.4090909090909091
+     ],
+     "f1": [
+      0.3312614259597806,
+      0.4329968673860077
+     ]
+    }
+   },
+   "split_entity_rate": 0.07285714285714286,
+   "split_entities": 51,
+   "matched_gold_entities": 700,
+   "overmerged_node_rate": 0.005291005291005291,
+   "overmerged_nodes": 4,
+   "matched_nodes": 756,
+   "duplicate_facts": 46,
+   "avg_nodes_per_doc": 22.275,
+   "avg_gold_entities_per_doc": 19.25,
+   "llm_usage": {
+    "calls": 80,
+    "local_cache_hits": 80,
+    "prompt_tokens": 447613,
+    "completion_tokens": 56691,
+    "server_cached_tokens": 399360
+   },
+   "wall_seconds": 0.2,
+   "pipeline_stats": {
+    "chunks": 40,
+    "entity_dropped": 0,
+    "entity_feedback": 1,
+    "fusion_llm_merges": 0,
+    "fusion_llm_pairs": 0,
+    "fusion_mentions": 891,
+    "fusion_nodes": 891,
+    "fusion_rule_merges": 0,
+    "fusion_triples_in": 1236,
+    "fusion_triples_out": 1236,
+    "triple_dropped": 5
+   }
+  },
+  "ma_fusion_rule": {
+   "entity_mention": {
+    "p": 0.8004484304932735,
+    "r": 0.85,
+    "f1": 0.8244803695150116,
+    "tp": 714,
+    "pred": 892,
+    "gold": 840,
+    "ci95": {
+     "p": [
+      0.7497129735935706,
+      0.847045191193511
+     ],
+     "r": [
+      0.8140643623361145,
+      0.8845238095238095
+     ],
+     "f1": [
+      0.7823960880195598,
+      0.8643761301989149
+     ]
+    }
+   },
+   "entity_pairwise": {
+    "p": 0.3875,
+    "r": 0.4246575342465753,
+    "f1": 0.40522875816993464,
+    "tp": 31,
+    "pred": 80,
+    "gold": 73,
+    "ci95": {
+     "p": [
+      0.2523364485981308,
+      0.5735294117647058
+     ],
+     "r": [
+      0.28125,
+      0.5892857142857143
+     ],
+     "f1": [
+      0.29213483146067415,
+      0.5323741007194244
+     ]
+    }
+   },
+   "relation_fact": {
+    "p": 0.4678733031674208,
+    "r": 0.3550824175824176,
+    "f1": 0.40374853572823116,
+    "tp": 517,
+    "pred": 1105,
+    "gold": 1456,
+    "ci95": {
+     "p": [
+      0.40698772426817753,
+      0.5296404275996113
+     ],
+     "r": [
+      0.30471821756225426,
+      0.4044298605414274
+     ],
+     "f1": [
+      0.3576044808272297,
+      0.4501742160278746
+     ]
+    }
+   },
+   "split_entity_rate": 0.037142857142857144,
+   "split_entities": 26,
+   "matched_gold_entities": 700,
+   "overmerged_node_rate": 0.0357653791130186,
+   "overmerged_nodes": 25,
+   "matched_nodes": 699,
+   "duplicate_facts": 7,
+   "avg_nodes_per_doc": 20.175,
+   "avg_gold_entities_per_doc": 19.25,
+   "llm_usage": {
+    "calls": 80,
+    "local_cache_hits": 80,
+    "prompt_tokens": 447613,
+    "completion_tokens": 56691,
+    "server_cached_tokens": 399360
+   },
+   "wall_seconds": 0.3,
+   "pipeline_stats": {
+    "chunks": 40,
+    "entity_dropped": 0,
+    "entity_feedback": 1,
+    "fusion_llm_merges": 0,
+    "fusion_llm_pairs": 0,
+    "fusion_mentions": 891,
+    "fusion_nodes": 807,
+    "fusion_rule_merges": 88,
+    "fusion_triples_in": 1236,
+    "fusion_triples_out": 1105,
+    "triple_dropped": 5
+   }
+  },
+  "ma_fusion": {
+   "entity_mention": {
+    "p": 0.8004484304932735,
+    "r": 0.85,
+    "f1": 0.8244803695150116,
+    "tp": 714,
+    "pred": 892,
+    "gold": 840,
+    "ci95": {
+     "p": [
+      0.7497129735935706,
+      0.847045191193511
+     ],
+     "r": [
+      0.8140643623361145,
+      0.8845238095238095
+     ],
+     "f1": [
+      0.7823960880195598,
+      0.8643761301989149
+     ]
+    }
+   },
+   "entity_pairwise": {
+    "p": 0.8055555555555556,
+    "r": 0.3972602739726027,
+    "f1": 0.5321100917431192,
+    "tp": 29,
+    "pred": 36,
+    "gold": 73,
+    "ci95": {
+     "p": [
+      0.6666666666666666,
+      0.9230769230769231
+     ],
+     "r": [
+      0.2537313432835821,
+      0.56
+     ],
+     "f1": [
+      0.375,
+      0.6823529411764706
+     ]
+    }
+   },
+   "relation_fact": {
+    "p": 0.463881636205396,
+    "r": 0.36607142857142855,
+    "f1": 0.4092130518234165,
+    "tp": 533,
+    "pred": 1149,
+    "gold": 1456,
+    "ci95": {
+     "p": [
+      0.4040201005025126,
+      0.5261780104712042
+     ],
+     "r": [
+      0.3149171270718232,
+      0.41898527004909986
+     ],
+     "f1": [
+      0.36094674556213013,
+      0.45689655172413796
+     ]
+    }
+   },
+   "split_entity_rate": 0.04,
+   "split_entities": 28,
+   "matched_gold_entities": 700,
+   "overmerged_node_rate": 0.015256588072122053,
+   "overmerged_nodes": 11,
+   "matched_nodes": 721,
+   "duplicate_facts": 8,
+   "avg_nodes_per_doc": 21.025,
+   "avg_gold_entities_per_doc": 19.25,
+   "llm_usage": {
+    "calls": 113,
+    "local_cache_hits": 113,
+    "prompt_tokens": 463696,
+    "completion_tokens": 59945,
+    "server_cached_tokens": 399488
+   },
+   "wall_seconds": 0.3,
+   "pipeline_stats": {
+    "chunks": 40,
+    "entity_dropped": 0,
+    "entity_feedback": 1,
+    "fusion_llm_merges": 46,
+    "fusion_llm_pairs": 82,
+    "fusion_mentions": 891,
+    "fusion_nodes": 841,
+    "fusion_rule_merges": 6,
+    "fusion_triples_in": 1236,
+    "fusion_triples_out": 1149,
+    "triple_dropped": 5
+   }
+  },
+  "ma_audit": {
+   "entity_mention": {
+    "p": 0.8201701093560145,
+    "r": 0.8035714285714286,
+    "f1": 0.8117859290438966,
+    "tp": 675,
+    "pred": 823,
+    "gold": 840,
+    "ci95": {
+     "p": [
+      0.7846153846153846,
+      0.8530805687203792
+     ],
+     "r": [
+      0.7608440797186401,
+      0.8436406067677946
+     ],
+     "f1": [
+      0.7771771771771772,
+      0.8457943925233645
+     ]
+    }
+   },
+   "entity_pairwise": {
+    "p": 0.0,
+    "r": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "pred": 0,
+    "gold": 67,
+    "ci95": {
+     "p": [
+      0.0,
+      0.0
+     ],
+     "r": [
+      0.0,
+      0.0
+     ],
+     "f1": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "relation_fact": {
+    "p": 0.5010416666666667,
+    "r": 0.33035714285714285,
+    "f1": 0.3981788079470199,
+    "tp": 481,
+    "pred": 960,
+    "gold": 1456,
+    "ci95": {
+     "p": [
+      0.4352226720647773,
+      0.5671342685370742
+     ],
+     "r": [
+      0.27194148936170215,
+      0.39003831417624524
+     ],
+     "f1": [
+      0.33832086450540316,
+      0.45575959933222027
+     ]
+    }
+   },
+   "split_entity_rate": 0.06828528072837632,
+   "split_entities": 45,
+   "matched_gold_entities": 659,
+   "overmerged_node_rate": 0.004225352112676056,
+   "overmerged_nodes": 3,
+   "matched_nodes": 710,
+   "duplicate_facts": 41,
+   "avg_nodes_per_doc": 20.575,
+   "avg_gold_entities_per_doc": 19.25,
+   "llm_usage": {
+    "calls": 148,
+    "local_cache_hits": 148,
+    "prompt_tokens": 881141,
+    "completion_tokens": 158683,
+    "server_cached_tokens": 761344
+   },
+   "wall_seconds": 0.4,
+   "pipeline_stats": {
+    "audit_accepted": 960,
+    "audit_entity_dropped": 79,
+    "audit_entity_retyped": 3,
+    "audit_feedback_added": 87,
+    "audit_feedback_suggested": 226,
+    "audit_llm_rejected": 362,
+    "audit_pending": 0,
+    "audit_rejected": 363,
+    "audit_revised": 5,
+    "audit_rule_rejected": 1,
+    "chunks": 40,
+    "entity_dropped": 0,
+    "entity_feedback": 11,
+    "fusion_llm_merges": 0,
+    "fusion_llm_pairs": 0,
+    "fusion_mentions": 891,
+    "fusion_nodes": 891,
+    "fusion_rule_merges": 0,
+    "fusion_triples_in": 1236,
+    "fusion_triples_out": 1236,
+    "triple_dropped": 5
+   }
+  },
+  "ma_full": {
+   "entity_mention": {
+    "p": 0.8142340168878166,
+    "r": 0.8035714285714286,
+    "f1": 0.8088675853804673,
+    "tp": 675,
+    "pred": 829,
+    "gold": 840,
+    "ci95": {
+     "p": [
+      0.7776427703523694,
+      0.85
+     ],
+     "r": [
+      0.7626506024096386,
+      0.8428731762065096
+     ],
+     "f1": [
+      0.7718242022877786,
+      0.8433014354066986
+     ]
+    }
+   },
+   "entity_pairwise": {
+    "p": 0.8055555555555556,
+    "r": 0.4084507042253521,
+    "f1": 0.5420560747663551,
+    "tp": 29,
+    "pred": 36,
+    "gold": 71,
+    "ci95": {
+     "p": [
+      0.6666666666666666,
+      0.9230769230769231
+     ],
+     "r": [
+      0.26373626373626374,
+      0.5714285714285714
+     ],
+     "f1": [
+      0.38666666666666666,
+      0.6909090909090908
+     ]
+    }
+   },
+   "relation_fact": {
+    "p": 0.5567805953693495,
+    "r": 0.34684065934065933,
+    "f1": 0.42742276766821835,
+    "tp": 505,
+    "pred": 907,
+    "gold": 1456,
+    "ci95": {
+     "p": [
+      0.4957780458383595,
+      0.6138613861386139
+     ],
+     "r": [
+      0.28914728682170543,
+      0.4100126742712294
+     ],
+     "f1": [
+      0.369325694138387,
+      0.48469809760132343
+     ]
+    }
+   },
+   "split_entity_rate": 0.03903903903903904,
+   "split_entities": 26,
+   "matched_gold_entities": 666,
+   "overmerged_node_rate": 0.016058394160583942,
+   "overmerged_nodes": 11,
+   "matched_nodes": 685,
+   "duplicate_facts": 7,
+   "avg_nodes_per_doc": 19.675,
+   "avg_gold_entities_per_doc": 19.25,
+   "llm_usage": {
+    "calls": 184,
+    "local_cache_hits": 154,
+    "prompt_tokens": 924156,
+    "completion_tokens": 161180,
+    "server_cached_tokens": 793600
+   },
+   "wall_seconds": 39.9,
+   "pipeline_stats": {
+    "audit_accepted": 907,
+    "audit_entity_dropped": 80,
+    "audit_entity_retyped": 5,
+    "audit_feedback_added": 124,
+    "audit_feedback_suggested": 226,
+    "audit_llm_rejected": 353,
+    "audit_pending": 0,
+    "audit_rejected": 366,
+    "audit_revised": 3,
+    "audit_rule_rejected": 13,
+    "chunks": 40,
+    "entity_dropped": 0,
+    "entity_feedback": 18,
+    "fusion_llm_merges": 46,
+    "fusion_llm_pairs": 82,
+    "fusion_mentions": 891,
+    "fusion_nodes": 841,
+    "fusion_rule_merges": 6,
+    "fusion_triples_in": 1236,
+    "fusion_triples_out": 1149,
+    "triple_dropped": 5
+   }
+  }
+ },
+ "significance": {
+  "ma_fusion_vs_ma_extract": {
+   "pair": {
+    "delta_f1": 0.5321100917431192,
+    "ci95": [
+     0.3773584905660377,
+     0.6804123711340206
+    ],
+    "p_value": 0.0
+   },
+   "rel": {
+    "delta_f1": 0.028083779906625972,
+    "ci95": [
+     0.008747576374565635,
+     0.05383050970565273
+    ],
+    "p_value": 0.0002
+   }
+  },
+  "ma_fusion_vs_ma_fusion_rule": {
+   "pair": {
+    "delta_f1": 0.12688133357318454,
+    "ci95": [
+     0.02566384809375455,
+     0.2465765765765766
+    ],
+    "p_value": 0.0046
+   },
+   "rel": {
+    "delta_f1": 0.005464516095185334,
+    "ci95": [
+     -0.006307659769512031,
+     0.023218888467609167
+    ],
+    "p_value": 0.2822
+   }
+  },
+  "ma_full_vs_ma_extract": {
+   "pair": {
+    "delta_f1": 0.5420560747663551,
+    "ci95": [
+     0.3893805309734514,
+     0.686868686868687
+    ],
+    "p_value": 0.0
+   },
+   "rel": {
+    "delta_f1": 0.04629349575142783,
+    "ci95": [
+     0.011654056242755229,
+     0.08979277006443565
+    ],
+    "p_value": 0.0022
+   }
+  },
+  "ma_full_vs_single": {
+   "pair": {
+    "delta_f1": 0.5420560747663551,
+    "ci95": [
+     0.3893805309734514,
+     0.686868686868687
+    ],
+    "p_value": 0.0
+   },
+   "rel": {
+    "delta_f1": 0.07745999775012447,
+    "ci95": [
+     0.031137332022287745,
+     0.12838378073254436
+    ],
+    "p_value": 0.0004
+   }
+  },
+  "ma_full_vs_ma_fusion": {
+   "pair": {
+    "delta_f1": 0.009945983023235905,
+    "ci95": [
+     0.0,
+     0.02258823529411763
+    ],
+    "p_value": 0.123
+   },
+   "rel": {
+    "delta_f1": 0.018209715844801855,
+    "ci95": [
+     -0.00911540327659005,
+     0.04563871820111365
+    ],
+    "p_value": 0.0992
+   }
+  },
+  "ma_audit_vs_ma_extract": {
+   "pair": {
+    "delta_f1": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_value": 1.0
+   },
+   "rel": {
+    "delta_f1": 0.01704953603022935,
+    "ci95": [
+     -0.003711534274094319,
+     0.03902988264903701
+    ],
+    "p_value": 0.053
+   }
+  }
+ }
+}

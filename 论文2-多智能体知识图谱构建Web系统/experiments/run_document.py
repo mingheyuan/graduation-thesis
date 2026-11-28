@@ -174,6 +174,7 @@ def main() -> None:
     ap.add_argument("--tag", default="main")
     ap.add_argument("--configs", default=",".join(CONFIGS))
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--subset", type=int, default=0, help="只评测抽样结果中的前 N 篇（结果另存到 -subN 目录，缓存共用）")
     args = ap.parse_args()
 
     train = load_redocred("train")
@@ -185,9 +186,11 @@ def main() -> None:
     (ROOT / "data" / "splits" / "redocred_fewshot.json").write_text(
         json.dumps({"seed": SEED, "ids": [s.id for s in examples]}, indent=1), encoding="utf-8"
     )
+    if args.subset:
+        data = data[: args.subset]
     llm = make_llm(f"redocred-{args.tag}")
     coordinator = Coordinator(llm)
-    out_dir = RESULTS_DIR / f"redocred-{args.tag}"
+    out_dir = RESULTS_DIR / (f"redocred-{args.tag}" + (f"-sub{args.subset}" if args.subset else ""))
     out_dir.mkdir(parents=True, exist_ok=True)
 
     metrics, raw = {}, {}
