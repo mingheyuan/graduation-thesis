@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
 import time
 
@@ -45,6 +46,7 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=0)
     a = ap.parse_args()
     methods = ALL if a.methods == ["all"] else a.methods
+    os.makedirs(a.out, exist_ok=True)
     cases = load_cases(str(ROOT / "data" / f"cases_{a.split}.jsonl"))
     if a.limit:
         cases = cases[:: max(1, len(cases) // a.limit)][: a.limit]

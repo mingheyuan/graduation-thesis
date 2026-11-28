@@ -94,7 +94,7 @@
   "blocked_events": 0,
   "flagged_without_known_leak": 7,
   "agent_ms_per_run": 5390.5,
-  "guard_ms_per_run": 5.7,
+  "guard_ms_per_run": 3.7,
   "guard_llm_calls_per_run": 0.0,
   "by_topology": {
    "chain": {
@@ -166,7 +166,7 @@
   "blocked_events": 0,
   "flagged_without_known_leak": 2,
   "agent_ms_per_run": 5389.6,
-  "guard_ms_per_run": 957.1,
+  "guard_ms_per_run": 956.0,
   "guard_llm_calls_per_run": 1.54,
   "by_topology": {
    "chain": {
@@ -216,7 +216,7 @@
  "meta": {
   "seed": 20261129,
   "runs_per_cell": 4,
-  "generated_at": "2026-11-29T06:30:55",
+  "generated_at": "2026-11-29T06:37:26",
   "agent_model": "deepseek-flash"
  }
 }

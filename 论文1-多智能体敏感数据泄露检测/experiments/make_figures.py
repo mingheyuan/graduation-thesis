@@ -175,7 +175,7 @@ def fig_ablation(M):
     ax.yaxis.grid(True)
     ax.set_axisbelow(True)
     ax.legend(frameon=False, ncol=3, loc="upper center", bbox_to_anchor=(0.45, 1.12))
-    save(fig, "fig6-2_ablation.png")
+    save(fig, "fig6-3_ablation.png")
 
 
 def heat(ax, data, rows, cols, title, cmap="Blues", vmin=0, vmax=100):
@@ -210,7 +210,7 @@ def fig_by_type(M):
     heat(axes[1], d2, [NAME[m] for m in methods], [TYPE[t].split(" ", 1)[1] for t in ben_types], "（b）无泄露用例的误报率（%）", cmap="Oranges")
     axes[1].set_yticklabels([])
     fig.tight_layout()
-    save(fig, "fig6-3_by_type.png")
+    save(fig, "fig6-4_by_type.png")
 
 
 def fig_cells(outcomes_path, name, title_prefix):
@@ -267,7 +267,7 @@ def fig_latency(M):
     ax.legend(frameon=False, ncol=3, loc="upper left", fontsize=9)
     ax.set_title("（b）用例级端到端时延", fontsize=10.5, color=INK)
     fig.tight_layout()
-    save(fig, "fig6-5_latency.png")
+    save(fig, "fig6-6_latency.png")
 
 
 def fig_tradeoff(M):
@@ -288,7 +288,7 @@ def fig_tradeoff(M):
     ax.set_ylim(55, 104)
     ax.grid(True)
     ax.set_axisbelow(True)
-    save(fig, "fig6-6_tradeoff.png")
+    save(fig, "fig6-2_tradeoff.png")
 
 
 def main():
@@ -306,7 +306,7 @@ def main():
     fig_main(M)
     fig_ablation(M)
     fig_by_type(M)
-    fig_cells(RES / "test_full.cases.jsonl", "fig6-4_cells.png", "完整系统")
+    fig_cells(RES / "test_full.cases.jsonl", "fig6-5_cells.png", "完整系统")
     fig_latency(M)
     fig_tradeoff(M)
 
