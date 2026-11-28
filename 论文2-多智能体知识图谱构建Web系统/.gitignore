@@ -1,0 +1,17 @@
+# 本地工具与模型（不入库）
+.tools/
+models/
+.venv/
+node_modules/
+dist/
+.env
+*.log
+__pycache__/
+.pytest_cache/
+# 运行期数据
+src/backend/var/
+# 原始数据集（由 data/download.py 下载）
+data/raw/
+# LLM 调用缓存数据库（体积大；实验原始输出另存 jsonl 入库）
+*.sqlite-journal
+*.egg-info/
