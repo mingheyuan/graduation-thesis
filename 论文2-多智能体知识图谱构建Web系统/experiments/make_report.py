@@ -291,7 +291,8 @@ def main() -> None:
     FIG.mkdir(exist_ok=True)
     conll, duie, doc, sub = load("conll04-main"), load("duie-main"), load("redocred-main"), load("redocred-main-sub40")
     sent_pairs = [("single", "ma_extract"), ("ma_extract", "ma_audit_rule"), ("ma_extract", "ma_audit_nofb"),
-                  ("ma_audit_nofb", "ma_full"), ("ma_extract", "ma_full"), ("single", "ma_full")]
+                  ("ma_audit_rule", "ma_audit_nofb"), ("ma_audit_nofb", "ma_full"), ("ma_extract", "ma_full"),
+                  ("ma_audit_rule", "ma_full"), ("single", "ma_full")]
     out = ["# 实验结果汇总", "", "本文件由 `experiments/make_report.py` 根据各 `metrics.json` 自动生成，论文中的数字均取自这里。指标单位为百分比。", ""]
     out += ["## 1 CoNLL04 测试集（288 句）", "", '实体按"名称 + 类型"匹配；关系按"头实体、关系、尾实体"匹配。', ""]
     out += sentence_table(conll, "实体") + ["", "配对自助检验（关系 F1，5000 次重采样）：", ""] + significance_table(conll, sent_pairs)

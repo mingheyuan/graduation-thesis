@@ -97,6 +97,20 @@ def test_fusion_aligns_with_existing_graph_entity(schema, make_llm):
     assert len(bb.nodes) == 2
 
 
+def test_fusion_never_bridges_two_graph_entities(schema, make_llm):
+    """库中两个不同的实体即使都与新实体名完全匹配，也不能被间接合并成一个簇。"""
+    class Graph:
+        def find_candidates(self, name, etype, limit=5):
+            return [{"id": "g1", "name": "苹果", "type": "机构", "aliases": []},
+                    {"id": "g2", "name": "苹果公司", "type": "机构", "aliases": ["苹果"]}]
+
+    llm, script = make_llm({})
+    bb = make_bb(schema, ["苹果发布了新手机。"], [[("苹果", "机构")]], [[]])
+    FusionAgent(llm, Graph()).run(bb)
+    assert len(bb.nodes) == 1 and bb.nodes[0].matched_graph_id == "g1"  # 只对齐到第一个，不把 g1、g2 连成一簇
+    assert bb.stats["fusion_rule_merges"] == 1
+
+
 # ---------------------------------------------------------------------------
 # 审核
 # ---------------------------------------------------------------------------

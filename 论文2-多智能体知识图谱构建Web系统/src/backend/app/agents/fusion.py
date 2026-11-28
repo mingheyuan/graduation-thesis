@@ -148,6 +148,8 @@ class FusionAgent:
             uf = UnionFind(len(protos))
             auto, ambiguous = self._candidates(protos, n_local)
             for i, j, why in auto:
+                if not self._can_union(uf, protos, i, j):
+                    continue
                 uf.union(i, j)
                 merged_rule += 1
                 decisions.append({"a": protos[i].name, "b": protos[j].name, "same": True, "by": f"rule:{why}"})

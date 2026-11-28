@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 from ..kg.models import Entity, FusedEntity, FusedTriple, KGSchema, Triple
 from .chunker import Chunk
 
-MessageType = Literal["task", "result", "feedback", "request", "decision", "info"]
+MessageType = Literal["task", "result", "feedback", "decision", "info"]
 
 COORDINATOR = "coordinator"
 ENTITY_AGENT = "entity_agent"

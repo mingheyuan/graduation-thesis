@@ -84,6 +84,10 @@ class Neo4jGraphStore(GraphStore):
         )
         return [r["e"] for r in rows], total
 
+    def find_by_key(self, key):
+        rows = self._run("MATCH (e:Entity) WHERE $key IN e.norm_keys RETURN e{.*} AS e ORDER BY e.created_at, e.id LIMIT 50", key=key)
+        return [r["e"] for r in rows]
+
     def prefilter(self, key):
         rows = self._run(
             "MATCH (e:Entity) WHERE any(k IN e.norm_keys WHERE k CONTAINS $first OR $key CONTAINS left(k, 1)) "

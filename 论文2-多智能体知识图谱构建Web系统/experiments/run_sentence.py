@@ -147,7 +147,8 @@ def main() -> None:
     # 配对自助检验：各配置相对单智能体基线、完整系统相对仅抽取
     tests = {}
     for a, b in [("single", "ma_extract"), ("single", "ma_full"), ("ma_extract", "ma_full"),
-                 ("ma_extract", "ma_audit_rule"), ("ma_extract", "ma_audit_nofb"), ("ma_audit_nofb", "ma_full")]:
+                 ("ma_extract", "ma_audit_rule"), ("ma_extract", "ma_audit_nofb"), ("ma_audit_nofb", "ma_full"),
+                 ("ma_audit_rule", "ma_audit_nofb"), ("ma_audit_rule", "ma_full")]:
         if a in raw and b in raw:
             tests[f"{b}_vs_{a}"] = {
                 "entity": paired_bootstrap(raw[a][0], raw[b][0]),

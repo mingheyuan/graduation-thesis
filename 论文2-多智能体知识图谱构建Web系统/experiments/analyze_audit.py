@@ -24,6 +24,14 @@ def analyze(data, rows) -> dict:
                 out["revised_in_gold" if hit else "revised_not_in_gold"] += 1
             elif t["status"] == "accepted" and t["source"] == "feedback":
                 out["feedback_in_gold" if hit else "feedback_not_in_gold"] += 1
+    # 大模型给出的置信度分布（只看经大模型核验后通过或待复核的条目；规则拒绝时程序写入的 1.0 不算）
+    conf: dict[str, int] = {}
+    for r in rows:
+        for t in r["triples"]:
+            if t["confidence"] is not None and t["status"] != "rejected":
+                key = f"{t['confidence']:.2f}"
+                conf[key] = conf.get(key, 0) + 1
+    out["confidence_distribution"] = dict(sorted(conf.items()))
     n = out["rejected_in_gold"] + out["rejected_not_in_gold"]
     out["rejection_precision"] = round(out["rejected_not_in_gold"] / n, 4) if n else None
     return out

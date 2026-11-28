@@ -125,6 +125,10 @@ def test_find_candidates_for_fusion(store, sample):
     assert names(store.find_candidates("北京大学医学部", "机构")) == ["北京大学"]  # 包含关系
     assert store.find_candidates("北京大学", "人物") == []  # 类型不兼容
     assert store.find_candidates("腾讯", "机构") == [] and store.find_candidates("2020年", "日期") == []
+    # 精确查找按规范化键进行：忽略大小写、空白和书名号，类型不兼容时不返回
+    assert [e["name"] for e in store.find_by_key("pekinguniversity")] == ["北京大学"]
+    assert store.find_exact("《Peking  University》", "机构")["name"] == "北京大学"
+    assert store.find_exact("北大", "人物") is None and store.find_exact("不存在") is None
 
 
 def test_stats_export_clear(store, sample):

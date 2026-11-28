@@ -6,6 +6,16 @@
   "revised_not_in_gold": 2,
   "feedback_in_gold": 0,
   "feedback_not_in_gold": 8,
+  "confidence_distribution": {
+   "0.60": 1,
+   "0.70": 1,
+   "0.75": 4,
+   "0.80": 9,
+   "0.85": 87,
+   "0.90": 128,
+   "0.95": 160,
+   "0.98": 12
+  },
   "rejection_precision": 0.8182
  },
  "duie": {
@@ -15,6 +25,16 @@
   "revised_not_in_gold": 26,
   "feedback_in_gold": 8,
   "feedback_not_in_gold": 11,
+  "confidence_distribution": {
+   "0.75": 2,
+   "0.80": 2,
+   "0.85": 46,
+   "0.90": 268,
+   "0.95": 1056,
+   "0.97": 3,
+   "0.98": 390,
+   "0.99": 46
+  },
   "rejection_precision": 0.665
  }
 }

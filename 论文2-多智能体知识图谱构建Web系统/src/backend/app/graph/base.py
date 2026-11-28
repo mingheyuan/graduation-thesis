@@ -71,20 +71,25 @@ class GraphStore(ABC):
     def prefilter(self, key: str) -> list[dict]:
         """粗筛：返回规范化键含有 key 的首字符、或其首字符出现在 key 中的实体。"""
 
+    @abstractmethod
+    def find_by_key(self, key: str) -> list[dict]:
+        """规范名或别名的规范化键恰好等于 key 的实体（精确查找，不受粗筛数量上限影响）。"""
+
     def find_candidates(self, name: str, etype: str, limit: int = 5) -> list[dict]:
         """融合智能体用：库中可能与 name 指向同一实体的已有实体。"""
         key = norm_key(name)
         if not key:
             return []
-        return rank_candidates(name, etype, self.prefilter(key), limit)
+        rows = {row["id"]: row for row in [*self.find_by_key(key), *self.prefilter(key)]}
+        return rank_candidates(name, etype, list(rows.values()), limit)
 
     def find_exact(self, name: str, etype: str = "") -> dict | None:
         """名称或别名与 name 完全一致（规范化后）且类型兼容的已有实体。"""
         key = norm_key(name)
         if not key:
             return None
-        for row in self.prefilter(key):
-            if key in row["norm_keys"] and (not etype or not row.get("type") or row["type"] == etype):
+        for row in self.find_by_key(key):
+            if not etype or not row.get("type") or row["type"] == etype:
                 return row
         return None
 

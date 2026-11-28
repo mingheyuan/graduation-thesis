@@ -30,7 +30,7 @@ defineProps({ messages: { type: Array, default: () => [] } })
 
 const LIMIT = 12
 const agent = (id) => AGENTS[id] || { label: id, color: '#6b7785' }
-const typeLabel = (t) => ({ task: '任务', result: '结果', feedback: '反馈', decision: '结论', info: '信息', request: '请求' })[t] || t
+const typeLabel = (t) => ({ task: '任务', result: '结果', feedback: '反馈', decision: '结论', info: '信息' })[t] || t
 const tagType = (t) => ({ feedback: 'warning', decision: 'success', task: 'info' })[t] || 'primary'
 const time = (ts) => new Date(ts * 1000).toLocaleTimeString('zh-CN', { hour12: false })
 

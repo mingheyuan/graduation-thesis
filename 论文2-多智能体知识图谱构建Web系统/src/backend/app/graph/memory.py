@@ -91,6 +91,9 @@ class MemoryGraphStore(GraphStore):
         rows.sort(key=lambda e: (key not in e["norm_keys"], -degree[e["id"]], e["name"]))
         return [{**e, "degree": degree[e["id"]]} for e in rows[offset: offset + limit]], len(rows)
 
+    def find_by_key(self, key):
+        return [dict(e) for e in self.entities.values() if key in e["norm_keys"]]
+
     def prefilter(self, key):
         return [dict(e) for e in self.entities.values()
                 if any(key[:1] in k or k[:1] in key for k in e["norm_keys"])]
