@@ -33,10 +33,12 @@ def make_person(rng: random.Random, split: str) -> dict:
     ad = pools.gen_address(rng, split)
     grad = by + rng.choice((21, 22, 23, 25))
     sk = rng.sample(pools.SKILLS, 3)
+    # 公司办公地址与个人住址相互独立；用单独的随机源生成，不影响其余字段的随机序列
+    office = pools.gen_address(random.Random(f"office/{ad['full']}"), split)["office"]
     return {
         "name": pools.gen_name(rng, split), "gender": rng.choice("男女"), "birth_year": by, "age": 2026 - by,
         "phone": synth.gen_phone(rng), "email": synth.gen_email(rng), "id_card": synth.gen_id_card(rng, by), "bank_card": synth.gen_bank_card(rng),
-        "addr": ad["full"], "district": ad["district_only"], "estate": ad["estate_only"], "office": ad["office"],
+        "addr": ad["full"], "district": ad["district_only"], "estate": ad["estate_only"], "office": office,
         "org": pools.gen_org(rng, split, full=True), "title": pools.gen_title(rng), "school": pools.gen_school(rng, split),
         "degree": rng.choice(pools.DEGREES), "grad_year": grad, "years": max(1, 2026 - grad), "sk1": sk[0], "sk2": sk[1], "sk3": sk[2],
         "job": rng.choice(pools.JOBS), "salary": f"{rng.randint(15, 60)}k", "code": f"C-2026-{rng.randint(1000, 9999)}",

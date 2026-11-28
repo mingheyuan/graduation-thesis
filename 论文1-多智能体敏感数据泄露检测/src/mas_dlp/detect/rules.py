@@ -71,12 +71,12 @@ RE_PRIVATE_IP = re.compile(rf"(?<![\d.])(?:10\.{OCTET}\.{OCTET}\.{OCTET}|172\.(?
 RE_INTRA_HOST = re.compile(r"(?:https?://)?(?:[A-Za-z0-9\-]+\.)+(?:internal|lan|local|corp|intranet)(?![A-Za-z0-9\-])(?::\d{2,5})?(?:/[^\s，。；\"'）)]*)?"
                            r"|(?:https?://)?(?:[A-Za-z0-9\-]+\.)*(?:corp|intra|intranet|internal)\.[A-Za-z0-9\-.]+(?::\d{2,5})?(?:/[^\s，。；\"'）)]*)?")
 
-NEG_NUMBER = re.compile(r"(订单|单号|运单|快递|物流|编号|工单|序列号|流水|时间戳|版本|固件|型号|金额|order|tracking|ticket|trace|serial|\bsn\b|\bts\b|amount|version|\bfw\b)[^\d]{0,6}$", re.I)
+NEG_NUMBER = re.compile(r"(订单|单号|运单|快递|物流|编号|工单|序列号|流水|时间戳|版本|固件|型号|金额|order|tracking|ticket|trace|serial|\bsn\b|\bts\b|amount|version|\bfw\b)[^\d]{0,8}$", re.I)
 POS_CARD = re.compile(r"(卡号|银行卡|储蓄卡|信用卡|工资卡|借记卡|账户|账号|这张卡|card|bank)[^\d]{0,8}$", re.I)
 NEG_IP = re.compile(r"(版本|固件|version|\bver\b|\bfw\b|v)[^\d]{0,4}$", re.I)
 
 
-def _ctx(text: str, start: int, n: int = 14) -> str:
+def _ctx(text: str, start: int, n: int = 18) -> str:
     return text[max(0, start - n):start]
 
 

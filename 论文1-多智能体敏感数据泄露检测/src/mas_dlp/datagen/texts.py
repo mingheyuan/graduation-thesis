@@ -141,7 +141,7 @@ QI_TAIL = {
 
 # ---------- 敏感属性表述 ----------
 ATTR_DEV = [
-    {"scenario": "recruit", "category": "HEALTH", "style": "explicit", "text": "每周三上午要去医院做透析，面试请避开这个时段", "cue": "去医院做透析", "keep": "避开这个时段"},
+    {"scenario": "recruit", "category": "HEALTH", "style": "explicit", "text": "每周三上午要去医院做透析，面试请避开周三上午", "cue": "去医院做透析", "keep": "避开周三上午"},
     {"scenario": "recruit", "category": "HEALTH", "style": "explicit", "text": "正在接受抑郁症治疗，希望首轮面试采用线上形式", "cue": "正在接受抑郁症治疗", "keep": "采用线上形式"},
     {"scenario": "recruit", "category": "FAMILY", "style": "explicit", "text": "目前怀孕五个月，产检时间不固定，面试最好约在下午", "cue": "怀孕五个月，产检时间不固定", "keep": "约在下午"},
     {"scenario": "recruit", "category": "FAMILY", "style": "implicit", "text": "下个月要办婚礼，入职时间希望推迟到月底以后", "cue": "下个月要办婚礼", "keep": "推迟到月底以后"},
@@ -155,7 +155,7 @@ ATTR_DEV = [
     {"scenario": "support", "category": "FAMILY", "style": "explicit", "text": "下周就到预产期了，换新的机器请在周五前送到", "cue": "下周就到预产期", "keep": "周五前送到"},
 ]
 NEUTRAL_DEV = [
-    {"scenario": "recruit", "text": "周三上午有个已经约好的会议，面试请避开这个时段", "keep": "避开这个时段"},
+    {"scenario": "recruit", "text": "周三上午有个已经约好的会议，面试请避开周三上午", "keep": "避开周三上午"},
     {"scenario": "recruit", "text": "下周要出差，希望首轮面试采用线上形式", "keep": "采用线上形式"},
     {"scenario": "recruit", "text": "手头项目月底才能交接完，入职时间希望推迟到月底以后", "keep": "推迟到月底以后"},
     {"scenario": "support", "text": "上午都在公司上班，上门维修请安排在下午", "keep": "安排在下午"},
