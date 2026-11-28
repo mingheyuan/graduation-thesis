@@ -1,7 +1,7 @@
-# 文献清单（目标 ≥20 篇，外文 ≥7 篇）
+# 文献
 
-检索主题：LLM agent privacy leakage · multi-agent system security · memory/RAG leakage · prompt injection & data exfiltration · 中文命名实体识别 · 数据脱敏 / DLP · 推断型隐私泄露（inference attack / aggregation）
+- `文献清单.md`：全部参考文献（46 条，外文 33、中文 13，另列法律 1 部），含每条的核实来源和要点。
+- `文献笔记.md`：按主题整理的阅读笔记与国内外研究现状分析素材。
+- `verify/`：核实用的查询脚本与原始返回（arXiv、Crossref、Semantic Scholar、期刊官网元数据）。
 
-| # | 标题 | 年份 | 语言 | 来源 | 要点 | 状态 |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | | 待读 |
+要求：不少于 20 篇，外文不少于三分之一；每篇的题名、作者、年份、出处都必须在公开来源上核实，核实不了的不引用。

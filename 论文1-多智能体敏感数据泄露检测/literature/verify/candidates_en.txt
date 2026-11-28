@@ -1,0 +1,40 @@
+Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection
+Beyond Memorization: Violating Privacy via Inference with Large Language Models
+Can LLMs Keep a Secret? Testing Privacy Implications of Language Models via Contextual Integrity Theory
+Extracting Training Data from Large Language Models
+AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation
+MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework
+Identifying the Risks of LM Agents with an LM-Emulated Sandbox
+AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents
+PrivacyLens: Evaluating Privacy Norm Awareness of Language Models in Action
+AirGapAgent: Protecting Privacy-Conscious Conversational Agents
+The Good and The Bad: Exploring Privacy Issues in Retrieval-Augmented Generation (RAG)
+Unveiling Privacy Risks in LLM Agent Memory
+Here Comes The AI Worm: Unleashing Zero-click Worms that Target GenAI-Powered Applications
+Agent Smith: A Single Image Can Jailbreak One Million Multimodal LLM Agents Exponentially Fast
+Prompt Infection: LLM-to-LLM Prompt Injection within Multi-Agent Systems
+BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding
+CLUENER2020: Fine-grained Named Entity Recognition Dataset and Benchmark for Chinese
+Pre-Training with Whole Word Masking for Chinese BERT
+Llama Guard: LLM-based Input-Output Safeguard for Human-AI Conversations
+Qwen2.5 Technical Report
+A Survey on Deep Learning for Named Entity Recognition
+Robust De-anonymization of Large Sparse Datasets
+The Emerged Security and Privacy of LLM Agent: A Survey with Case Studies
+Analyzing Leakage of Personally Identifiable Information in Language Models
+Agent Security Bench (ASB): Formalizing and Benchmarking Attacks and Defenses in LLM-based Agents
+Large Language Model based Multi-Agents: A Survey of Progress and Challenges
+Defeating Prompt Injections by Design
+DecodingTrust: A Comprehensive Assessment of Trustworthiness in GPT Models
+k-Anonymity: A Model for Protecting Privacy
+Privacy as Contextual Integrity
+AgentDAM: Privacy Leakage Evaluation for Autonomous Web Agents
+ReAct: Synergizing Reasoning and Acting in Language Models
+Chinese NER Using Lattice LSTM
+CAMEL: Communicative Agents for "Mind" Exploration of Large Language Model Society
+Operationalizing Contextual Integrity in Privacy-Conscious Assistants
+Red-Teaming LLM Multi-Agent Systems via Communication Attacks
+Large Language Models are Advanced Anonymizers
+Privacy Risks of General-Purpose AI Systems: A Foundation for Investigating Practitioner Perspectives
+Firewalls to Secure Dynamic LLM Agentic Networks
+TrustAgent: Towards Safe and Trustworthy LLM-based Agents
