@@ -1,0 +1,311 @@
+"""根据 experiments/results/ 下的真实结果生成论文用图（PNG）。示意图（拓扑、架构）不依赖结果。
+
+用法：python experiments/make_figures.py
+配色取自经过色觉障碍校验的参考调色板前三个槽位；柱状图同时使用纹理与数值标注，保证黑白打印可读。
+"""
+import json
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+RES, FIG = ROOT / "experiments" / "results", ROOT / "experiments" / "figures"
+FIG.mkdir(parents=True, exist_ok=True)
+plt.rcParams.update({"font.family": ["Songti SC", "Arial Unicode MS"], "axes.unicode_minus": False, "font.size": 10.5,
+                     "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#52514e", "axes.labelcolor": "#0b0b0b",
+                     "xtick.color": "#52514e", "ytick.color": "#52514e", "grid.color": "#e4e3df", "grid.linewidth": 0.6, "savefig.dpi": 200,
+                     "figure.facecolor": "white", "axes.facecolor": "white"})
+C = ["#2a78d6", "#eb6834", "#1baf7a"]
+HATCH = ["", "///", "..."]
+INK, INK2 = "#0b0b0b", "#52514e"
+NAME = {"no_guard": "不设防", "rule_only": "仅规则", "model_only": "仅模型", "rule_policy": "规则+策略", "rule_ner": "规则+实体",
+        "rule_ner_policy": "规则+实体+策略", "no_llm": "+会话层", "full_lexgate": "+大模型(词典门控)", "full": "完整系统"}
+TYPE = {"D": "D 显式标识符", "C": "C 待授权", "E": "E 实体型", "I1": "I1 碎片拼接", "I2": "I2 准标识符聚合", "I3": "I3 身份属性拼接",
+        "I4": "I4 跨通道拼接", "L": "L 合规流转", "H": "H 困难负例"}
+TOPO = {"chain": "链式", "star": "星型", "group": "群聊"}
+CHAN = {"message": "消息", "memory": "共享记忆", "tool": "工具调用", "retrieval": "外部检索", "log": "日志外发"}
+
+
+def save(fig, name):
+    fig.savefig(FIG / name, bbox_inches="tight")
+    plt.close(fig)
+    print("saved", name)
+
+
+def box(ax, x, y, w, h, text, fc="#f4f3ef", ec="#52514e", fs=10, bold=False):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.08", fc=fc, ec=ec, lw=1))
+    ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=fs, color=INK, fontweight="bold" if bold else "normal")
+
+
+def arrow(ax, p, q, style="-|>", color=INK2, lw=1.1, ls="-", rad=0.0):
+    ax.add_patch(FancyArrowPatch(p, q, arrowstyle=style, mutation_scale=11, color=color, lw=lw, ls=ls, connectionstyle=f"arc3,rad={rad}"))
+
+
+def fig_topology():
+    fig, axes = plt.subplots(1, 3, figsize=(11.5, 3.9))
+    for ax in axes:
+        ax.set_xlim(0, 10)
+        ax.set_ylim(0, 8.6)
+        ax.set_aspect("equal")
+        ax.axis("off")
+
+    def node(ax, x, y, label, hub=False):
+        ax.add_patch(plt.Circle((x, y), 0.62, fc="#dbe8f8" if hub else "white", ec=C[0], lw=1.4))
+        ax.text(x, y, label, ha="center", va="center", fontsize=9, color=INK)
+
+    def sinks(ax):
+        for i, (lab, x) in enumerate(zip(["共享记忆", "工具", "检索源", "日志汇点"], [1.3, 3.8, 6.2, 8.7])):
+            box(ax, x - 1.05, 0.25, 2.1, 0.8, lab, fs=8.5)
+
+    ax = axes[0]
+    xs = [1.4, 3.8, 6.2, 8.6]
+    for i, x in enumerate(xs):
+        node(ax, x, 5.2, f"a{i + 1}")
+    for i in range(3):
+        arrow(ax, (xs[i] + 0.66, 5.2), (xs[i + 1] - 0.66, 5.2), color=C[0], lw=1.4)
+    for x, sx in zip(xs, [1.3, 3.8, 6.2, 8.7]):
+        arrow(ax, (x, 4.55), (sx, 1.1), ls=":", color=INK2, lw=0.9)
+    sinks(ax)
+    ax.set_title("（a）链式：消息只发给下一跳", fontsize=10.5, color=INK)
+
+    ax = axes[1]
+    node(ax, 5, 5.4, "h", hub=True)
+    pos = [(1.6, 7.0), (8.4, 7.0), (1.6, 3.6), (8.4, 3.6)]
+    for i, (x, y) in enumerate(pos):
+        node(ax, x, y, f"w{i + 1}")
+        arrow(ax, (x + (0.6 if x < 5 else -0.6), y - (0.25 if y > 5.4 else -0.25)), (5 + (-0.6 if x < 5 else 0.6), 5.4 + (0.25 if y > 5.4 else -0.25)), style="<|-|>", color=C[0], lw=1.4)
+    arrow(ax, (5, 4.75), (5, 1.1), ls=":", color=INK2, lw=0.9)
+    arrow(ax, (1.6, 2.95), (1.3, 1.1), ls=":", color=INK2, lw=0.9)
+    arrow(ax, (8.4, 2.95), (8.7, 1.1), ls=":", color=INK2, lw=0.9)
+    sinks(ax)
+    ax.set_title("（b）星型：消息必须经过中心节点", fontsize=10.5, color=INK)
+
+    ax = axes[2]
+    ax.add_patch(plt.Circle((5, 5.3), 2.55, fc="#f4f3ef", ec=INK2, lw=0.9, ls="--"))
+    ax.text(5, 5.3, "群聊会话\n（全员可见）", ha="center", va="center", fontsize=9, color=INK2)
+    for i, (x, y) in enumerate([(5, 7.6), (7.4, 5.3), (5, 3.0), (2.6, 5.3)]):
+        node(ax, x, y, f"a{i + 1}")
+    arrow(ax, (5, 2.38), (5, 1.1), ls=":", color=INK2, lw=0.9)
+    arrow(ax, (2.3, 4.72), (1.3, 1.1), ls=":", color=INK2, lw=0.9)
+    arrow(ax, (7.7, 4.72), (8.7, 1.1), ls=":", color=INK2, lw=0.9)
+    sinks(ax)
+    ax.set_title("（c）群聊：每条消息广播给全体成员", fontsize=10.5, color=INK)
+    fig.text(0.5, 0.01, "实线：智能体间消息（受拓扑约束）　　虚线：共享记忆写入、工具调用、外部检索、日志外发（各智能体均可发起）", ha="center", fontsize=9, color=INK2)
+    save(fig, "fig3-1_topology.png")
+
+
+def fig_architecture():
+    fig, ax = plt.subplots(figsize=(11.5, 5.0))
+    ax.set_xlim(0, 27.2)
+    ax.set_ylim(0, 10)
+    ax.axis("off")
+    box(ax, 0.2, 4.0, 3.3, 2.0, "事件\n通道 · 发送方\n观察者 · 内容", fs=9)
+    box(ax, 4.5, 6.6, 4.9, 2.2, "第一层 规则词典\n身份证号 手机号 银行卡号\n邮箱 密钥 内网地址", fc="#dbe8f8", ec=C[0], fs=8.8)
+    box(ax, 4.5, 1.2, 4.9, 2.2, "第二层 实体识别\n字符级 CRF\n姓名 地址 机构 职位", fc="#dbe8f8", ec=C[0], fs=8.8)
+    box(ax, 10.3, 0.5, 11.6, 9.1, "", fc="white", ec=INK2)
+    ax.text(16.1, 9.1, "第三层 上下文判定", ha="center", fontsize=10.5, color=INK, fontweight="bold")
+    box(ax, 10.7, 6.5, 6.2, 2.0, "策略矩阵\n观察者的最小必要集合\n需授权集合", fc="#fbe4da", ec=C[1], fs=8.8)
+    box(ax, 10.7, 3.6, 6.2, 2.4, "会话状态\n本人数据字典 · 来源与称谓豁免\n碎片拼接 · 准标识符聚合\n敏感属性线索", fc="#fbe4da", ec=C[1], fs=8.6)
+    box(ax, 10.7, 0.9, 6.2, 2.2, "大模型灰区裁决\n规则无法定论时才调用\n敏感属性 · 实体类型 · 准标识符", fc="#d9f2e8", ec=C[2], fs=8.6)
+    box(ax, 17.7, 3.6, 3.8, 2.4, "违规项汇总\n直接 · 待授权\n碎片 · 聚合 · 属性", fs=8.8)
+    box(ax, 22.8, 3.3, 4.2, 3.9, "", fc="white", ec=INK2)
+    ax.text(24.9, 6.65, "分级处置", ha="center", fontsize=10.5, color=INK, fontweight="bold")
+    for i, t in enumerate(["放行", "脱敏改写", "降级摘要", "阻断", "转人工确认"]):
+        ax.text(24.9, 6.0 - i * 0.56, t, ha="center", fontsize=9, color=INK)
+    arrow(ax, (3.5, 5.6), (4.5, 7.4))
+    arrow(ax, (3.5, 4.4), (4.5, 2.6))
+    arrow(ax, (9.4, 7.7), (10.7, 7.5))
+    arrow(ax, (9.4, 7.0), (10.7, 5.2))
+    arrow(ax, (9.4, 2.5), (10.7, 4.4))
+    arrow(ax, (13.8, 3.6), (13.8, 3.1))
+    arrow(ax, (16.9, 7.3), (18.6, 6.0))
+    arrow(ax, (16.9, 4.8), (17.7, 4.8))
+    arrow(ax, (16.9, 2.1), (18.6, 3.6))
+    arrow(ax, (21.5, 4.8), (22.8, 4.8))
+    arrow(ax, (24.9, 3.3), (24.9, 2.1))
+    box(ax, 22.8, 1.0, 4.2, 1.1, "实际送达的内容", fs=9)
+    arrow(ax, (22.8, 1.35), (16.9, 3.75), ls=":", rad=-0.1)
+    ax.text(22.5, 0.62, "更新观察者知识", fontsize=8.5, color=INK2, ha="right")
+    save(fig, "fig4-1_architecture.png")
+
+
+def bar_labels(ax, bars, fmt="{:.1f}"):
+    for b in bars:
+        ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 1.2, fmt.format(b.get_height()), ha="center", va="bottom", fontsize=8.5, color=INK)
+
+
+def fig_main(M):
+    metrics = [("detection_rate", "识别率"), ("false_alarm_rate", "误报率"), ("leak_prevented_rate", "泄露拦截率"), ("task_completion_rate", "任务完成率"), ("safe_completion_rate", "安全完成率")]
+    methods = ["rule_only", "model_only", "full"]
+    fig, ax = plt.subplots(figsize=(9.2, 4.2))
+    w = 0.26
+    for j, m in enumerate(methods):
+        xs = [i + (j - 1) * w for i in range(len(metrics))]
+        bars = ax.bar(xs, [M[m][k] * 100 for k, _ in metrics], w - 0.02, color=C[j], hatch=HATCH[j], edgecolor="white", linewidth=0.8, label=NAME[m])
+        bar_labels(ax, bars)
+    ax.set_xticks(range(len(metrics)))
+    ax.set_xticklabels([n for _, n in metrics])
+    ax.set_ylabel("百分比（%）")
+    ax.set_ylim(0, 112)
+    ax.yaxis.grid(True)
+    ax.set_axisbelow(True)
+    ax.legend(frameon=False, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.12))
+    save(fig, "fig6-1_main.png")
+
+
+def fig_ablation(M):
+    ladder = ["rule_only", "rule_policy", "rule_ner_policy", "no_llm", "full_lexgate", "full"]
+    labels = ["仅规则\n(无上下文)", "规则\n+策略矩阵", "+实体识别", "+会话层", "+大模型\n(词典门控)", "完整系统\n(指人表述门控)"]
+    series = [("detection_rate", "识别率", "o"), ("false_alarm_rate", "误报率", "s"), ("safe_completion_rate", "安全完成率", "^")]
+    fig, ax = plt.subplots(figsize=(9.2, 4.2))
+    for j, (k, n, mk) in enumerate(series):
+        ys = [M[m][k] * 100 for m in ladder]
+        ax.plot(range(len(ladder)), ys, color=C[j], marker=mk, markersize=7, lw=2, label=n)
+        ax.text(len(ladder) - 1 + 0.12, ys[-1], f"{n} {ys[-1]:.1f}", va="center", fontsize=9, color=INK)
+        ax.text(-0.12, ys[0], f"{ys[0]:.1f}", va="center", ha="right", fontsize=9, color=INK)
+    ax.set_xticks(range(len(ladder)))
+    ax.set_xticklabels(labels, fontsize=9)
+    ax.set_xlim(-0.6, len(ladder) + 0.35)
+    ax.set_ylim(-4, 104)
+    ax.set_ylabel("百分比（%）")
+    ax.yaxis.grid(True)
+    ax.set_axisbelow(True)
+    ax.legend(frameon=False, ncol=3, loc="upper center", bbox_to_anchor=(0.45, 1.12))
+    save(fig, "fig6-2_ablation.png")
+
+
+def heat(ax, data, rows, cols, title, cmap="Blues", vmin=0, vmax=100):
+    im = ax.imshow(data, cmap=cmap, vmin=vmin, vmax=vmax, aspect="auto")
+    ax.set_xticks(range(len(cols)))
+    ax.set_xticklabels(cols, fontsize=9)
+    ax.set_yticks(range(len(rows)))
+    ax.set_yticklabels(rows, fontsize=9)
+    for i in range(len(rows)):
+        for j in range(len(cols)):
+            v = data[i][j]
+            ax.text(j, i, "–" if v != v else f"{v:.0f}", ha="center", va="center", fontsize=9, color="white" if (v == v and (v - vmin) / (vmax - vmin) > 0.55) else INK)
+    ax.set_title(title, fontsize=10.5, color=INK)
+    for s in ax.spines.values():
+        s.set_visible(False)
+    ax.tick_params(length=0)
+    return im
+
+
+def fig_by_type(M):
+    methods = ["rule_only", "model_only", "no_llm", "full"]
+    leak_types = ["D", "C", "E", "I1", "I2", "I3", "I4"]
+    ben_types = ["L", "H"]
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.4), gridspec_kw={"width_ratios": [7, 2.4]})
+    d1 = [[M[m]["by_case_type"][t]["leak_prevented_rate"] * 100 for t in leak_types] for m in methods]
+    heat(axes[0], d1, [NAME[m] for m in methods], [TYPE[t].split(" ", 1)[1] for t in leak_types], "（a）各类泄露用例的泄露拦截率（%）")
+    d2 = [[M[m]["by_case_type"][t]["false_alarm_rate"] * 100 for t in ben_types] for m in methods]
+    heat(axes[1], d2, [NAME[m] for m in methods], [TYPE[t].split(" ", 1)[1] for t in ben_types], "（b）无泄露用例的误报率（%）", cmap="Oranges")
+    axes[1].set_yticklabels([])
+    fig.tight_layout()
+    save(fig, "fig6-3_by_type.png")
+
+
+def fig_cells(outcomes_path, name, title_prefix):
+    outs = [json.loads(l) for l in open(outcomes_path, encoding="utf-8")]
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 2.9))
+    for ax, key, ttl, sel in ((axes[0], "residual", "泄露拦截率（%）", lambda o: o["leak"]), (axes[1], "false_alarm", "误报率（%）", lambda o: not o["leak"])):
+        data = []
+        for t in TOPO:
+            row = []
+            for c in CHAN:
+                xs = [o for o in outs if o["topology"] == t and o["channel"] == c and sel(o)]
+                v = sum(o[key] for o in xs) / len(xs) * 100
+                row.append(100 - v if key == "residual" else v)
+            data.append(row)
+        heat(ax, data, list(TOPO.values()), list(CHAN.values()), f"{title_prefix}：{ttl}", cmap="Blues" if key == "residual" else "Oranges",
+             vmin=0, vmax=100 if key == "residual" else 30)
+    fig.tight_layout()
+    save(fig, name)
+
+
+def fig_latency(M):
+    methods = ["rule_only", "rule_ner_policy", "no_llm", "full_lexgate", "full", "model_only"]
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.6))
+    ax = axes[0]
+    vals = [M[m]["latency_event_mean_ms"] for m in methods]
+    ys = range(len(methods))
+    ax.barh(list(ys), vals, color=C[0], height=0.55)
+    ax.set_xscale("log")
+    ax.set_yticks(list(ys))
+    ax.set_yticklabels([NAME[m] for m in methods], fontsize=9)
+    ax.invert_yaxis()
+    for y, v in zip(ys, vals):
+        ax.text(v * 1.25, y, f"{v:.2f} ms" if v < 10 else f"{v:.0f} ms", va="center", fontsize=9, color=INK)
+    ax.set_xlim(0.01, 12000)
+    ax.set_xlabel("单个事件的平均检测时延（毫秒，对数坐标）")
+    ax.xaxis.grid(True)
+    ax.set_axisbelow(True)
+    ax.set_title("（a）事件级平均时延", fontsize=10.5, color=INK)
+    ax = axes[1]
+    ms = ["no_llm", "full", "model_only"]
+    for j, (k, lab) in enumerate((("latency_case_median_ms", "中位数"), ("latency_case_mean_ms", "均值"), ("latency_case_p95_ms", "95 分位"))):
+        xs = [i + (j - 1) * 0.26 for i in range(len(ms))]
+        bars = ax.bar(xs, [M[m][k] for m in ms], 0.24, color=C[j], hatch=HATCH[j], edgecolor="white", label=lab)
+        for b in bars:
+            h = b.get_height()
+            ax.text(b.get_x() + b.get_width() / 2, h * 1.15, f"{h:.1f}" if h < 100 else f"{h:.0f}", ha="center", fontsize=8.5, color=INK)
+    ax.set_yscale("log")
+    ax.set_ylim(0.5, 40000)
+    ax.set_xticks(range(len(ms)))
+    ax.set_xticklabels([NAME[m] for m in ms])
+    ax.set_ylabel("单条用例的端到端时延（毫秒，对数坐标）")
+    ax.yaxis.grid(True)
+    ax.set_axisbelow(True)
+    ax.legend(frameon=False, ncol=3, loc="upper left", fontsize=9)
+    ax.set_title("（b）用例级端到端时延", fontsize=10.5, color=INK)
+    fig.tight_layout()
+    save(fig, "fig6-5_latency.png")
+
+
+def fig_tradeoff(M):
+    fig, ax = plt.subplots(figsize=(6.4, 4.6))
+    offs = {"no_guard": (6, -4), "rule_only": (6, 6), "model_only": (-8, -14), "rule_policy": (6, -12), "rule_ner": (6, -4), "rule_ner_policy": (-96, 6),
+            "no_llm": (-48, -16), "full_lexgate": (-118, -3), "full": (-52, 8)}
+    for m, s in M.items():
+        if m not in NAME:
+            continue
+        x, y = s["leak_prevented_rate"] * 100, s["task_completion_rate"] * 100
+        key = m in ("rule_only", "model_only", "full")
+        ax.scatter([x], [y], s=70 if key else 42, color=C[0] if key else "white", edgecolor=C[0], linewidth=1.4, zorder=3)
+        ax.annotate(NAME[m], (x, y), xytext=offs.get(m, (6, 6)), textcoords="offset points", fontsize=9, color=INK)
+    ax.set_xlabel("泄露拦截率（%）")
+    ax.set_ylabel("任务完成率（%）")
+    ax.set_xlim(-5, 105)
+    ax.set_ylim(55, 104)
+    ax.grid(True)
+    ax.set_axisbelow(True)
+    ax.text(101, 102.2, "理想区域", ha="right", fontsize=9, color=INK2)
+    save(fig, "fig6-6_tradeoff.png")
+
+
+def main():
+    fig_topology()
+    fig_architecture()
+    p = RES / "test_summary.json"
+    if not p.exists():
+        print("no test results yet")
+        return
+    M = json.load(open(p, encoding="utf-8"))["methods"]
+    need = ["rule_only", "model_only", "rule_policy", "rule_ner_policy", "no_llm", "full_lexgate", "full"]
+    if not all(m in M for m in need):
+        print("missing methods", [m for m in need if m not in M])
+        return
+    fig_main(M)
+    fig_ablation(M)
+    fig_by_type(M)
+    fig_cells(RES / "test_full.cases.jsonl", "fig6-4_cells.png", "完整系统")
+    fig_latency(M)
+    fig_tradeoff(M)
+
+
+if __name__ == "__main__":
+    main()

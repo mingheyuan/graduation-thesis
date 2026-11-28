@@ -247,14 +247,12 @@ class FullGuard(Guard):
         ext_secret = SECRET in deny_cats and any(p.trust != "internal" and SECRET not in p.allowed for p in obs)
         if frag_f or ext_secret:
             d.action = "block"
-        elif need_auth and not (deny or attr_v or quasi_v):
+        elif need_auth:  # 只要有待授权项就交人工，不让它随其他处置一并放过
             d.action = "escalate"
         elif attr_v or quasi_v or len(deny_cats) >= 4:
             d.action = "summarize"
         elif deny:
             d.action = "redact"
-        elif need_auth:
-            d.action = "escalate"
         d.violations = deny + need_auth + attr_v + quasi_v + frag_f
         d.reasons = sorted({CATEGORY_ZH.get(f.category, f.category) for f in d.violations})
 
