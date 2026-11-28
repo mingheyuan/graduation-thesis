@@ -17,7 +17,7 @@
 
 | 内容 | 位置 |
 | --- | --- |
-| 论文全稿（每章一个 Markdown 文件） | [`thesis/`](thesis) |
+| 论文全稿（每章一个 Markdown 文件） | [`thesis/`](thesis)（全稿见 `thesis/论文全稿.md`，另有 Word 底稿 `论文全稿.docx`） |
 | 可运行的 Web 系统（FastAPI 后端 + Vue 3 前端） | [`src/`](src) |
 | 对比实验脚本、原始输出、图表 | [`experiments/`](experiments) |
 | 文献清单与笔记（逐篇核实） | [`literature/`](literature) |

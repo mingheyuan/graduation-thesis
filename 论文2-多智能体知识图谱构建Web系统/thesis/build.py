@@ -146,9 +146,11 @@ def export_docx() -> None:
     """
     import pypandoc
 
-    pypandoc.convert_file(
-        str(HERE / "论文全稿.md"), "docx", outputfile=str(HERE / "论文全稿.docx"),
-        format="markdown+tex_math_dollars+pipe_tables+implicit_figures",
+    # 图片下方已有单独的图题行，导出时去掉图片的替代文字，避免 Word 中出现两个图题
+    text = re.sub(r"!\[[^\]]*\]\(", "![](", (HERE / "论文全稿.md").read_text(encoding="utf-8"))
+    pypandoc.convert_text(
+        text, "docx", outputfile=str(HERE / "论文全稿.docx"),
+        format="markdown+tex_math_dollars+pipe_tables-implicit_figures",
         extra_args=[f"--resource-path={HERE}", "--toc", "--toc-depth=3"],
     )
     print("已导出", HERE / "论文全稿.docx")
