@@ -23,7 +23,7 @@
             <el-pagination small layout="total, prev, pager, next" :total="entities.total" :page-size="12" v-model:current-page="eq.page" @current-change="searchEntities" style="margin-top: 10px" />
           </div>
           <div class="grow" style="display: flex; flex-direction: column; gap: 10px">
-            <div style="height: 300px"><GraphView :nodes="hood.nodes" :edges="hood.edges" :highlight="picked ? [picked.id] : []" @node-click="(n) => pickEntity(n)" /></div>
+            <div style="height: 330px"><GraphView :nodes="hood.nodes" :edges="hood.edges" :highlight="picked ? [picked.id] : []" @node-click="(n) => pickEntity(n)" /></div>
             <div class="toolbar" style="margin: 0">
               <span class="muted">邻域范围</span>
               <el-radio-group v-model="depth" size="small" @change="loadHood"><el-radio-button :value="1">1 跳</el-radio-button><el-radio-button :value="2">2 跳</el-radio-button><el-radio-button :value="3">3 跳</el-radio-button></el-radio-group>

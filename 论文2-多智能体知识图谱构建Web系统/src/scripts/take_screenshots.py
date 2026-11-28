@@ -1,7 +1,7 @@
 """驱动真实运行的系统走一遍主要流程并截图（用于论文插图和验收）。
 
 前置：后端已启动并托管了构建好的前端；本机装有 Chrome。
-用法: ADMIN_PASSWORD=... python src/scripts/take_screenshots.py [http://127.0.0.1:8000]
+用法: ADMIN_PASSWORD=... python src/scripts/take_screenshots.py [http://127.0.0.1:8000] [--skip-build]
 截图保存到 docs/screenshots/。脚本会真实调用大模型完成一次示例文本的构建。
 """
 from __future__ import annotations
@@ -14,7 +14,10 @@ from playwright.sync_api import Page, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs" / "screenshots"
-BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000"
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+BASE = ARGS[0] if ARGS else "http://127.0.0.1:8000"
+# --skip-build：不重新构建，只对已有图谱的各页面重新截图
+SKIP_BUILD = "--skip-build" in sys.argv
 
 
 def shot(page: Page, name: str, wait: int = 600) -> None:
@@ -54,30 +57,32 @@ def main() -> None:
         page.click("button:has-text('登 录')")
         page.wait_for_url("**/dashboard")
 
-        # 2 构建：载入示例文本并提交，等待完成
-        menu(page, "图谱构建")
-        page.wait_for_selector("text=载入示例文本")
-        page.click("text=载入示例文本")
-        page.wait_for_function("document.querySelector('textarea').value.length > 100")
-        shot(page, "02-build-input")
-        page.click("button:has-text('开始构建')")
-        page.wait_for_selector("text=实体抽取智能体", timeout=60000)
-        shot(page, "03-build-running", wait=2500)
-        page.wait_for_selector("text=构建结果", timeout=240000)
-        shot(page, "04-build-done", wait=800)
-        page.evaluate("document.querySelector('.el-main').scrollTo(0, 100000)")
-        shot(page, "05-build-result")
+        if not SKIP_BUILD:
+            # 2 构建：载入示例文本并提交，等待完成
+            menu(page, "图谱构建")
+            page.wait_for_selector("text=载入示例文本")
+            page.click("text=载入示例文本")
+            page.wait_for_function("document.querySelector('textarea').value.length > 100")
+            shot(page, "02-build-input")
+            page.click("button:has-text('开始构建')")
+            page.wait_for_selector("text=实体抽取智能体", timeout=60000)
+            shot(page, "03-build-running", wait=2500)
+            page.wait_for_selector("text=构建结果", timeout=240000)
+            shot(page, "04-build-done", wait=800)
+            page.evaluate("document.querySelector('.el-main').scrollTo(0, 100000)")
+            shot(page, "05-build-result")
 
-        # 2b 增量构建：提交第二段文本，新实体与库中已有实体对齐，冲突的事实转人工复核
-        page.evaluate("document.querySelector('.el-main').scrollTo(0, 0)")
-        page.fill("input[placeholder^='可选']", "示例：百度（增量构建）")
-        page.fill("textarea", (ROOT / "data" / "samples" / "demo_zh_2.txt").read_text(encoding="utf-8"))
-        page.click("button:has-text('开始构建')")
-        page.wait_for_selector("text=构建中…", timeout=10000)
-        page.wait_for_selector("button:has-text('开始构建'):not(.is-loading)", timeout=240000)
-        page.wait_for_selector("text=构建结果", timeout=240000)
-        page.evaluate("document.querySelector('.el-main').scrollTo(0, 100000)")
-        shot(page, "05b-build-incremental", wait=800)
+            # 2b 增量构建：提交第二段文本，新实体与库中已有实体对齐，冲突的事实转人工复核
+            page.evaluate("document.querySelector('.el-main').scrollTo(0, 0)")
+            page.fill("input[placeholder^='可选']", "示例：百度（增量构建）")
+            page.fill("textarea", (ROOT / "data" / "samples" / "demo_zh_2.txt").read_text(encoding="utf-8"))
+            page.click("button:has-text('开始构建')")
+            page.wait_for_selector("text=构建中…", timeout=10000)
+            page.wait_for_selector("button:has-text('开始构建'):not(.is-loading)", timeout=240000)
+            page.wait_for_selector("text=构建结果", timeout=240000)
+            page.evaluate("document.querySelector('.el-main').scrollTo(0, 100000)")
+            shot(page, "05b-build-incremental", wait=800)
+
 
         # 3 概览
         menu(page, "系统概览")

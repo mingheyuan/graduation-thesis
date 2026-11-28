@@ -75,11 +75,10 @@ function render() {
 
 function applyHighlight() {
   if (!cy) return
-  cy.elements().removeClass('hl faded')
+  cy.elements().removeClass('hl')
   if (!props.highlight.length) return
   const set = new Set(props.highlight)
-  cy.nodes().forEach((n) => n.addClass(set.has(n.id()) ? 'hl' : 'faded'))
-  cy.edges().forEach((e) => e.addClass(set.has(e.source().id()) && set.has(e.target().id()) ? 'hl' : 'faded'))
+  cy.nodes().forEach((n) => set.has(n.id()) && n.addClass('hl'))
 }
 
 onMounted(() => {
@@ -109,9 +108,7 @@ onMounted(() => {
       { selector: 'edge.pending', style: { 'line-style': 'dashed', 'line-color': '#c8792b', 'target-arrow-color': '#c8792b', color: '#c8792b' } },
       { selector: 'node:selected', style: { 'border-color': '#c8792b', 'border-width': 4 } },
       { selector: 'edge:selected', style: { width: 3, 'line-color': '#2f5d8a', 'target-arrow-color': '#2f5d8a' } },
-      { selector: '.faded', style: { opacity: 0.18 } },
       { selector: 'node.hl', style: { 'border-color': '#c8792b', 'border-width': 4 } },
-      { selector: 'edge.hl', style: { width: 3, 'line-color': '#c8792b', 'target-arrow-color': '#c8792b' } },
     ],
   })
   cy.on('tap', 'node', (evt) => emit('node-click', evt.target.data('raw')))
