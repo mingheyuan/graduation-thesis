@@ -1,0 +1,18 @@
+# 只启动图数据库：docker compose -f src/deploy/docker-compose.yml up -d
+# 密码取自环境变量 NEO4J_PASSWORD（写在项目根目录 .env 中，不入库）
+services:
+  neo4j:
+    image: neo4j:5-community
+    container_name: makg-neo4j
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${NEO4J_HTTP_PORT:-17474}:7474"
+      - "127.0.0.1:${NEO4J_BOLT_PORT:-17687}:7687"
+    environment:
+      NEO4J_AUTH: "neo4j/${NEO4J_PASSWORD:?请在 .env 中设置 NEO4J_PASSWORD（至少 8 位）}"
+      NEO4J_server_memory_heap_max__size: 512m
+      NEO4J_server_memory_pagecache_size: 256m
+    volumes:
+      - makg_neo4j_data:/data
+volumes:
+  makg_neo4j_data:
