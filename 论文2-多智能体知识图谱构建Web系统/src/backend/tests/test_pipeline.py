@@ -23,6 +23,7 @@ def make_bb(schema, texts, entities, triples, **opts) -> Blackboard:
 # ---------------------------------------------------------------------------
 def test_name_relation_rules():
     assert name_relation("北京大学", "北大") == "abbrev"
+    assert name_relation("交大", "国立交通大学") == "abbrev"
     assert name_relation("Barack Obama", "Obama") == "contain"
     assert name_relation("WHO", "World Health Organization") == "acronym"
     assert is_acronym("U.S.", "United States")

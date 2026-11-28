@@ -1,0 +1,69 @@
+{
+  "name": "通用百科（中文）",
+  "description": "面向中文百科、新闻类文本的通用 Schema：人物、机构、地点、作品、事件及其常见关系",
+  "language": "zh",
+  "entity_types": [
+    {"name": "人物", "description": "真实人物或作品中的角色"},
+    {"name": "机构", "description": "企业、学校、政府部门、科研院所、社会团体等组织"},
+    {"name": "地点", "description": "国家、行政区、城市、山川、建筑设施等"},
+    {"name": "作品", "description": "图书、论文、影视剧、歌曲、软件等，名称不含书名号"},
+    {"name": "事件", "description": "有名称的历史事件、会议、赛事、战争等"},
+    {"name": "产品", "description": "产品、技术、型号、品牌"},
+    {"name": "奖项", "description": "奖项、荣誉称号"},
+    {"name": "时间", "description": "日期、年份、朝代等时间表达，按原文写法摘录"}
+  ],
+  "relation_types": [
+    {"name": "出生地", "description": "人物 → 出生的地方", "domain": ["人物"], "range": ["地点"], "functional": true},
+    {"name": "出生日期", "description": "人物 → 出生时间", "domain": ["人物"], "range": ["时间"], "functional": true},
+    {"name": "逝世日期", "description": "人物 → 去世时间", "domain": ["人物"], "range": ["时间"], "functional": true},
+    {"name": "国籍", "description": "人物 → 所属国家", "domain": ["人物"], "range": ["地点"]},
+    {"name": "毕业院校", "description": "人物 → 就读并毕业的学校", "domain": ["人物"], "range": ["机构"]},
+    {"name": "任职于", "description": "人物 → 工作或担任职务的机构", "domain": ["人物"], "range": ["机构"]},
+    {"name": "配偶", "description": "人物与人物互为夫妻", "domain": ["人物"], "range": ["人物"], "symmetric": true},
+    {"name": "父母", "description": "子女 → 其父亲或母亲", "domain": ["人物"], "range": ["人物"]},
+    {"name": "师从", "description": "学生 → 老师", "domain": ["人物"], "range": ["人物"]},
+    {"name": "创始人", "description": "机构 → 创办它的人", "domain": ["机构"], "range": ["人物"]},
+    {"name": "成立日期", "description": "机构 → 成立时间", "domain": ["机构"], "range": ["时间"], "functional": true},
+    {"name": "总部地点", "description": "机构 → 总部所在地", "domain": ["机构"], "range": ["地点"]},
+    {"name": "隶属于", "description": "下级机构 → 上级机构", "domain": ["机构"], "range": ["机构"]},
+    {"name": "位于", "description": "地点或机构 → 它所在的更大的地点", "domain": ["地点", "机构"], "range": ["地点"]},
+    {"name": "作者", "description": "作品 → 创作者", "domain": ["作品"], "range": ["人物", "机构"]},
+    {"name": "发表时间", "description": "作品或产品 → 发表、上映、发布的时间", "domain": ["作品", "产品"], "range": ["时间"]},
+    {"name": "研发", "description": "机构或人物 → 其研发、提出的产品或技术", "domain": ["机构", "人物"], "range": ["产品"]},
+    {"name": "获奖", "description": "人物、机构或作品 → 获得的奖项", "domain": ["人物", "机构", "作品"], "range": ["奖项"]},
+    {"name": "参与", "description": "人物或机构 → 参加的事件", "domain": ["人物", "机构"], "range": ["事件"]},
+    {"name": "发生时间", "description": "事件 → 发生的时间", "domain": ["事件"], "range": ["时间"]},
+    {"name": "发生地点", "description": "事件 → 发生的地点", "domain": ["事件"], "range": ["地点"]}
+  ],
+  "examples": [
+    {
+      "text": "屠呦呦，1930年12月30日出生于浙江宁波，1955年毕业于北京医学院，后进入中国中医科学院工作。2015年，她因发现青蒿素获得诺贝尔生理学或医学奖。",
+      "entities": [
+        {"name": "屠呦呦", "type": "人物"}, {"name": "1930年12月30日", "type": "时间"}, {"name": "浙江宁波", "type": "地点"},
+        {"name": "北京医学院", "type": "机构"}, {"name": "中国中医科学院", "type": "机构"}, {"name": "青蒿素", "type": "产品"},
+        {"name": "诺贝尔生理学或医学奖", "type": "奖项"}
+      ],
+      "triples": [
+        {"head": "屠呦呦", "relation": "出生日期", "tail": "1930年12月30日"},
+        {"head": "屠呦呦", "relation": "出生地", "tail": "浙江宁波"},
+        {"head": "屠呦呦", "relation": "毕业院校", "tail": "北京医学院"},
+        {"head": "屠呦呦", "relation": "任职于", "tail": "中国中医科学院"},
+        {"head": "屠呦呦", "relation": "研发", "tail": "青蒿素"},
+        {"head": "屠呦呦", "relation": "获奖", "tail": "诺贝尔生理学或医学奖"}
+      ]
+    },
+    {
+      "text": "华为技术有限公司由任正非于1987年在深圳创立，总部位于广东省深圳市龙岗区。",
+      "entities": [
+        {"name": "华为技术有限公司", "type": "机构"}, {"name": "任正非", "type": "人物"}, {"name": "1987年", "type": "时间"},
+        {"name": "深圳", "type": "地点"}, {"name": "广东省深圳市龙岗区", "type": "地点"}
+      ],
+      "triples": [
+        {"head": "华为技术有限公司", "relation": "创始人", "tail": "任正非"},
+        {"head": "华为技术有限公司", "relation": "成立日期", "tail": "1987年"},
+        {"head": "华为技术有限公司", "relation": "总部地点", "tail": "广东省深圳市龙岗区"}
+      ]
+    }
+  ],
+  "guidelines": "头实体和尾实体都要原样摘录原文片段。同一实体在文中有全称和简称时，按出现的写法分别摘录，由知识融合智能体负责归并。"
+}

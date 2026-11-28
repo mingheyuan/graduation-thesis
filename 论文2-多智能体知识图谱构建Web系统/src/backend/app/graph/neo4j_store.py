@@ -5,10 +5,15 @@
 """
 from __future__ import annotations
 
+import logging
+
 from neo4j import GraphDatabase
 
 from ..kg.models import norm_key
 from .base import GraphStore, keys_of, new_id, now_iso
+
+# 空库上查询尚不存在的属性时驱动会打印警告，属正常情况，这里只保留错误级别
+logging.getLogger("neo4j.notifications").setLevel(logging.ERROR)
 
 _REL_RETURN = (
     "r{.*, head_id: h.id, tail_id: t.id, head: h.name, tail: t.name, head_type: h.type, tail_type: t.type} AS rel"
@@ -81,7 +86,7 @@ class Neo4jGraphStore(GraphStore):
 
     def prefilter(self, key):
         rows = self._run(
-            "MATCH (e:Entity) WHERE any(k IN e.norm_keys WHERE left(k, 1) = $first OR k CONTAINS $key OR $key CONTAINS k) "
+            "MATCH (e:Entity) WHERE any(k IN e.norm_keys WHERE k CONTAINS $first OR $key CONTAINS left(k, 1)) "
             "RETURN e{.*} AS e LIMIT 1000",
             first=key[:1], key=key,
         )

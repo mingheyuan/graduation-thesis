@@ -69,7 +69,7 @@ class GraphStore(ABC):
 
     @abstractmethod
     def prefilter(self, key: str) -> list[dict]:
-        """粗筛：返回规范化键与 key 首字符相同、或互相包含的实体。"""
+        """粗筛：返回规范化键含有 key 的首字符、或其首字符出现在 key 中的实体。"""
 
     def find_candidates(self, name: str, etype: str, limit: int = 5) -> list[dict]:
         """融合智能体用：库中可能与 name 指向同一实体的已有实体。"""
@@ -77,6 +77,16 @@ class GraphStore(ABC):
         if not key:
             return []
         return rank_candidates(name, etype, self.prefilter(key), limit)
+
+    def find_exact(self, name: str, etype: str = "") -> dict | None:
+        """名称或别名与 name 完全一致（规范化后）且类型兼容的已有实体。"""
+        key = norm_key(name)
+        if not key:
+            return None
+        for row in self.prefilter(key):
+            if key in row["norm_keys"] and (not etype or not row.get("type") or row["type"] == etype):
+                return row
+        return None
 
     @abstractmethod
     def merge_entities(self, keep_id: str, remove_id: str) -> dict | None:

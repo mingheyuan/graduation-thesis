@@ -1,0 +1,630 @@
+{
+  "name": "duie",
+  "description": "DuIE 2.0 数据集的 Schema：百科类中文文本中的人物、作品、机构等 48 种关系",
+  "language": "zh",
+  "entity_types": [
+    {
+      "name": "人物",
+      "description": "真实人物，也包括影视、文学作品中的角色"
+    },
+    {
+      "name": "机构",
+      "description": "企业、品牌、学校、政府部门、社会团体等组织"
+    },
+    {
+      "name": "地点",
+      "description": "国家、行政区、城市、景点、山川等"
+    },
+    {
+      "name": "作品",
+      "description": "影视剧、综艺节目、歌曲、音乐专辑、图书、文学作品等，名称不含书名号"
+    },
+    {
+      "name": "学科专业",
+      "description": "高校开设的学科或专业"
+    },
+    {
+      "name": "气候",
+      "description": "气候类型，如亚热带季风气候"
+    },
+    {
+      "name": "奖项",
+      "description": "奖项名称"
+    },
+    {
+      "name": "语言",
+      "description": "语言名称"
+    },
+    {
+      "name": "日期",
+      "description": "日期或年份，按原文写法摘录"
+    },
+    {
+      "name": "数值",
+      "description": "带单位的数量，如面积、人口、金额、海拔、票房，按原文写法摘录"
+    },
+    {
+      "name": "文本",
+      "description": "朝代名、人物的号、机构简称、邮政编码、专业代码等短文本"
+    }
+  ],
+  "relation_types": [
+    {
+      "name": "毕业院校",
+      "description": "",
+      "domain": [
+        "人物"
+      ],
+      "range": [
+        "机构"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "嘉宾",
+      "description": "综艺节目 → 参加该节目的嘉宾",
+      "domain": [
+        "作品"
+      ],
+      "range": [
+        "人物"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "配音",
+      "description": "配音演员 → 其配音的角色名",
+      "domain": [
+        "人物"
+      ],
+      "range": [
+        "人物"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "主题曲",
+      "description": "影视作品 → 它的主题曲",
+      "domain": [
+        "作品"
+      ],
+      "range": [
+        "作品"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "代言人",
+      "description": "企业或品牌 → 其代言人",
+      "domain": [
+        "机构"
+      ],
+      "range": [
+        "人物"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "所属专辑",
+      "description": "歌曲 → 收录它的专辑",
+      "domain": [
+        "作品"
+      ],
+      "range": [
+        "作品"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "父亲",
+      "description": "某人 → 他/她的父亲",
+      "domain": [
+        "人物"
+      ],
+      "range": [
+        "人物"
+      ],
+      "symmetric": false,
+      "functional": true
+    },
+    {
+      "name": "作者",
+      "description": "图书或文学作品 → 作者",
+      "domain": [
+        "作品"
+      ],
+      "range": [
+        "人物"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "上映时间",
+      "description": "影视作品 → 上映日期",
+      "domain": [
+        "作品"
+      ],
+      "range": [
+        "日期"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "母亲",
+      "description": "某人 → 他/她的母亲",
+      "domain": [
+        "人物"
+      ],
+      "range": [
+        "人物"
+      ],
+      "symmetric": false,
+      "functional": true
+    },
+    {
+      "name": "专业代码",
+      "description": "",
+      "domain": [
+        "学科专业"
+      ],
+      "range": [
+        "文本"
+      ],
+      "symmetric": false,
+      "functional": true
+    },
+    {
+      "name": "占地面积",
+      "description": "",
+      "domain": [
+        "机构"
+      ],
+      "range": [
+        "数值"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "邮政编码",
+      "description": "",
+      "domain": [
+        "地点"
+      ],
+      "range": [
+        "文本"
+      ],
+      "symmetric": false,
+      "functional": true
+    },
+    {
+      "name": "票房",
+      "description": "",
+      "domain": [
+        "作品"
+      ],
+      "range": [
+        "数值"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "注册资本",
+      "description": "",
+      "domain": [
+        "机构"
+      ],
+      "range": [
+        "数值"
+      ],
+      "symmetric": false,
+      "functional": true
+    },
+    {
+      "name": "主角",
+      "description": "文学作品 → 作品中的主角",
+      "domain": [
+        "作品"
+      ],
+      "range": [
+        "人物"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "妻子",
+      "description": "丈夫 → 妻子",
+      "domain": [
+        "人物"
+      ],
+      "range": [
+        "人物"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "编剧",
+      "description": "",
+      "domain": [
+        "作品"
+      ],
+      "range": [
+        "人物"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "气候",
+      "description": "",
+      "domain": [
+        "地点"
+      ],
+      "range": [
+        "气候"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "歌手",
+      "description": "歌曲 → 演唱者",
+      "domain": [
+        "作品"
+      ],
+      "range": [
+        "人物"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "获奖",
+      "description": "人物 → 所获奖项",
+      "domain": [
+        "人物"
+      ],
+      "range": [
+        "奖项"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "校长",
+      "description": "学校 → 校长",
+      "domain": [
+        "机构"
+      ],
+      "range": [
+        "人物"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "创始人",
+      "description": "",
+      "domain": [
+        "机构"
+      ],
+      "range": [
+        "人物"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "首都",
+      "description": "",
+      "domain": [
+        "地点"
+      ],
+      "range": [
+        "地点"
+      ],
+      "symmetric": false,
+      "functional": true
+    },
+    {
+      "name": "丈夫",
+      "description": "妻子 → 丈夫",
+      "domain": [
+        "人物"
+      ],
+      "range": [
+        "人物"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "朝代",
+      "description": "历史人物 → 所处朝代",
+      "domain": [
+        "人物"
+      ],
+      "range": [
+        "文本"
+      ],
+      "symmetric": false,
+      "functional": true
+    },
+    {
+      "name": "饰演",
+      "description": "演员 → 其饰演的角色名",
+      "domain": [
+        "人物"
+      ],
+      "range": [
+        "人物"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "面积",
+      "description": "",
+      "domain": [
+        "地点"
+      ],
+      "range": [
+        "数值"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "总部地点",
+      "description": "企业 → 总部所在地",
+      "domain": [
+        "机构"
+      ],
+      "range": [
+        "地点"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "祖籍",
+      "description": "人物 → 祖籍地",
+      "domain": [
+        "人物"
+      ],
+      "range": [
+        "地点"
+      ],
+      "symmetric": false,
+      "functional": true
+    },
+    {
+      "name": "人口数量",
+      "description": "",
+      "domain": [
+        "地点"
+      ],
+      "range": [
+        "数值"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "制片人",
+      "description": "",
+      "domain": [
+        "作品"
+      ],
+      "range": [
+        "人物"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "修业年限",
+      "description": "",
+      "domain": [
+        "学科专业"
+      ],
+      "range": [
+        "数值"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "所在城市",
+      "description": "景点 → 所在城市",
+      "domain": [
+        "地点"
+      ],
+      "range": [
+        "地点"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "董事长",
+      "description": "",
+      "domain": [
+        "机构"
+      ],
+      "range": [
+        "人物"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "作词",
+      "description": "",
+      "domain": [
+        "作品"
+      ],
+      "range": [
+        "人物"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "改编自",
+      "description": "影视作品 → 它所改编的原作",
+      "domain": [
+        "作品"
+      ],
+      "range": [
+        "作品"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "出品公司",
+      "description": "影视作品 → 出品公司",
+      "domain": [
+        "作品"
+      ],
+      "range": [
+        "机构"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "导演",
+      "description": "",
+      "domain": [
+        "作品"
+      ],
+      "range": [
+        "人物"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "作曲",
+      "description": "",
+      "domain": [
+        "作品"
+      ],
+      "range": [
+        "人物"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "主演",
+      "description": "",
+      "domain": [
+        "作品"
+      ],
+      "range": [
+        "人物"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "主持人",
+      "description": "",
+      "domain": [
+        "作品"
+      ],
+      "range": [
+        "人物"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "成立日期",
+      "description": "机构 → 成立日期",
+      "domain": [
+        "机构"
+      ],
+      "range": [
+        "日期"
+      ],
+      "symmetric": false,
+      "functional": true
+    },
+    {
+      "name": "简称",
+      "description": "机构 → 其简称",
+      "domain": [
+        "机构"
+      ],
+      "range": [
+        "文本"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "海拔",
+      "description": "",
+      "domain": [
+        "地点"
+      ],
+      "range": [
+        "数值"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "号",
+      "description": "历史人物 → 他的号（如\"东坡居士\"）",
+      "domain": [
+        "人物"
+      ],
+      "range": [
+        "文本"
+      ],
+      "symmetric": false,
+      "functional": false
+    },
+    {
+      "name": "国籍",
+      "description": "",
+      "domain": [
+        "人物"
+      ],
+      "range": [
+        "地点"
+      ],
+      "symmetric": false,
+      "functional": true
+    },
+    {
+      "name": "官方语言",
+      "description": "",
+      "domain": [
+        "地点"
+      ],
+      "range": [
+        "语言"
+      ],
+      "symmetric": false,
+      "functional": false
+    }
+  ],
+  "guidelines": "头实体和尾实体都要原样摘录原文片段。作品名不带书名号。日期、数值按原文写法摘录（如 1979年1月18日、500万元）。"
+}

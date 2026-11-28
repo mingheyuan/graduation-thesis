@@ -1,6 +1,6 @@
 # 实验
 
-全部实验都用 `deepseek-flash`（DeepSeek-V4.1-Flash，关闭思考模式，`temperature=0`）真实运行得到。
+全部实验都用 DeepSeek-V4.1-Flash（关闭思考模式，`temperature=0`）真实运行得到。请求中的模型名是 DeepSeek 接口的兼容别名 `deepseek-chat`，服务端实际由 `deepseek-flash` 应答，每条缓存记录的 `model` 字段记录了应答模型。
 
 ## 目录
 

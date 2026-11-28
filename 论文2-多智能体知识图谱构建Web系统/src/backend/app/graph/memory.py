@@ -93,7 +93,7 @@ class MemoryGraphStore(GraphStore):
 
     def prefilter(self, key):
         return [dict(e) for e in self.entities.values()
-                if any(k[:1] == key[:1] or key in k or k in key for k in e["norm_keys"])]
+                if any(key[:1] in k or k[:1] in key for k in e["norm_keys"])]
 
     def merge_entities(self, keep_id, remove_id):
         with self._lock:

@@ -19,6 +19,11 @@ from app.llm.client import LLMClient  # noqa: E402
 from datasets import Sample  # noqa: E402
 
 SEED = 42
+# 实验请求中使用的模型名与解码相关参数固定写在这里（它们是缓存键的一部分），不随 .env 变化。
+# "deepseek-chat" 是 DeepSeek 接口的兼容别名，实验期间服务端由 deepseek-flash
+# （DeepSeek-V4.1-Flash）应答，见缓存记录中的 model 字段。
+EXPERIMENT_MODEL = "deepseek-chat"
+EXPERIMENT_EXTRA_BODY = {"thinking": {"type": "disabled"}}
 CACHE_DIR = ROOT / "experiments" / "cache"
 RESULTS_DIR = ROOT / "experiments" / "results"
 
@@ -27,6 +32,7 @@ def make_llm(cache_name: str) -> LLMClient:
     """每组实验一个缓存文件；缓存只含"请求哈希 → 响应"，可以公开。"""
     settings = get_settings()
     llm = LLMClient.from_settings(settings, cache_path=str(CACHE_DIR / f"{cache_name}.jsonl"))
+    llm.model, llm.extra_body = EXPERIMENT_MODEL, EXPERIMENT_EXTRA_BODY
     # MAKG_CACHE_ONLY=1：只读缓存，不发出任何 API 请求（复现论文结果时使用，无需密钥）
     llm.cache_only = os.environ.get("MAKG_CACHE_ONLY") == "1"
     return llm

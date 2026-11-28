@@ -93,8 +93,8 @@ def name_relation(a: str, b: str) -> str | None:
     if _HAS_CJK.search(ks) or _HAS_CJK.search(kl):
         if len(ks) >= 2 and ks in kl:
             return "contain"
-        # 中文简称：简称是全称的子序列且首字相同（北大 / 北京大学）
-        if 2 <= len(ks) < len(kl) and ks[0] == kl[0] and is_subsequence(ks, kl):
+        # 中文简称：简称是全称的子序列（北大 / 北京大学，交大 / 国立交通大学）
+        if 2 <= len(ks) < len(kl) and is_subsequence(ks, kl):
             return "abbrev"
     else:
         ts, tl = tokens(short), tokens(long)
