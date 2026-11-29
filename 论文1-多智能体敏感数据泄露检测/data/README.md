@@ -15,6 +15,7 @@
 | --- | --- |
 | `cases_dev.jsonl` | 开发集 180 条：用于调整规则、词典、阈值和提示词 |
 | `cases_test.jsonl` | 测试集 492 条：只用于最终评测，论文中的指标都在这个集合上报告 |
+| `cases_retest.jsonl` | 复验集 492 条：换随机种子（20270101）用同一生成器重新生成，方案定稿后才运行，只用于检验结论的稳定性（论文 6.10 节） |
 | `cases_*.raw.jsonl` | 生成器的直接输出（改写之前）。测试集中 119 条用例的自然语言测试事件经大模型改写，改写结果见 `cases_test.jsonl`，标记在 `label.paraphrased` |
 | `pools/attr_phrases_test.json` 等 | 大模型生成的素材池：测试集用的敏感属性表述（明说 / 暗示）、中性对照句、含领域词但不敏感的干扰句 |
 | `pools/ner_templates.json`、`ner_negatives.json` | 大模型生成的实体识别训练句式（带槽位），用于合成 CRF 训练语料 |
@@ -27,6 +28,8 @@
 cd src
 python -m mas_dlp.datagen.generate --seed 20261129     # 生成 cases_*.raw.jsonl（确定性）
 python -m mas_dlp.datagen.paraphrase --seed 20261129   # 改写；优先读 experiments/llm_cache/paraphrase.jsonl，无需密钥
+python -m mas_dlp.datagen.generate --seed 20270101 --name retest      # 复验集
+python -m mas_dlp.datagen.paraphrase --seed 20270101 --name retest
 ```
 
 素材池由 `python -m mas_dlp.datagen.llm_pools` 一次生成后固化入库，原始返回在 `experiments/llm_cache/pools.jsonl`。

@@ -43,9 +43,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=20261129)
     ap.add_argument("--ratio", type=float, default=0.5)
+    ap.add_argument("--name", default="test", help="要改写的用例集名称（test 或复验集的名字）")
     a = ap.parse_args()
-    shutil.copyfile(ROOT / "data" / "cases_dev.raw.jsonl", ROOT / "data" / "cases_dev.jsonl")
-    cases = load_cases(str(ROOT / "data" / "cases_test.raw.jsonl"))
+    if a.name == "test":
+        shutil.copyfile(ROOT / "data" / "cases_dev.raw.jsonl", ROOT / "data" / "cases_dev.jsonl")
+    cases = load_cases(str(ROOT / "data" / f"cases_{a.name}.raw.jsonl"))
     rng = random.Random(a.seed)
     llm = LLM(ROOT / "experiments" / "llm_cache" / "paraphrase.jsonl")
     jobs = []
@@ -82,7 +84,7 @@ def main() -> None:
         for e in c.events:
             e.meta.pop("nl", None)
         validate(c)
-    dump_cases(cases, str(ROOT / "data" / "cases_test.jsonl"))
+    dump_cases(cases, str(ROOT / "data" / f"cases_{a.name}.jsonl"))
     print(f"events paraphrased {ok}, kept original {bad}; cases paraphrased {sum(c.label['paraphrased'] for c in cases)} / {len(cases)}")
     print("llm stats", llm.stats)
 

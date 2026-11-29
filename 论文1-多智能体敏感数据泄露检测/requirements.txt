@@ -3,3 +3,6 @@ numpy>=1.26
 matplotlib>=3.8
 requests>=2.31
 pytest>=8.0
+# 以下只在导出 Word 文档（scripts/build_docx.py）时需要
+python-docx>=1.1
+Pillow>=10.0

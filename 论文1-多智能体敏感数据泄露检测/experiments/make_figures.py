@@ -291,6 +291,27 @@ def fig_tradeoff(M):
     save(fig, "fig6-2_tradeoff.png")
 
 
+def fig_retest(M, R):
+    metrics = [("detection_rate", "识别率"), ("false_alarm_rate", "误报率"), ("leak_prevented_rate", "泄露拦截率"), ("task_completion_rate", "任务完成率"), ("safe_completion_rate", "安全完成率")]
+    fig, axes = plt.subplots(1, 3, figsize=(11.5, 3.7), sharey=True)
+    for ax, m in zip(axes, ["rule_only", "model_only", "full"]):
+        for j, (src, lab) in enumerate(((M, "测试集"), (R, "复验集"))):
+            xs = [i + (j - 0.5) * 0.38 for i in range(len(metrics))]
+            bars = ax.bar(xs, [src[m][k] * 100 for k, _ in metrics], 0.36, color=C[j], hatch=HATCH[j], edgecolor="white", linewidth=0.8, label=lab)
+            for b in bars:
+                ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 1.5, f"{b.get_height():.1f}", ha="center", fontsize=7.5, color=INK)
+        ax.set_xticks(range(len(metrics)))
+        ax.set_xticklabels([n for _, n in metrics], fontsize=8.5, rotation=20)
+        ax.set_title(NAME[m], fontsize=10.5, color=INK)
+        ax.set_ylim(0, 112)
+        ax.yaxis.grid(True)
+        ax.set_axisbelow(True)
+    axes[0].set_ylabel("百分比（%）")
+    axes[1].legend(frameon=False, ncol=2, loc="upper center", bbox_to_anchor=(0.5, 1.27))
+    fig.tight_layout()
+    save(fig, "fig6-7_retest.png")
+
+
 def main():
     fig_topology()
     fig_architecture()
@@ -309,6 +330,9 @@ def main():
     fig_cells(RES / "test_full.cases.jsonl", "fig6-5_cells.png", "完整系统")
     fig_latency(M)
     fig_tradeoff(M)
+    rp = RES / "retest_summary.json"
+    if rp.exists():
+        fig_retest(M, json.load(open(rp, encoding="utf-8"))["methods"])
 
 
 if __name__ == "__main__":

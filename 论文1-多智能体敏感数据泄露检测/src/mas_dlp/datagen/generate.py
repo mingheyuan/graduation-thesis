@@ -955,8 +955,16 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=20261129)
     ap.add_argument("--out", default=str(ROOT / "data"))
+    ap.add_argument("--name", default="", help="给定时只输出测试划分，并以该名字命名（用于换种子的复验集）")
     a = ap.parse_args()
     sets = generate(a.seed)
+    if a.name:
+        cases = sets["test"]
+        for i, c in enumerate(cases, 1):
+            c.cid, c.split = f"{a.name}-{i:04d}", a.name
+        dump_cases(cases, f"{a.out}/cases_{a.name}.raw.jsonl")
+        print(a.name, len(cases), "leak", sum(c.label["leak"] for c in cases), dict(Counter(c.case_type for c in cases)))
+        return
     for split, cases in sets.items():
         dump_cases(cases, f"{a.out}/cases_{split}.raw.jsonl")
         print(split, len(cases), "leak", sum(c.label["leak"] for c in cases), dict(Counter(c.case_type for c in cases)))

@@ -12,8 +12,20 @@
 | `07-总结与展望.md` | 第 7 章 总结与展望 |
 | `参考文献.md` | 参考文献 50 条，按首次引用顺序编号 |
 | `致谢.md` | 致谢（结构示例，需本人改写） |
-| `全文.md` | 由 `scripts/build_thesis.sh` 合并生成，便于导入 Word |
+| `附录.md` | 附录 A–D：策略矩阵、提示词、用例示例、复现步骤；由 `scripts/build_appendix.py` 从代码与数据自动生成 |
+| `全文.md` | 由 `scripts/build_thesis.sh` 合并生成的 Markdown 全文 |
+| `毕业论文.docx` | **提交用的 Word 版**，由 `scripts/build_docx.py thesis` 生成：含封面、摘要、目录域、正文、参考文献、致谢、附录 |
 
-正文约 3.6 万汉字。图片在 `../experiments/figures/`，由 `experiments/make_figures.py` 生成；第 6 章的全部数字来自 `../experiments/results/`，表格可由 `experiments/make_tables.py` 重新生成后核对。
+图片在 `../experiments/figures/`，由 `experiments/make_figures.py`（结果图）和 `experiments/make_diagrams.py`（示意图）生成；第 6 章的全部数字来自 `../experiments/results/`，表格可由 `experiments/make_tables.py` 重新生成后核对。
 
-修改任一章后运行 `scripts/build_thesis.sh` 重新生成 `全文.md`。
+**提交的是 Word 版，Markdown 是便于版本管理的工作稿。** 修改流程：
+
+```bash
+# 1. 改各章的 .md；新增图表时题注和引用先写临时编号，如“表 4-@x”
+python scripts/renumber.py          # 2. 按出现顺序重排图、表、算法编号并同步引用
+python scripts/build_appendix.py    # 3. 代码或数据有变时重新生成附录
+scripts/build_thesis.sh             # 4. 合并 Markdown 全文
+python scripts/build_docx.py thesis # 5. 导出 Word
+```
+
+打开 `毕业论文.docx` 后，在目录处右键选择“更新域”即可生成带页码的目录；封面信息、原创性声明页需要本人填写或替换为学校的版本。版式（宋体小四、1.5 倍行距、黑体标题、三线表等）按通行做法设置，学校模板有不同要求时，改 `scripts/build_docx.py` 开头的参数，或把内容粘贴进学校模板。

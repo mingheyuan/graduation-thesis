@@ -8,12 +8,12 @@
 
 | 目录 | 内容 |
 | --- | --- |
-| `thesis/` | 论文正文，每章一个 Markdown 文件（摘要、第 1–7 章、参考文献、致谢） |
+| `thesis/` | 论文：**`毕业论文.docx` 是提交用的 Word 版**；每章一个 Markdown 工作稿（摘要、第 1–7 章、参考文献、致谢、附录） |
 | `src/mas_dlp/` | 原型代码：策略矩阵、规则词典、CRF 实体识别、会话状态、完整检测处置管线、两条基线、消息总线（重放 / 在线）、用例生成器、评测 |
-| `data/` | 合成用例集（开发集 180 条、测试集 492 条）与素材池，说明见 `data/README.md` |
+| `data/` | 合成用例集（开发集 180 条、测试集 492 条、复验集 492 条）与素材池，说明见 `data/README.md` |
 | `experiments/` | 评测与绘图脚本；`results/` 逐用例原始结果与汇总；`figures/` 论文用图；`llm_cache/` 全部大模型调用的原始返回 |
 | `tests/` | 26 项自动化测试 |
-| `docs/` | 进度日志、技术选型与设计决策、泄露路径模型、评测口径 |
+| `docs/` | 开题报告（`开题报告.docx` 与 Markdown 稿）、进度日志、技术选型与设计决策、泄露路径模型、评测口径 |
 | `literature/` | 文献清单（50 条，逐条核实）、文献笔记、核实脚本与原始返回 |
 
 ## 快速开始
@@ -32,10 +32,11 @@ python -m pytest -q tests          # 26 项测试，约 1 秒
 
 ```bash
 cd src
-python -m mas_dlp.eval.run --split test --methods all     # 10 个方案，读缓存约 10 秒
+python -m mas_dlp.eval.run --split test --methods all     # 测试集，10 个方案，读缓存约 10 秒
+python -m mas_dlp.eval.run --split retest --methods no_guard rule_only model_only rule_policy rule_ner rule_ner_policy no_llm full_lexgate full   # 复验集
 cd ..
 python experiments/make_tables.py     # 生成 experiments/results/tables.md
-python experiments/make_figures.py    # 生成 experiments/figures/*.png
+python experiments/make_figures.py && python experiments/make_diagrams.py   # 生成 experiments/figures/*.png
 ```
 
 单独运行某个方案，例如只跑不依赖大模型的几个：
@@ -65,12 +66,21 @@ DEEPSEEK_BASE_URL=https://api.deepseek.com
 
 `.env` 已被仓库根目录的 `.gitignore` 忽略，**不要把密钥写进任何会入库的文件**。后端是 OpenAI 兼容接口，把 `DEEPSEEK_BASE_URL` 换成本地 Ollama 或 vLLM 的地址、用 `DEEPSEEK_MODEL` 指定模型名，即可改用本地开源模型。
 
+### 重新导出 Word 版论文与开题报告
+
+```bash
+python scripts/renumber.py && python scripts/build_appendix.py && scripts/build_thesis.sh
+python scripts/build_docx.py thesis      # 生成 thesis/毕业论文.docx
+python scripts/build_docx.py proposal    # 生成 docs/开题报告.docx
+```
+
 ### 查看单条用例的检测过程
 
 ```bash
 python scripts/show_case.py data/cases_test.jsonl "c.case_type=='I2'" 3      # 打印用例
 python scripts/debug_case.py test test-0009 no_llm                           # 逐事件打印检测细节
 python scripts/errors.py test full miss                                      # 列出某方案漏检的用例
+python scripts/compare_case.py test test-0141 rule_only model_only full      # 同一条用例上对比多个方案
 ```
 
 ## 主要结果（测试集 492 条用例、1472 个事件）
@@ -82,6 +92,8 @@ python scripts/errors.py test full miss                                      # �
 | 无大模型的完整系统 | 88.0% | 4.6% | 87.0% | 99.0% | 91.7% | 0.4 ms |
 | 完整系统 | 93.1% | 1.9% | 93.1% | 99.6% | 95.7% | 180 ms |
 
+换随机种子（20270101）重新生成 492 条用例做独立复验，完整系统为 91.7% / 2.8% / 90.9% / 99.4% / 94.3%，各方案的各项指标与测试集相差都在 3 个百分点以内。
+
 完整表格见 `experiments/results/tables.md`，指标定义见 `docs/评测口径.md`，分析见论文第 6 章。
 
 ## 任务书要求与完成情况
@@ -92,7 +104,7 @@ python scripts/errors.py test full miss                                      # �
 | 敏感信息识别：规则词典 + 命名实体识别 + 上下文判定，重点处理“逐条无害、拼接后识别” | 三层级联；会话状态实现碎片拼接、准标识符聚合、身份与属性拼接，并支持跨通道 |
 | 分级处置并评估处置后任务能否完成 | 放行、脱敏改写、降级摘要、阻断、转人工确认；报告任务完成率与安全完成率 |
 | 3–5 个角色智能体的模拟场景，合成用例集 | 招聘简历流转、客服工单处理两个场景；每条用例 3–5 个智能体；全部数据为程序合成 |
-| 不少于 300 条用例上报告识别率、误报率、端到端时延、任务完成率，并与仅规则、仅模型对比 | 测试集 492 条；另有逐层消融与在线模式验证 |
+| 不少于 300 条用例上报告识别率、误报率、端到端时延、任务完成率，并与仅规则、仅模型对比 | 测试集 492 条；另有逐层消融、典型案例、换种子的 492 条独立复验、在线模式验证 |
 | 文献不少于 20 篇、外文不少于三分之一 | 50 条，其中外文 36 篇，逐条核实 |
 
 ## 约束的落实

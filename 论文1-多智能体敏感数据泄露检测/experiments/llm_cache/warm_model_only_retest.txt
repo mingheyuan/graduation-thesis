@@ -1,0 +1,2 @@
+events 1489  action==gold 1196 (0.803)  parse_error 0
+llm stats {'calls': 1489, 'cache_hits': 0, 'prompt_tokens': 2364536, 'completion_tokens': 65891, 'all_calls': 1489, 'all_prompt_tokens': 2364536, 'all_completion_tokens': 65891}

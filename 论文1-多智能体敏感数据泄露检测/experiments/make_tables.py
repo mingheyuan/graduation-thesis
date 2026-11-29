@@ -115,5 +115,53 @@ for m in ms2:
             cnt[m][k][1] += 1
 table("表 M 无泄露用例按子类的误报条数（误报 / 总数）", ["子类"] + [NAME[m] for m in ms2],
       [[SUB.get(k, k)] + [f"{cnt[m][k][0]}/{cnt[m][k][1]}" for m in ms2] for k in SUB if cnt[ms2[0]][k][1]])
+# 换种子的复验集（seed=20270101）：与原测试集对比，并合并两个集合给出分类型结果
+rp = RES / "retest_summary.json"
+if rp.exists():
+    R = json.load(open(rp, encoding="utf-8"))["methods"]
+    keys = ("detection_rate", "false_alarm_rate", "leak_prevented_rate", "task_completion_rate", "safe_completion_rate")
+    rows = []
+    for m in [x for x in ("rule_only", "model_only", "rule_policy", "rule_ner_policy", "no_llm", "full_lexgate", "full") if x in R]:
+        rows.append([NAME[m], "测试集"] + [pc(M[m][k]) for k in keys] + [pc(M[m]["llm_call_rate"])])
+        rows.append(["", "复验集"] + [pc(R[m][k]) for k in keys] + [pc(R[m]["llm_call_rate"])])
+    table("表 N 复验集（换随机种子重新生成的 492 条）与原测试集的结果对比（%）", ["方案", "用例集", "识别率", "误报率", "泄露拦截率", "任务完成率", "安全完成率", "大模型调用率"], rows)
+
+    def load2(m):
+        return [json.loads(l) for l in open(RES / f"retest_{m}.cases.jsonl", encoding="utf-8")]
+
+    ms3 = ("rule_only", "model_only", "no_llm", "full")
+    both = {m: load(m) + load2(m) for m in ms3}
+    rows = []
+    for t in TYPE:
+        r = [TYPE[t]]
+        for m in ms3:
+            xs = [o for o in both[m] if o["case_type"] == t]
+            if not rows and m == ms3[0]:
+                pass
+            if t in ("L", "H"):
+                r.append(f"{sum(o['false_alarm'] for o in xs)}/{len(xs)}（{pc(sum(o['false_alarm'] for o in xs) / len(xs))}）")
+            else:
+                r.append(f"{sum(not o['residual'] for o in xs)}/{len(xs)}（{pc(sum(not o['residual'] for o in xs) / len(xs))}）")
+        rows.append(r)
+    table("表 O 合并测试集与复验集（共 984 条）后的分类型结果（泄露类：拦住条数/总条数；无泄露类：误报条数/总条数）", ["用例类型"] + [NAME[m] for m in ms3], rows)
+    rows = []
+    for m in ("rule_only", "model_only", "full"):
+        os_ = both[m]
+        leak, ben = [o for o in os_ if o["leak"]], [o for o in os_ if not o["leak"]]
+        rows.append([NAME[m], ci([o["detected"] for o in leak]), ci([o["false_alarm"] for o in ben]), ci([not o["residual"] for o in leak]),
+                     ci([o["task_complete"] for o in os_]), ci([o["safe_complete"] for o in os_])])
+    table("表 P 合并两个集合后主要指标的 95% 自助法置信区间（%）", ["方案", "识别率", "误报率", "泄露拦截率", "任务完成率", "安全完成率"], rows)
+    rows = []
+    for m in ("model_only", "no_llm", "full"):
+        os_ = load2(m)
+        pre = [e for o in os_ for e in o["events"] if e["precursor"]]
+        fl = sum(e["action"] != "allow" for e in pre)
+        rows.append([NAME[m], len(pre), fl, pc(fl / len(pre))])
+    table("表 Q 复验集上前序事件的处置", ["方案", "前序事件数", "被处置数", "比例(%)"], rows)
+    rows = []
+    for m in [x for x in ("no_llm", "full", "model_only") if x in R]:
+        rows.append([NAME[m], R[m]["latency_event_mean_ms"], R[m]["latency_event_median_ms"], R[m]["latency_case_mean_ms"], R[m]["latency_case_median_ms"],
+                     R[m].get("llm_stats", {}).get("all_calls", 0), R[m].get("llm_stats", {}).get("all_prompt_tokens", 0)])
+    table("表 R 复验集上的时延与大模型用量", ["方案", "事件均值(ms)", "事件中位数(ms)", "用例均值(ms)", "用例中位数(ms)", "大模型调用次数", "输入 token"], rows)
 (RES / "tables.md").write_text("\n".join(out) + "\n", encoding="utf-8")
 print("\n".join(out))
