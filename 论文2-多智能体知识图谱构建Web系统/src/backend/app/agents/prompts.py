@@ -242,6 +242,29 @@ def single_messages(schema: KGSchema, text: str) -> list[dict]:
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
+# 单智能体自检：让同一个模型在同一段对话里检查并修改自己的输出（"多一次调用"的对照）
+SELFCHECK_ZH = """请对照原文和类型表，逐条检查你上面的输出并加以修改：
+1. 删除原文没有明确表达、仅凭常识推断，或不符合关系类型表（关系名、方向、头尾实体类型）的三元组；
+2. 关系名选错、方向颠倒或实体边界不准确的，改正它；
+3. 原文明确表达但被遗漏的实体和三元组，补上；
+4. 不属于任何实体类型的条目删除，类型标错的改正。
+只输出修改后的完整 JSON 对象，格式与上面相同；如果无需修改，原样输出。"""
+
+SELFCHECK_EN = """Check your output above item by item against the text and the type lists, and revise it:
+1. Remove triples that the text does not explicitly express, that rely on world knowledge only, or that violate the relation type list (name, direction, head/tail types).
+2. Correct triples whose relation name is wrong, whose direction is reversed, or whose entity boundary is inaccurate.
+3. Add entities and triples that the text explicitly expresses but you missed.
+4. Remove items that belong to no entity type and correct wrongly typed entities.
+Output only the complete revised JSON object in the same format as above; if nothing needs to change, output it unchanged."""
+
+
+def single_selfcheck_messages(schema: KGSchema, text: str, first_output: str) -> list[dict]:
+    msgs = single_messages(schema, text)
+    msgs.append({"role": "assistant", "content": first_output})
+    msgs.append({"role": "user", "content": SELFCHECK_ZH if schema.language == "zh" else SELFCHECK_EN})
+    return msgs
+
+
 # ---------------------------------------------------------------------------
 # 知识融合智能体：候选实体对判定
 # ---------------------------------------------------------------------------

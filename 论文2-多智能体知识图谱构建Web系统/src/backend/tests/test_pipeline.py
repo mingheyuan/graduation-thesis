@@ -259,6 +259,22 @@ def test_coordinator_single_agent_baseline(schema, make_llm):
     assert {e.name for e in result.mention_entities()} == {"马云", "阿里巴巴"}  # 三元组中用到的实体被补入
 
 
+def test_single_agent_self_check_uses_revised_output(schema, make_llm):
+    def single(messages):
+        if len(messages) == 2:  # 第一遍
+            return {"entities": [{"name": "马云", "type": "人物"}, {"name": "阿里巴巴", "type": "机构"}],
+                    "triples": [{"head": "马云", "relation": "出生地", "tail": "杭州"}]}
+        assert "逐条检查" in messages[-1]["content"] and "出生地" in messages[-2]["content"]  # 自检时带上了第一遍的输出
+        return {"entities": [{"name": "马云", "type": "人物"}, {"name": "阿里巴巴", "type": "机构"}],
+                "triples": [{"head": "阿里巴巴", "relation": "创始人", "tail": "马云"}]}
+
+    llm, script = make_llm({"知识图谱构建助手": single})
+    opts = BuildOptions(mode="single", self_check=True, fusion=False, audit=False)
+    result = Coordinator(llm).build("马云在杭州创办了阿里巴巴。", schema, opts)
+    assert len(script.calls) == 2
+    assert [(t.head_mention, t.relation, t.tail_mention) for t in result.triples] == [("阿里巴巴", "创始人", "马云")]
+
+
 def test_coordinator_multi_chunk_runs_each_chunk(schema, make_llm):
     llm, script = make_llm(REPLIES)
     result = Coordinator(llm).build("", schema, BuildOptions(audit=False, workers=2),

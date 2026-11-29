@@ -31,10 +31,13 @@ from app.pipeline.orchestrator import Coordinator
 
 CONFIGS = {
     "single": BuildOptions(mode="single", fusion=False, audit=False, workers=1),
+    "single_selfcheck": BuildOptions(mode="single", self_check=True, fusion=False, audit=False, workers=1),
     "ma_extract": BuildOptions(fusion=False, audit=False, workers=1),
     "ma_fusion_rule": BuildOptions(fusion=True, fusion_llm=False, fusion_rule_merge_all=True, audit=False, workers=1),
     "ma_fusion": BuildOptions(fusion=True, audit=False, workers=1),
+    "ma_audit_nofb": BuildOptions(fusion=False, audit=True, feedback=False, workers=1),
     "ma_audit": BuildOptions(fusion=False, audit=True, workers=1),
+    "ma_full_nofb": BuildOptions(fusion=True, audit=True, feedback=False, workers=1),
     "ma_full": BuildOptions(fusion=True, audit=True, workers=1),
 }
 PID2NAME = json.loads((ROOT / "data" / "schemas" / "redocred_pid2name.json").read_text(encoding="utf-8"))
@@ -210,7 +213,9 @@ def main() -> None:
 
     tests = {}
     for a, b in [("ma_extract", "ma_fusion"), ("ma_fusion_rule", "ma_fusion"), ("ma_extract", "ma_full"),
-                 ("single", "ma_full"), ("ma_fusion", "ma_full"), ("ma_extract", "ma_audit")]:
+                 ("single", "ma_full"), ("ma_fusion", "ma_full"), ("ma_extract", "ma_audit"),
+                 ("ma_fusion", "ma_full_nofb"), ("ma_full_nofb", "ma_full"), ("ma_extract", "ma_audit_nofb"),
+                 ("single", "single_selfcheck"), ("single_selfcheck", "ma_full"), ("single_selfcheck", "ma_extract")]:
         if a in raw and b in raw:
             tests[f"{b}_vs_{a}"] = {
                 k: paired_bootstrap([d[k] for d in raw[a]], [d[k] for d in raw[b]]) for k in ("pair", "rel")

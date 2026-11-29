@@ -47,6 +47,7 @@ class AgentMessage(BaseModel):
 
 class BuildOptions(BaseModel):
     mode: Literal["multi", "single"] = "multi"
+    self_check: bool = False  # 单智能体模式下，让同一个智能体再检查并修改一遍自己的输出（对照用）
     fusion: bool = True
     fusion_llm: bool = True  # False 时融合智能体只用规则，不调用大模型
     fusion_rule_merge_all: bool = False  # True 时所有字符串候选对直接合并（纯规则对照组）

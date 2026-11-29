@@ -26,7 +26,9 @@ MAKG_CACHE_ONLY=1 python experiments/run_sentence.py conll04 --split test --tag 
 MAKG_CACHE_ONLY=1 python experiments/run_sentence.py duie --split dev --limit 1000 --tag main
 MAKG_CACHE_ONLY=1 python experiments/run_document.py --split dev --limit 200 --tag main \
     --configs single,ma_extract,ma_fusion_rule,ma_fusion
-MAKG_CACHE_ONLY=1 python experiments/run_document.py --split dev --limit 200 --tag main --subset 40
+MAKG_CACHE_ONLY=1 python experiments/run_document.py --split dev --limit 200 --tag main --subset 100 \
+    --configs single,ma_extract,ma_fusion_rule,ma_fusion,ma_audit_nofb,ma_audit,ma_full_nofb,ma_full
+python experiments/analyze_audit.py && python experiments/analyze_errors.py   # 审核决定正误、错误类型等分析
 python experiments/make_report.py            # 生成 results/summary.md 汇总表和 figures/ 下的图
 ```
 
@@ -52,6 +54,8 @@ python experiments/make_report.py            # 生成 results/summary.md 汇总�
 | `ma_audit_rule` | 在 `ma_extract` 上加审核智能体，但只做规则校验 |
 | `ma_audit_nofb` | 审核智能体做规则校验 + 大模型核验，不启用反馈回路 |
 | `ma_full` | 完整的审核智能体（含向关系抽取智能体反馈疑似遗漏） |
+| `single_selfcheck` | 单智能体自检对照：单智能体输出后再自查并修改一遍 |
+| `ma_audit_nofb` / `ma_full_nofb`（文档级） | 无融合 / 有融合条件下的审核，不启用反馈回路 |
 | `ma_fusion_rule` | 融合：所有字符串候选对直接合并（纯规则对照） |
 | `ma_fusion` | 融合：候选对由大模型结合上下文判定 |
 
@@ -59,5 +63,6 @@ python experiments/make_report.py            # 生成 results/summary.md 汇总�
 
 ## 说明
 
-- Re-DocRED 上带审核的两个配置（`ma_audit`、`ma_full`）单篇输出长、费用高，而 API 账户与另一个课题共用、额度有限：200 篇的运行中途被中止，这两个配置最终只在抽样结果的前 40 篇上运行（`--subset 40`，结果在 `results/redocred-main-sub40/`，其余配置在同一子集上重新统计）。融合相关的四个配置在 200 篇上完整运行。
+- Re-DocRED 上带审核的配置单篇输出长、费用高，而 API 账户额度有限：这些配置（`ma_audit_nofb`、`ma_audit`、`ma_full_nofb`、`ma_full`）只在抽样结果的前 100 篇上运行（`--subset 100`，结果在 `results/redocred-main-sub100/`，其余配置在同一子集上重新统计）。融合相关的四个配置在 200 篇上完整运行。
+- `single_selfcheck` 是"单智能体自检"对照：同一个模型在同一段对话里检查并修改一遍自己的输出，调用次数与"实体+关系"两个智能体相同。它只在两个句子级数据集上运行。
 - DuIE 2.0 的协议不允许再分发数据，结果文件和缓存中没有完整的原句，只有样本在开发集中的行号，以及模型抽取出的实体、三元组、简短的证据片段和审核理由。其中约 7% 的句子较短，被某个证据片段覆盖了大部分；是否保留这部分文件，请对照 DuIE 的协议决定。

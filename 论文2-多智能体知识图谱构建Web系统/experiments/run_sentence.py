@@ -25,6 +25,7 @@ from app.pipeline.orchestrator import Coordinator
 # 对提及级评测没有影响，因此这里不单列"有无融合"的对比（融合的评估见 run_document.py）。
 CONFIGS = {
     "single": BuildOptions(mode="single", fusion=False, audit=False, workers=1),
+    "single_selfcheck": BuildOptions(mode="single", self_check=True, fusion=False, audit=False, workers=1),
     "ma_extract": BuildOptions(mode="multi", fusion=False, audit=False, workers=1),
     "ma_audit_rule": BuildOptions(mode="multi", fusion=False, audit=True, audit_llm=False, feedback=False, workers=1),
     "ma_audit_nofb": BuildOptions(mode="multi", fusion=False, audit=True, feedback=False, workers=1),
@@ -147,6 +148,8 @@ def main() -> None:
     # 配对自助检验：各配置相对单智能体基线、完整系统相对仅抽取
     tests = {}
     for a, b in [("single", "ma_extract"), ("single", "ma_full"), ("ma_extract", "ma_full"),
+                 ("single", "single_selfcheck"), ("single_selfcheck", "ma_extract"), ("single_selfcheck", "ma_audit_nofb"),
+                 ("single_selfcheck", "ma_full"),
                  ("ma_extract", "ma_audit_rule"), ("ma_extract", "ma_audit_nofb"), ("ma_audit_nofb", "ma_full"),
                  ("ma_audit_rule", "ma_audit_nofb"), ("ma_audit_rule", "ma_full")]:
         if a in raw and b in raw:

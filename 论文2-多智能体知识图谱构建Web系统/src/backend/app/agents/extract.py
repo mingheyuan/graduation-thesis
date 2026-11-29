@@ -203,7 +203,12 @@ class SingleAgent:
         self.llm = llm
 
     def run(self, bb: Blackboard, chunk: Chunk) -> None:
-        data, _ = self.llm.chat_json(prompts.single_messages(bb.schema, chunk.text))
+        data, resp = self.llm.chat_json(prompts.single_messages(bb.schema, chunk.text))
+        if bb.options.self_check:
+            # 对照组：同一个智能体自检一遍，调用次数与"实体 + 关系"两个智能体相同
+            checked, _ = self.llm.chat_json(prompts.single_selfcheck_messages(bb.schema, chunk.text, resp.content))
+            if checked:
+                data = checked
         entities, e_drop = parse_entities(data.get("entities", []), bb.schema, chunk.text)
         triples, t_drop = parse_triples(data.get("triples", []), bb.schema)
         entities.extend(complete_entities(bb.schema, chunk.text, entities, triples, []))

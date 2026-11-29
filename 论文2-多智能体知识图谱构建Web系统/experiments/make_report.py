@@ -28,19 +28,22 @@ plt.rcParams.update({
 
 SENT_CONFIGS = [
     ("single", "单智能体基线"),
+    ("single_selfcheck", "单智能体自检"),
     ("ma_extract", "实体+关系智能体"),
     ("ma_audit_rule", "+审核（仅规则）"),
     ("ma_audit_nofb", "+审核（规则+大模型）"),
     ("ma_full", "完整系统（含反馈）"),
 ]
-SHORT = {"single": "单智能体", "ma_extract": "实体+关系", "ma_audit_rule": "+规则审核", "ma_audit_nofb": "+大模型审核", "ma_full": "完整系统"}
+SHORT = {"single": "单智能体", "single_selfcheck": "单智能体自检", "ma_extract": "实体+关系", "ma_audit_rule": "+规则审核", "ma_audit_nofb": "+大模型审核", "ma_full": "完整系统"}
 DOC_CONFIGS = [
     ("single", "单智能体基线"),
     ("ma_extract", "实体+关系智能体（无融合）"),
     ("ma_fusion_rule", "+融合（纯规则）"),
     ("ma_fusion", "+融合智能体"),
+    ("ma_audit_nofb", "+审核（无融合、无反馈）"),
     ("ma_audit", "+审核（无融合）"),
-    ("ma_full", "完整系统（融合+审核）"),
+    ("ma_full_nofb", "融合+审核（无反馈）"),
+    ("ma_full", "完整系统（融合+审核+反馈）"),
 ]
 
 
@@ -88,7 +91,7 @@ def significance_table(m: dict, pairs: list[tuple[str, str]], key: str = "relati
 
 def audit_table(m: dict) -> list[str]:
     lines = ["| 系统 | 候选三元组 | 通过 | 拒绝 | 待复核 | 审核修正 | 反馈补充 |", "| --- | --- | --- | --- | --- | --- | --- |"]
-    for key, label in SENT_CONFIGS[2:]:
+    for key, label in SENT_CONFIGS[3:]:
         s = m["metrics"][key]["triple_status"]
         total = sum(s.get(k, 0) for k in ("accepted", "rejected", "pending"))
         lines.append(f"| {label} | {total} | {s.get('accepted', 0)} | {s.get('rejected', 0)} | {s.get('pending', 0)} | "
@@ -118,7 +121,7 @@ def document_table(m: dict) -> list[str]:
             continue
         x = m["metrics"][key]
         e, p, r = x["entity_mention"], x["entity_pairwise"], x["relation_fact"]
-        merged = key in ("ma_fusion_rule", "ma_fusion", "ma_full")
+        merged = key in ("ma_fusion_rule", "ma_fusion", "ma_full", "ma_full_nofb")
         pw = [pct(p["p"]), pct(p["r"]), pct(p["f1"])] if merged else ["—", "—", "—"]
         lines.append(f"| {label} | {pct(e['f1'])} | {' | '.join(pw)} | {pct(x['split_entity_rate'])}% | "
                      f"{pct(x['overmerged_node_rate'])}% | {x['duplicate_facts']} | {pct(r['p'])} | {pct(r['r'])} | {pct(r['f1'])} |")
@@ -139,7 +142,7 @@ def per_label_table(m: dict, section: str, a: str, b: str) -> list[str]:
 # 图
 # ---------------------------------------------------------------------------
 def fig_sentence_f1(conll: dict, duie: dict) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(10.4, 3.9), sharey=False)
+    fig, axes = plt.subplots(1, 2, figsize=(12.6, 3.9), sharey=False)
     for ax, (m, title) in zip(axes, [(conll, "CoNLL04 测试集（288 句）"), (duie, "DuIE 2.0 开发集抽样（1000 句）")]):
         keys = [k for k, _ in SENT_CONFIGS]
         f1 = [100 * m["metrics"][k]["relation"]["f1"] for k in keys]
@@ -151,7 +154,7 @@ def fig_sentence_f1(conll: dict, duie: dict) -> None:
                     fmt="none", ecolor=INK, elinewidth=1, capsize=3, zorder=3)
         for x, f, h in zip(xs, f1, hi):
             ax.text(x, h + 0.5, f"{f:.1f}", ha="center", va="bottom", fontsize=10, color=INK)
-        ax.set_xticks(list(xs), [SHORT[k] for k in keys], fontsize=9.5)
+        ax.set_xticks(list(xs), [SHORT[k].replace("单智能体自检", "单智能体\n自检") for k in keys], fontsize=9.5)
         ax.set_ylim(min(lo) - 6, max(hi) + 4)
         ax.set_title(title, loc="left")
         ax.set_ylabel("关系抽取 F1（%）")
@@ -163,7 +166,8 @@ def fig_sentence_f1(conll: dict, duie: dict) -> None:
 
 def fig_pr_tradeoff(conll: dict, duie: dict) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(10.4, 4.3))
-    offsets = {"single": (6, -12), "ma_extract": (6, 6), "ma_audit_rule": (6, -12), "ma_audit_nofb": (-8, 8), "ma_full": (6, -13)}
+    offsets = {"single": (6, -12), "single_selfcheck": (-8, -4), "ma_extract": (6, 6), "ma_audit_rule": (6, -12),
+               "ma_audit_nofb": (-8, 8), "ma_full": (6, -13)}
     for ax, (m, title) in zip(axes, [(conll, "CoNLL04 测试集"), (duie, "DuIE 2.0 开发集抽样")]):
         pts = {k: (100 * m["metrics"][k]["relation"]["r"], 100 * m["metrics"][k]["relation"]["p"]) for k, _ in SENT_CONFIGS}
         rs, ps = [v[0] for v in pts.values()], [v[1] for v in pts.values()]
@@ -178,9 +182,13 @@ def fig_pr_tradeoff(conll: dict, duie: dict) -> None:
             if y0 < ym < y1:
                 ax.text(xm, ym, f"F1={f}", fontsize=7.5, color=MUTED, ha="right", va="bottom")
         ks = list(pts)
-        ax.plot([pts[k][0] for k in ks], [pts[k][1] for k in ks], color=BLUE, linewidth=1.2, alpha=0.5, zorder=2)
+        chain = [k for k in ks if k != "single_selfcheck"]
+        ax.plot([pts[k][0] for k in chain], [pts[k][1] for k in chain], color=BLUE, linewidth=1.2, alpha=0.5, zorder=2)
+        ax.plot([pts["single"][0], pts["single_selfcheck"][0]], [pts["single"][1], pts["single_selfcheck"][1]],
+                color=ORANGE, linewidth=1.2, alpha=0.6, zorder=2)
         for k in ks:
-            ax.scatter(*pts[k], s=64, color=BLUE, edgecolor="white", linewidth=2, zorder=3)
+            color, marker = (ORANGE, "s") if k == "single_selfcheck" else (BLUE, "o")
+            ax.scatter(*pts[k], s=64, color=color, marker=marker, edgecolor="white", linewidth=2, zorder=3)
             ha = "right" if offsets[k][0] < 0 else "left"
             ax.annotate(SHORT[k], pts[k], xytext=offsets[k], textcoords="offset points", fontsize=9.5, color=INK, ha=ha)
         ax.set_xlim(x0, x1)
@@ -269,7 +277,7 @@ def fig_fusion(doc: dict) -> None:
 
 def fig_cost(conll: dict, duie: dict) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(10.4, 3.7))
-    keys = [k for k, _ in SENT_CONFIGS if k != "ma_audit_rule"]
+    keys = [k for k, _ in SENT_CONFIGS if k not in ("ma_audit_rule", "single_selfcheck")]
     for ax, (m, title) in zip(axes, [(conll, "CoNLL04"), (duie, "DuIE 2.0")]):
         n = m["n"]
         calls = [m["metrics"][k]["llm_usage"]["calls"] / n for k in keys]
@@ -289,10 +297,12 @@ def fig_cost(conll: dict, duie: dict) -> None:
 
 def main() -> None:
     FIG.mkdir(exist_ok=True)
-    conll, duie, doc, sub = load("conll04-main"), load("duie-main"), load("redocred-main"), load("redocred-main-sub40")
-    sent_pairs = [("single", "ma_extract"), ("ma_extract", "ma_audit_rule"), ("ma_extract", "ma_audit_nofb"),
+    conll, duie, doc, sub = load("conll04-main"), load("duie-main"), load("redocred-main"), load("redocred-main-sub100")
+    err = json.loads((RES / "error_analysis.json").read_text(encoding="utf-8"))
+    sent_pairs = [("single", "single_selfcheck"), ("single", "ma_extract"), ("single_selfcheck", "ma_extract"),
+                  ("ma_extract", "ma_audit_rule"), ("ma_extract", "ma_audit_nofb"),
                   ("ma_audit_rule", "ma_audit_nofb"), ("ma_audit_nofb", "ma_full"), ("ma_extract", "ma_full"),
-                  ("ma_audit_rule", "ma_full"), ("single", "ma_full")]
+                  ("ma_audit_rule", "ma_full"), ("single_selfcheck", "ma_full"), ("single", "ma_full")]
     out = ["# 实验结果汇总", "", "本文件由 `experiments/make_report.py` 根据各 `metrics.json` 自动生成，论文中的数字均取自这里。指标单位为百分比。", ""]
     out += ["## 1 CoNLL04 测试集（288 句）", "", '实体按"名称 + 类型"匹配；关系按"头实体、关系、尾实体"匹配。', ""]
     out += sentence_table(conll, "实体") + ["", "配对自助检验（关系 F1，5000 次重采样）：", ""] + significance_table(conll, sent_pairs)
@@ -316,18 +326,44 @@ def main() -> None:
     out += ["", f"融合过程统计（200 篇）：实体名 {st['fusion_mentions']} 个，归并为 {st['fusion_nodes']} 个节点；规则直接合并 {st['fusion_rule_merges']} 次；"
             f"交大模型判定的候选对 {st['fusion_llm_pairs']} 对，其中判为同一实体 {st['fusion_llm_merges']} 对；三元组 {st['fusion_triples_in']} → {st['fusion_triples_out']}。"]
     out += ["", "调用开销：", ""] + cost_table(doc, DOC_CONFIGS)
-    out += ["", "## 4 Re-DocRED 子集（200 篇中的前 40 篇）：完整流水线", "",
-            "带审核的两个配置因 API 额度限制只在前 40 篇上运行，其余配置在同一子集上重新统计以便比较。", ""]
+    out += ["", "## 4 Re-DocRED 子集（200 篇中的前 100 篇）：完整流水线", "",
+            "带审核的配置因 API 额度限制只在前 100 篇上运行，其余配置在同一子集上重新统计以便比较。", ""]
     out += document_table(sub) + ["", "配对自助检验（关系事实 F1）：", ""]
     out += ["| 比较（B 相对 A） | 事实 F1 差值 | 95% 置信区间 | p 值 |", "| --- | --- | --- | --- |"]
-    for a, b in [("single", "ma_full"), ("ma_extract", "ma_full"), ("ma_fusion", "ma_full"), ("ma_extract", "ma_audit")]:
+    for a, b in [("single", "ma_full"), ("ma_extract", "ma_full"), ("ma_fusion", "ma_full"), ("ma_extract", "ma_audit"),
+                 ("ma_extract", "ma_audit_nofb"), ("ma_fusion", "ma_full_nofb"), ("ma_full_nofb", "ma_full")]:
         t = sub["significance"][f"{b}_vs_{a}"]["rel"]
         out.append(f"| {names[b]} 相对 {names[a]} | {100 * t['delta_f1']:+.2f} | [{100 * t['ci95'][0]:+.2f}, {100 * t['ci95'][1]:+.2f}] | {t['p_value']:.3f} |")
     s2 = sub["metrics"]["ma_full"]["pipeline_stats"]
-    out += ["", f"完整流水线的审核统计（40 篇）：通过 {s2['audit_accepted']} 条，拒绝 {s2['audit_rejected']} 条（其中规则拒绝 {s2.get('audit_rule_rejected', 0)} 条），"
+    out += ["", f"完整流水线的审核统计（100 篇）：通过 {s2['audit_accepted']} 条，拒绝 {s2['audit_rejected']} 条（其中规则拒绝 {s2.get('audit_rule_rejected', 0)} 条），"
             f"修正 {s2['audit_revised']} 条；审核智能体提出疑似遗漏 {s2['audit_feedback_suggested']} 条，经关系抽取智能体复核后补入 {s2['audit_feedback_added']} 条；"
             f"剔除实体 {s2['audit_entity_dropped']} 个。"]
+    da = err["redocred_sub100"]["audit"]
+    out += ["", f"审核决定与标注的符合情况（100 篇，完整系统）：被拒绝的三元组中不在标注里的 {da['rejected_not_in_gold']} 条、在标注里的 {da['rejected_in_gold']} 条；"
+            f"反馈补充的三元组中在标注里的 {da['feedback_in_gold']} 条、不在标注里的 {da['feedback_not_in_gold']} 条；"
+            f"审核修正后通过的三元组中在标注里的 {da['revised_in_gold']} 条、不在标注里的 {da['revised_not_in_gold']} 条。"]
     out += ["", "调用开销：", ""] + cost_table(sub, DOC_CONFIGS)
+    out += ["", "## 5 错误分析（由 `analyze_errors.py` 生成）", ""]
+    names = dict(SENT_CONFIGS)
+    for ds, title in (("conll04", "CoNLL04"), ("duie", "DuIE 2.0")):
+        et = err[ds]["error_types"]
+        out += [f"{title} 关系抽取错误的类型分布（条数）：", "",
+                "| 错误类型 | 单智能体基线：多报 | 完整系统：多报 | 单智能体基线：漏报 | 完整系统：漏报 |", "| --- | --- | --- | --- | --- |"]
+        kinds = ["标注中无对应关系", "完全遗漏", "实体边界不一致", "关系类型选错", "方向颠倒"]
+        for k in kinds:
+            cell = lambda c, side: str(et[c][side].get(k, "—")) if k in et[c][side] or (k != "标注中无对应关系" and side == "fp") or (k != "完全遗漏" and side == "fn") else "—"  # noqa: E731
+            out.append(f"| {k} | {cell('single', 'fp')} | {cell('ma_full', 'fp')} | {cell('single', 'fn')} | {cell('ma_full', 'fn')} |")
+        out.append(f"| 合计 | {et['single']['fp_total']} | {et['ma_full']['fp_total']} | {et['single']['fn_total']} | {et['ma_full']['fn_total']} |")
+        bg = err[ds]["by_gold_triples"]
+        out += ["", f"{title} 按句内标注三元组数分组的关系 P / R / F1（%）：", "",
+                "| 句内三元组数 | 句数 | 单智能体基线 | 单智能体自检 | 完整系统 |", "| --- | --- | --- | --- | --- |"]
+        for k in bg["single"]:
+            f = lambda c: f"{pct(bg[c][k]['p'])} / {pct(bg[c][k]['r'])} / {pct(bg[c][k]['f1'])}"  # noqa: E731
+            out.append(f"| {k} | {bg['single'][k]['sentences']} | {f('single')} | {f('single_selfcheck')} | {f('ma_full')} |")
+        out.append("")
+    ea = err["conll04"]["entity_audit"]
+    out += [f"CoNLL04 上审核智能体对实体的处理：剔除 {ea['dropped_total']} 个，其中不在标注里的 {ea['dropped_not_in_gold']} 个、在标注里的 {ea['dropped_in_gold']} 个；"
+            f"改类型 {ea['retyped_total']} 个，其中改成与标注一致的 {ea['retyped_to_gold']} 个、把原本正确的改错的 {ea['retyped_from_gold']} 个。"]
     (RES / "summary.md").write_text("\n".join(out) + "\n", encoding="utf-8")
 
     fig_sentence_f1(conll, duie)
