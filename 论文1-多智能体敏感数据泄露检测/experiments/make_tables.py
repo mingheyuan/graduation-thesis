@@ -145,6 +145,7 @@ if rp.exists():
         rows.append(r)
     table("表 O 合并测试集与复验集（共 984 条）后的分类型结果（泄露类：拦住条数/总条数；无泄露类：误报条数/总条数）", ["用例类型"] + [NAME[m] for m in ms3], rows)
     rows = []
+    rng.seed(20261129)  # 每张置信区间表各自从同一种子起算，与 scripts/sync_tables.py 写入论文的表一致
     for m in ("rule_only", "model_only", "full"):
         os_ = both[m]
         leak, ben = [o for o in os_ if o["leak"]], [o for o in os_ if not o["leak"]]

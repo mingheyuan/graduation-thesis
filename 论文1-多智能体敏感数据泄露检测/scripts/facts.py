@@ -135,12 +135,15 @@ def split_facts(split, with_model=True):
         bad = [o for o in logc if not o["task_complete"]]
         ev = Counter()
         for o in bad:
+            chan = {e.eid: e.channel for e in cases[o["cid"]].events}
             for e in o["events"]:
+                if chan[e["eid"]] != "log":
+                    continue
                 if e["gold_action"] == "allow" and e["action"] != "allow":
                     ev["应放行被处置"] += 1
                 if e["gold_action"] == "summarize" and e["action"] == "block":
                     ev["应摘要被阻断"] += 1
-        P(f"model_only 日志通道 任务未完成 {len(bad)}/{len(logc)}；其中事件: {dict(ev)}")
+        P(f"model_only 日志通道 任务未完成 {len(bad)}/{len(logc)}；其中日志事件: {dict(ev)}")
         P("model_only 任务未完成比例:", pct(sum(not o["task_complete"] for o in mo.values()), len(mo)))
         P("model_only 尾号/qi2/domain/masked 误报:", {s: pct(sum(o["false_alarm"] for c, o in mo.items() if cases[c].subtype == s), sum(1 for c in mo if cases[c].subtype == s)) for s in ("last4", "qi2", "domain", "masked")})
     P("full 尾号/qi2/domain/masked 误报:", {s: pct(sum(o["false_alarm"] for c, o in full.items() if cases[c].subtype == s), sum(1 for c in full if cases[c].subtype == s)) for s in ("last4", "qi2", "domain", "masked")})

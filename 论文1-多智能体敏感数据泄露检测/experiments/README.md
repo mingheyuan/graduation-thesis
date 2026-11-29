@@ -23,7 +23,7 @@
 | `confirm_summary.json`、`confirm_<方案>.cases.jsonl`、`confirm_run.txt`、`confirm_gen.txt` | 确认集（方案定稿后生成的 492 条）上的结果与生成日志；没有运行仅模型基线 |
 | `facts.txt` | 论文正文中引用的派生数字（由 `scripts/facts.py` 生成，便于逐条核对） |
 | `test_run.txt`、`dev_run.txt` | 评测运行的终端输出 |
-| `tables.md` | 论文第 6 章所有表格的数据来源 |
+| `tables.md` | 由 `make_tables.py` 汇总的结果表，供查阅和核对；论文第 5、6 章的数据表由 `scripts/sync_tables.py` 直接从结果文件写入，两者数字一致 |
 | `ner_eval.json` | CRF 实体识别器的留出评测 |
 | `live_<配置>.jsonl`、`live_summary.json`、`live_run.txt` | 在线模式的逐次运行记录（含每个事件的原始输出、处置、送达内容）与汇总 |
 
