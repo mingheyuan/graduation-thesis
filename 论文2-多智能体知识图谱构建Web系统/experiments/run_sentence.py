@@ -149,7 +149,7 @@ def main() -> None:
     tests = {}
     for a, b in [("single", "ma_extract"), ("single", "ma_full"), ("ma_extract", "ma_full"),
                  ("single", "single_selfcheck"), ("single_selfcheck", "ma_extract"), ("single_selfcheck", "ma_audit_nofb"),
-                 ("single_selfcheck", "ma_full"),
+                 ("single_selfcheck", "ma_full"), ("single_selfcheck", "ma_audit_rule"),
                  ("ma_extract", "ma_audit_rule"), ("ma_extract", "ma_audit_nofb"), ("ma_audit_nofb", "ma_full"),
                  ("ma_audit_rule", "ma_audit_nofb"), ("ma_audit_rule", "ma_full")]:
         if a in raw and b in raw:

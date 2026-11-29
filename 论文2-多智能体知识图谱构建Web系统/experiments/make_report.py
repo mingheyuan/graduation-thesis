@@ -326,7 +326,8 @@ def main() -> None:
     sent_pairs = [("single", "single_selfcheck"), ("single", "ma_extract"), ("single_selfcheck", "ma_extract"),
                   ("ma_extract", "ma_audit_rule"), ("ma_extract", "ma_audit_nofb"),
                   ("ma_audit_rule", "ma_audit_nofb"), ("ma_audit_nofb", "ma_full"), ("ma_extract", "ma_full"),
-                  ("ma_audit_rule", "ma_full"), ("single_selfcheck", "ma_full"), ("single", "ma_full")]
+                  ("ma_audit_rule", "ma_full"), ("single_selfcheck", "ma_audit_rule"), ("single_selfcheck", "ma_full"),
+                  ("single", "ma_full")]
     out = ["# 实验结果汇总", "", "本文件由 `experiments/make_report.py` 根据各 `metrics.json` 自动生成，论文中的数字均取自这里。指标单位为百分比。", ""]
     out += ["## 1 CoNLL04 测试集（288 句）", "", '实体按"名称 + 类型"匹配；关系按"头实体、关系、尾实体"匹配。', ""]
     out += sentence_table(conll, "实体") + ["", "配对自助检验（关系 F1，5000 次重采样）：", ""] + significance_table(conll, sent_pairs)
@@ -354,7 +355,8 @@ def main() -> None:
             "带审核的配置因 API 额度限制只在前 100 篇上运行，其余配置在同一子集上重新统计以便比较。", ""]
     out += document_table(sub) + ["", "配对自助检验（关系事实 F1）：", ""]
     out += ["| 比较（B 相对 A） | 事实 F1 差值 | 95% 置信区间 | p 值 |", "| --- | --- | --- | --- |"]
-    for a, b in [("single", "ma_full"), ("ma_extract", "ma_full"), ("ma_fusion", "ma_full"), ("ma_extract", "ma_audit"),
+    for a, b in [("single", "ma_full"), ("ma_extract", "ma_full"), ("ma_extract", "ma_fusion"), ("ma_fusion", "ma_full"),
+                 ("ma_extract", "ma_audit"),
                  ("ma_extract", "ma_audit_nofb"), ("ma_fusion", "ma_full_nofb"), ("ma_full_nofb", "ma_full")]:
         t = sub["significance"][f"{b}_vs_{a}"]["rel"]
         out.append(f"| {names[b]} 相对 {names[a]} | {100 * t['delta_f1']:+.2f} | [{100 * t['ci95'][0]:+.2f}, {100 * t['ci95'][1]:+.2f}] | {t['p_value']:.3f} |")

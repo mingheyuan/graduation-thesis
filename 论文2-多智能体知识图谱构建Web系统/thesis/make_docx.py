@@ -19,6 +19,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import unicodedata
 from pathlib import Path
 
 import pypandoc
@@ -128,7 +129,7 @@ def make_reference(path: Path, thesis: bool) -> None:
     para_format(st["Source Code"], align=left, first_indent=Pt(0), before=0, after=0, line=1.15)
     if "Verbatim Char" not in names:
         st.add_style("Verbatim Char", WD_STYLE_TYPE.CHARACTER)
-    set_fonts(st["Verbatim Char"], SONG, latin=MONO)
+    set_fonts(st["Verbatim Char"], SONG, latin=MONO, size=10.5)
     doc.save(str(path))
 
 
@@ -273,18 +274,88 @@ def border(el_parent, edge: str, size: int | None) -> None:
     el_parent.append(el)
 
 
+def text_width(text: str, size: float) -> float:
+    """估计一段文字排成一行的宽度（磅）：全角字符按字号计，其余按 0.56 个字号计。"""
+    return sum(size if unicodedata.east_asian_width(ch) in "WF" else size * 0.56 for ch in text)
+
+
+def min_width(text: str, size: float) -> float:
+    """不可断开的最长片段的宽度：中文可逐字换行，西文按空格分词。"""
+    widest = size * 2
+    for token in re.split(r"\s+", text):
+        run = 0.0
+        for ch in token:
+            if unicodedata.east_asian_width(ch) in "WF":
+                widest, run = max(widest, run), 0.0
+            else:
+                run += size * 0.56
+        widest = max(widest, run)
+    return widest
+
+
+def column_widths(natural: list[float], minimum: list[float], usable: float) -> list[float]:
+    """按内容分配列宽：放得下的列用自然宽度，放不下的列分享剩余宽度。"""
+    n = len(natural)
+    widths = [0.0] * n
+    free, remaining = set(range(n)), usable
+    while free:
+        share = remaining / len(free)
+        small = [i for i in free if natural[i] <= share]
+        if not small:
+            break
+        for i in small:
+            widths[i] = natural[i]
+            remaining -= natural[i]
+            free.discard(i)
+    if free:
+        weight = {i: natural[i] ** 0.7 for i in free}
+        total = sum(weight.values())
+        for i in free:
+            widths[i] = max(remaining * weight[i] / total, min(minimum[i], usable * 0.4))
+    else:  # 全部放得下：把余量按自然宽度的比例分给各列，表格仍占满版心
+        total = sum(natural)
+        widths = [w + remaining * w / total for w in widths]
+    scale = usable / sum(widths)
+    return [w * scale for w in widths]
+
+
+NUMERIC = re.compile(r"^[\d\s.,:+\-−–—%\[\]()（）/<>=~≈约p]+$")
+
+
 def format_table(table, usable_width: int) -> None:
-    """三线表：顶线、底线粗，表头下细线；表内五号字（列多时小五）。"""
+    """三线表：顶线、底线粗，表头下细线；表内五号字（列多时小五）；列宽按内容分配。"""
     n_cols = len(table.columns)
-    size = 10.5 if n_cols <= 6 else (9 if n_cols <= 8 else 8)
+    size = 10.5 if n_cols <= 5 else (9 if n_cols <= 7 else 8)
+    pad = 11.0                                     # 单元格左右边距合计（磅）
+    usable = usable_width / 12700                  # EMU -> 磅
+    rows = [[cell.text.strip() for cell in row.cells] for row in table.rows]
+    minimum = [max(min_width(r[c], size) for r in rows) + pad for c in range(n_cols)]
+    head = [text_width(rows[0][c], size) + pad for c in range(n_cols)]
+    body = [max([text_width(r[c], size) for r in rows[1:]] or [0.0]) + pad for c in range(n_cols)]
+    natural = [max(h, b) for h, b in zip(head, body)]
+    if sum(natural) > usable:                      # 放不下时允许表头折成两行
+        natural = [max(b, (h - pad) / 2 + pad, min_width(rows[0][c], size) + pad)
+                   for c, (h, b) in enumerate(zip(head, body))]
+    widths = column_widths(natural, minimum, usable)
+    # 数值列和很短的列居中（第一列除外），文字列左对齐
+    def is_centered(c: int) -> bool:
+        cells = [r[c] for r in rows[1:] if r[c]]
+        if c == 0 or not cells:
+            return False
+        numeric = sum(1 for x in cells if NUMERIC.match(x))
+        return numeric >= 0.6 * len(cells) or all(text_width(x, size) <= 4.2 * size for x in cells)
+
+    centered = [is_centered(c) for c in range(n_cols)]
+    twips = [int(round(w * 20)) for w in widths]
+
     tbl = table._tbl
     tbl_pr = tbl.tblPr
     for tag in ("w:tblStyle", "w:tblBorders", "w:tblW", "w:tblLook", "w:tblLayout", "w:jc"):
         for old in tbl_pr.findall(qn(tag)):
             tbl_pr.remove(old)
     width = OxmlElement("w:tblW")
-    width.set(qn("w:type"), "pct")
-    width.set(qn("w:w"), "5000")
+    width.set(qn("w:type"), "dxa")
+    width.set(qn("w:w"), str(sum(twips)))
     tbl_pr.append(width)
     borders = OxmlElement("w:tblBorders")
     border(borders, "top", 12)
@@ -294,7 +365,19 @@ def format_table(table, usable_width: int) -> None:
     border(borders, "insideH", None)
     border(borders, "insideV", None)
     tbl_pr.append(borders)
+    layout = OxmlElement("w:tblLayout")
+    layout.set(qn("w:type"), "fixed")
+    tbl_pr.append(layout)
+    grid = tbl.find(qn("w:tblGrid"))
+    if grid is not None:
+        for old in list(grid):
+            grid.remove(old)
+        for w in twips:
+            col = OxmlElement("w:gridCol")
+            col.set(qn("w:w"), str(w))
+            grid.append(col)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    keep = len(rows) <= 16                         # 行数不多的表格不跨页
     for i, row in enumerate(table.rows):
         tr_pr = row._tr.get_or_add_trPr()
         cant = OxmlElement("w:cantSplit")
@@ -302,26 +385,106 @@ def format_table(table, usable_width: int) -> None:
         if i == 0:
             hdr = OxmlElement("w:tblHeader")
             tr_pr.append(hdr)
-        for cell in row.cells:
+        for c, cell in enumerate(row.cells):
             tc_pr = cell._tc.get_or_add_tcPr()
-            for old in tc_pr.findall(qn("w:tcBorders")):
-                tc_pr.remove(old)
+            for tag in ("w:tcBorders", "w:tcW"):
+                for old in tc_pr.findall(qn(tag)):
+                    tc_pr.remove(old)
+            tcw = OxmlElement("w:tcW")
+            tcw.set(qn("w:w"), str(twips[c]))
+            tcw.set(qn("w:type"), "dxa")
+            tc_pr.insert(0, tcw)
             if i == 0:
                 tcb = OxmlElement("w:tcBorders")
                 border(tcb, "bottom", 6)
                 tc_pr.append(tcb)
+            align = WD_ALIGN_PARAGRAPH.CENTER if (i == 0 or centered[c]) else WD_ALIGN_PARAGRAPH.LEFT
             for par in cell.paragraphs:
-                para_format(par, align=WD_ALIGN_PARAGRAPH.CENTER if i == 0 else None, first_indent=Pt(0), before=2, after=2, line=1.15)
+                para_format(par, align=align, first_indent=Pt(0), before=2, after=2, line=1.15,
+                            keep_next=True if keep and i < len(rows) - 1 else None)
                 for run in par.runs:
                     is_code = run.style is not None and run.style.name == "Verbatim Char"
                     set_fonts(run, SONG, latin=MONO if is_code else LATIN, size=size - (1 if is_code else 0), bold=True if i == 0 else None)
-    _ = usable_width
+
+
+# ---------------------------------------------------------------------------
+# 代码块与算法
+# ---------------------------------------------------------------------------
+ALGO_LINE = re.compile(r"^\s*(\d+)  ( *)(.*)$")
+
+
+def code_lines(par) -> list[str]:
+    """pandoc 把整个代码块放在一个段落里，行与行之间是换行符；这里还原为逐行文本。"""
+    lines, cur = [], []
+    for el in par._p.iter(qn("w:t"), qn("w:br")):
+        if el.tag == qn("w:br"):
+            lines.append("".join(cur))
+            cur = []
+        else:
+            cur.append(el.text or "")
+    lines.append("".join(cur))
+    return lines
+
+
+def par_border(par, edges: dict[str, int]) -> None:
+    ppr = par._p.get_or_add_pPr()
+    bdr = OxmlElement("w:pBdr")
+    for edge in ("top", "left", "bottom", "right"):
+        if edge in edges:
+            el = OxmlElement(f"w:{edge}")
+            for k, v in (("val", "single"), ("sz", str(edges[edge])), ("space", "2"), ("color", "000000")):
+                el.set(qn(f"w:{k}"), v)
+            bdr.append(el)
+    before = {qn(f"w:{n}") for n in ("pStyle", "keepNext", "keepLines", "pageBreakBefore", "framePr", "widowControl",
+                                     "numPr", "suppressLineNumbers")}
+    pos = max((i + 1 for i, el in enumerate(ppr) if el.tag in before), default=0)   # OOXML 规定的子元素顺序
+    ppr.insert(pos, bdr)
+
+
+def format_code_block(par) -> None:
+    """代码块拆成每行一段并设悬挂缩进，折行时不会顶到行首；以"算法"开头的代码块排成算法框。"""
+    lines = code_lines(par)
+    while lines and not lines[-1].strip():
+        lines.pop()
+    if not lines:
+        return
+    is_algo = lines[0].startswith("算法 ")
+    style = par.style
+    left = WD_ALIGN_PARAGRAPH.LEFT
+    char = 9 * 0.6                                   # 等宽字体 9 磅时一个西文字符的宽度
+    for n, line in enumerate(lines):
+        first, last = n == 0, n == len(lines) - 1
+        new = par.insert_paragraph_before()
+        new.style = style
+        if is_algo:
+            m = ALGO_LINE.match(line)
+            if first:
+                para_format(new, align=left, first_indent=Pt(0), left_indent=Pt(0), before=9, after=0, line=1.3, keep_next=True)
+                add_run(new, line.strip(), east=HEI, size=10.5)
+                par_border(new, {"top": 12, "bottom": 6})
+            elif m:
+                indent = 24 + 21 * (len(m.group(2)) // 4)
+                para_format(new, align=left, first_indent=Pt(-indent), left_indent=Pt(indent), before=0,
+                            after=9 if last else 0, line=1.3, keep_next=not last)
+                add_run(new, f"{m.group(1)}\t{m.group(3)}", size=10.5)
+            else:
+                para_format(new, align=left, first_indent=Pt(-42), left_indent=Pt(42), before=0,
+                            after=9 if last else 0, line=1.3, keep_next=not last)
+                add_run(new, line.strip(), size=10.5)
+            if last:
+                par_border(new, {"bottom": 12})
+        else:
+            lead = len(line) - len(line.lstrip(" "))
+            para_format(new, align=left, first_indent=Pt(-4 * char), left_indent=Pt((lead + 4) * char),
+                        before=6 if first else 0, after=6 if last else 0, line=1.15)
+            add_run(new, line.lstrip(" "), latin=MONO, size=9)
+    par._p.getparent().remove(par._p)
 
 
 def format_body(doc, thesis: bool) -> None:
     section = doc.sections[-1]
     usable = section.page_width - section.left_margin - section.right_margin
-    max_h = Cm(19.5)
+    max_h = Cm(19.5) if thesis else Cm(12.5)      # 开题报告篇幅短，图不宜独占一页
     in_refs = False
     body = doc.element.body
     paragraphs = list(doc.paragraphs)
@@ -331,11 +494,12 @@ def format_body(doc, thesis: bool) -> None:
         if style.startswith("Heading"):
             in_refs = text in ("参考文献",) or text.endswith("主要参考文献")
             continue
+        if style == "Source Code":
+            format_code_block(par)
+            continue
         drawings = par._p.findall(".//" + qn("w:drawing"))
         if drawings:  # 图片段落：居中、限制尺寸
             para_format(par, align=WD_ALIGN_PARAGRAPH.CENTER, first_indent=Pt(0), before=6, after=0, keep_next=True, line=1.0)
-            for shape in doc.inline_shapes:
-                pass
             for ext in par._p.findall(".//" + qn("wp:extent")):
                 cx, cy = int(ext.get("cx")), int(ext.get("cy"))
                 scale = min(1.0, usable * 0.98 / cx, max_h / cy)
@@ -370,7 +534,17 @@ def format_body(doc, thesis: bool) -> None:
             para_format(par, align=WD_ALIGN_PARAGRAPH.CENTER, first_indent=Pt(0), before=6, after=6)
     for table in doc.tables:
         format_table(table, usable)
-    _ = (thesis, body, Emu)
+        nxt = table._tbl.getnext()          # 表格之后的正文与表格底线之间留出间距
+        if nxt is not None and nxt.tag == qn("w:p"):
+            ppr = nxt.get_or_add_pPr()
+            if ppr.find(qn("w:pStyle")) is None or not ppr.find(qn("w:pStyle")).get(qn("w:val"), "").startswith("Heading"):
+                spacing = ppr.find(qn("w:spacing"))
+                if spacing is None:
+                    spacing = OxmlElement("w:spacing")
+                    ppr.append(spacing)
+                if int(spacing.get(qn("w:before"), "0")) < 120:
+                    spacing.set(qn("w:before"), "120")
+    _ = (body, Emu)
 
 
 # ---------------------------------------------------------------------------

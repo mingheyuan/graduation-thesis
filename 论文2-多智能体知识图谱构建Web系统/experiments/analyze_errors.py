@@ -24,29 +24,27 @@ def overlap(a: str, b: str) -> bool:
     return bool(a) and bool(b) and a != b and (a in b or b in a)
 
 
-def classify_fp(t: tuple, gold: set) -> str:
+def classify(t: tuple, others: set, unmatched: str) -> str:
+    """把一条错误三元组与另一侧（多报对标注、漏报对预测）的三元组对照归类，两侧使用同一套规则。"""
     h, r, x = t
-    if any(g[0] == h and g[2] == x for g in gold):
+    if any(o[0] == h and o[2] == x for o in others):              # 头尾相同、关系名不同
         return "关系类型选错"
-    if (x, r, h) in gold:
+    if (x, r, h) in others:                                       # 关系名相同、头尾互换
         return "方向颠倒"
-    if any(g[1] == r and (g[0] == h or overlap(g[0], h)) and (g[2] == x or overlap(g[2], x)) for g in gold):
-        return "实体边界不一致"
-    if any((g[0] == x and g[2] == h) or (g[1] != r and (g[0] == h or overlap(g[0], h)) and (g[2] == x or overlap(g[2], x)))
-           for g in gold):
+    if any(o[1] == r and (o[0] == h or overlap(o[0], h)) and (o[2] == x or overlap(o[2], x)) for o in others):
+        return "实体边界不一致"                                    # 关系名相同、实体相同或互相包含
+    if any((o[0] == x and o[2] == h) or (o[1] != r and (o[0] == h or overlap(o[0], h)) and (o[2] == x or overlap(o[2], x)))
+           for o in others):                                      # 关系名不同，且头尾互换或实体互相包含
         return "关系类型选错"
-    return "标注中无对应关系"
+    return unmatched
+
+
+def classify_fp(t: tuple, gold: set) -> str:
+    return classify(t, gold, "标注中无对应关系")
 
 
 def classify_fn(g: tuple, pred: set) -> str:
-    h, r, x = g
-    if any(p[0] == h and p[2] == x for p in pred):
-        return "关系类型选错"
-    if (x, r, h) in pred:
-        return "方向颠倒"
-    if any(p[1] == r and (p[0] == h or overlap(p[0], h)) and (p[2] == x or overlap(p[2], x)) for p in pred):
-        return "实体边界不一致"
-    return "完全遗漏"
+    return classify(g, pred, "完全遗漏")
 
 
 def final_set(row: dict) -> set:
@@ -56,16 +54,21 @@ def final_set(row: dict) -> set:
 def error_types(data, rows) -> dict:
     fp: dict[str, int] = {}
     fn: dict[str, int] = {}
+    missing_rejected = 0
     for s, r in zip(data, rows):
         gold, pred = triple_set(s.triples), final_set(r)
         for t in pred - gold:
             k = classify_fp(t, gold)
             fp[k] = fp.get(k, 0) + 1
+        rejected = triple_set([(t["head"], t["relation"], t["tail"]) for t in r["triples"] if t["status"] == "rejected"])
         for g in gold - pred:
             k = classify_fn(g, pred)
             fn[k] = fn.get(k, 0) + 1
+            if k == "完全遗漏" and g in rejected:      # 抽取出来了，但被审核智能体拒绝
+                missing_rejected += 1
     return {"fp": dict(sorted(fp.items(), key=lambda kv: -kv[1])), "fp_total": sum(fp.values()),
-            "fn": dict(sorted(fn.items(), key=lambda kv: -kv[1])), "fn_total": sum(fn.values())}
+            "fn": dict(sorted(fn.items(), key=lambda kv: -kv[1])), "fn_total": sum(fn.values()),
+            "fn_missing_rejected_by_audit": missing_rejected}
 
 
 def by_gold_count(data, rows) -> dict:
