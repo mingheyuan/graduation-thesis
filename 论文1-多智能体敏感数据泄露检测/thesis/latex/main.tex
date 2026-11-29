@@ -1,0 +1,40 @@
+% !TEX program = xelatex
+% 由 scripts/build_latex.py 从 thesis/*.md 生成。编译：latexmk -xelatex main.tex
+\documentclass[UTF8,a4paper,zihao=-4,openany,oneside]{ctexbook}
+\input{thesis-style}
+\ctexset{
+  chapter={name={第,章}, number=\arabic{chapter}, format=\centering\heiti\zihao{3}, beforeskip=18pt, afterskip=24pt},
+  section={format=\heiti\zihao{4}, beforeskip=14pt, afterskip=8pt},
+  subsection={format=\heiti\zihao{-4}, beforeskip=10pt, afterskip=6pt},
+  appendix={name={附录~,}, number=\Alph{chapter}},
+}
+\renewcommand{\thefigure}{\thechapter-\arabic{figure}}
+\renewcommand{\thetable}{\thechapter-\arabic{table}}
+\numberwithin{algorithm}{chapter}
+\renewcommand{\thealgorithm}{\thechapter-\arabic{algorithm}}
+
+\begin{document}
+\frontmatter
+\input{chapters/cover}
+\input{chapters/abstract}
+\tableofcontents
+
+\mainmatter
+\input{chapters/ch01}
+\input{chapters/ch02}
+\input{chapters/ch03}
+\input{chapters/ch04}
+\input{chapters/ch05}
+\input{chapters/ch06}
+\input{chapters/ch07}
+
+{\small
+\input{chapters/references}
+}
+
+\input{chapters/acknowledgements}
+
+\appendix
+\input{chapters/appendix}
+
+\end{document}

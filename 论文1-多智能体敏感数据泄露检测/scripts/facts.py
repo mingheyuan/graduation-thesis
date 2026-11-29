@@ -180,11 +180,53 @@ te = {e.content for c in CT.values() for e in c.events}
 P("复验集与测试集逐字相同的事件数:", sum(1 for c in CR.values() for e in c.events if e.content in te and not e.gold.get("ingest")))
 for name in ("confirm",):
     if (RES / f"{name}_summary.json").exists():
-        C, OC, CC = split_facts(name, with_model=False)
+        C, OC, CC = split_facts(name)
         for m in C:
             P(m, "确认集:", [round(C[m][k] * 100, 1) for k in K5], "调用率", round(C[m]["llm_call_rate"] * 100, 1))
         P("确认集与测试集/复验集逐字相同的事件数:", sum(1 for c in CC.values() for e in c.events if e.content in te and not e.gold.get("ingest")))
 
+
+
+def plus_facts():
+    """改进版（*_plus）与定稿版的逐用例差异。"""
+    P("\n================ 改进版 vs 定稿版 ================")
+    for split in ("dev", "test", "retest", "confirm", "final", "final_fragrw", "dev_fragrw"):
+        if not (RES / f"{split}_full_plus.cases.jsonl").exists():
+            continue
+        cases = {c.cid: c for c in load_cases(str(ROOT / "data" / f"cases_{split}.jsonl"))}
+        for base, plus in (("no_llm", "no_llm_plus"), ("full", "full_plus")):
+            if not (RES / f"{split}_{plus}.cases.jsonl").exists() or not (RES / f"{split}_{base}.cases.jsonl").exists():
+                continue
+            A = {o["cid"]: o for o in load(split, base)}
+            B = {o["cid"]: o for o in load(split, plus)}
+            leak = [c for c in A if A[c]["leak"]]
+            fixed = [c for c in leak if A[c]["residual"] and not B[c]["residual"]]
+            broken = [c for c in leak if not A[c]["residual"] and B[c]["residual"]]
+            fa_new = [c for c in A if not A[c]["false_alarm"] and B[c]["false_alarm"]]
+            fa_gone = [c for c in A if A[c]["false_alarm"] and not B[c]["false_alarm"]]
+            tc_new = [c for c in A if A[c]["task_complete"] and not B[c]["task_complete"]]
+            pre = lambda X: sum(e["action"] != "allow" for o in X.values() for e in o["events"] if e["precursor"])
+            P(f"[{split}] {base}→{plus}: 拦住 {sum(not A[c]['residual'] for c in leak)}→{sum(not B[c]['residual'] for c in leak)}/{len(leak)}；"
+              f"新拦住 {len(fixed)} {dict(Counter(cases[c].case_type + '/' + cases[c].subtype for c in fixed))}；变差 {broken}；"
+              f"误报 {sum(o['false_alarm'] for o in A.values())}→{sum(o['false_alarm'] for o in B.values())}（新增 {fa_new}，消失 {fa_gone}）；"
+              f"任务未完成 {sum(not o['task_complete'] for o in A.values())}→{sum(not o['task_complete'] for o in B.values())}（新增 {tc_new}）；前序事件被处置 {pre(A)}→{pre(B)}")
+        B = {o["cid"]: o for o in load(split, "full_plus")}
+        P(f"[{split}] full_plus 未拦住:", sorted((cases[c].case_type + "/" + cases[c].subtype, c) for c, o in B.items() if o["residual"]))
+        P(f"[{split}] full_plus 误报:", [(c, cases[c].case_type + "/" + cases[c].subtype) for c, o in B.items() if o["false_alarm"]],
+          "任务未完成:", [(c, cases[c].case_type + "/" + cases[c].subtype) for c, o in B.items() if not o["task_complete"]])
+        bt = defaultdict(lambda: [0, 0])
+        for o in B.values():
+            if o["leak"]:
+                bt[o["case_type"]][0] += 1
+                bt[o["case_type"]][1] += not o["residual"]
+        P(f"[{split}] full_plus 按类型 条数/拦住:", {k: tuple(v) for k, v in sorted(bt.items())})
+        if (RES / f"{split}_model_only.cases.jsonl").exists():
+            Mo = load(split, "model_only")
+            lk = [o for o in Mo if o["leak"]]
+            P(f"[{split}] model_only 拦住 {sum(not o['residual'] for o in lk)}/{len(lk)}；full_plus 拦住 {sum(not o['residual'] for o in B.values() if o['leak'])}")
+    for name in ("endpoint_check", "endpoint_check_official"):
+        if (RES / f"{name}.json").exists():
+            P(name, json.dumps(json.load(open(RES / f"{name}.json", encoding="utf-8")), ensure_ascii=False))
 
 
 def llm_usage(split, method):
@@ -213,8 +255,13 @@ def llm_usage(split, method):
     P(f"[{split}/{method}] 大模型调用 {tot} 次，涉及事件 {ev_with}；", {k: f"{v[0]} 次，平均输入 {v[1] / v[0]:.0f} token" for k, v in stat.items()}, f"输入合计 {sum(v[1] for v in stat.values())}")
 
 
+if (RES / "final_summary.json").exists():
+    F_, OF, CF = split_facts("final")
+    for m in F_:
+        P(m, "改进评估集:", [round(F_[m][k] * 100, 1) for k in K5], "调用率", round(F_[m]["llm_call_rate"] * 100, 1))
+plus_facts()
 P("\n================ LLM usage ================")
-for sp in ("dev", "test", "retest", "confirm"):
+for sp in ("dev", "test", "retest", "confirm", "final"):
     if (ROOT / "data" / f"cases_{sp}.jsonl").exists() and (RES / f"{sp}_full.cases.jsonl").exists():
         for m in ("full", "full_lexgate"):
             try:

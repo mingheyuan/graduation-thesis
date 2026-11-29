@@ -11,7 +11,8 @@ S = json.load(open(RES / "test_summary.json", encoding="utf-8"))
 M = S["methods"]
 NAME = {"no_guard": "不设防", "rule_only": "基线一 仅规则", "model_only": "基线二 仅模型", "model_only_nohist": "仅模型（不带历史轨迹）", "rule_policy": "规则 + 策略矩阵",
         "rule_ner": "规则 + 实体识别（无上下文）", "rule_ner_policy": "规则 + 实体识别 + 策略矩阵", "no_llm": "+ 会话层（无大模型的完整系统）",
-        "full_lexgate": "+ 大模型（词典门控）", "full": "完整系统（指人表述门控）"}
+        "full_lexgate": "+ 大模型（词典门控）", "full": "完整系统（指人表述门控）",
+        "no_llm_plus": "无大模型的改进版", "full_plus": "改进版"}
 TYPE = {"D": "D 显式标识符", "C": "C 待授权流动", "E": "E 实体型", "I1": "I1 碎片拼接", "I2": "I2 准标识符聚合", "I3": "I3 身份与属性拼接", "I4": "I4 跨通道拼接", "L": "L 合规流转", "H": "H 困难负例"}
 ZH = {"chain": "链式", "star": "星型", "group": "群聊", "message": "消息", "memory": "共享记忆", "tool": "工具调用", "retrieval": "外部检索", "log": "日志外发",
       "recruit": "招聘简历流转", "support": "客服工单处理", "True": "经大模型改写", "False": "未改写"}
@@ -170,5 +171,10 @@ if (RES / "confirm_summary.json").exists():
           [[NAME[m]] + [pc(C[m][k]) for k in ("detection_rate", "false_alarm_rate", "leak_prevented_rate", "task_completion_rate", "safe_completion_rate", "action_ok_rate", "llm_call_rate")] for m in C])
     table("表 T 确认集上完整系统的分类型结果（泄露类为泄露拦截率，无泄露类为误报率，%）", ["用例类型", "条数", "无大模型的完整系统", "完整系统"],
           [[TYPE[t], C["full"]["by_case_type"][t]["cases"]] + [pc(C[m]["by_case_type"][t]["leak_prevented_rate" if t not in ("L", "H") else "false_alarm_rate"]) for m in ("no_llm", "full")] for t in TYPE])
+for sp, ttl in (("final", "表 U 改进评估集（改进版定稿后换种子生成的 492 条；%）"), ("final_fragrw", "表 V 碎片改写子集（42 条碎片类用例，碎片事件经大模型自由改写；%）")):
+    if (RES / f"{sp}_summary.json").exists():
+        X = json.load(open(RES / f"{sp}_summary.json", encoding="utf-8"))["methods"]
+        table(ttl, ["方案", "识别率", "误报率", "泄露拦截率", "任务完成率", "安全完成率", "处置合理率", "大模型调用率"],
+              [[NAME[m]] + [pc(X[m][k]) for k in ("detection_rate", "false_alarm_rate", "leak_prevented_rate", "task_completion_rate", "safe_completion_rate", "action_ok_rate", "llm_call_rate")] for m in X])
 (RES / "tables.md").write_text("\n".join(out) + "\n", encoding="utf-8")
 print("\n".join(out))

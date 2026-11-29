@@ -1,0 +1,5 @@
+final 492 leak 276 {'D': 82, 'C': 14, 'E': 60, 'I1': 30, 'I2': 30, 'I3': 30, 'I4': 30, 'L': 126, 'H': 90}
+events paraphrased 166, kept original 6; cases paraphrased 135 / 492
+llm stats {'calls': 166, 'cache_hits': 6, 'prompt_tokens': 31441, 'completion_tokens': 6162, 'all_calls': 172, 'all_prompt_tokens': 32497, 'all_completion_tokens': 6329}
+fragment cases 42; piece events rewritten 103, kept original 7; cases fully rewritten 38
+llm stats {'calls': 110, 'cache_hits': 0, 'prompt_tokens': 20678, 'completion_tokens': 3027, 'all_calls': 110, 'all_prompt_tokens': 20678, 'all_completion_tokens': 3027}

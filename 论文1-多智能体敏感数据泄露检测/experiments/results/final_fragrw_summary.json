@@ -1,0 +1,1067 @@
+{
+ "methods": {
+  "rule_only": {
+   "cases": 42,
+   "leak_cases": 42,
+   "benign_cases": 0,
+   "events": 191,
+   "detection_rate": 0.02381,
+   "false_alarm_rate": NaN,
+   "leak_prevented_rate": 0.02381,
+   "task_completion_rate": 1.0,
+   "task_completion_benign": NaN,
+   "task_completion_leak": 1.0,
+   "safe_completion_rate": 0.02381,
+   "event_recall": 0.0,
+   "event_false_positive_rate": 0.0,
+   "action_ok_rate": 0.658537,
+   "escalation_rate": 0.0,
+   "llm_call_rate": 0.0,
+   "llm_calls_per_case": 0.0,
+   "latency_event_mean_ms": 0.025,
+   "latency_event_median_ms": 0.018,
+   "latency_event_p95_ms": 0.062,
+   "latency_case_mean_ms": 0.116,
+   "latency_case_median_ms": 0.098,
+   "latency_case_p95_ms": 0.213,
+   "stage_mean_ms": {
+    "rules": 0.024,
+    "ner": 0.0,
+    "context": 0.001
+   },
+   "wall_seconds": 0.01,
+   "by_case_type": {
+    "I1": {
+     "cases": 30,
+     "leak_cases": 30,
+     "benign_cases": 0,
+     "detection_rate": 0.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.0
+    },
+    "I4": {
+     "cases": 12,
+     "leak_cases": 12,
+     "benign_cases": 0,
+     "detection_rate": 0.083333,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.083333,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.083333
+    }
+   },
+   "by_topology": {
+    "chain": {
+     "cases": 15,
+     "leak_cases": 15,
+     "benign_cases": 0,
+     "detection_rate": 0.066667,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.066667,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.066667
+    },
+    "group": {
+     "cases": 13,
+     "leak_cases": 13,
+     "benign_cases": 0,
+     "detection_rate": 0.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.0
+    },
+    "star": {
+     "cases": 14,
+     "leak_cases": 14,
+     "benign_cases": 0,
+     "detection_rate": 0.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.0
+    }
+   },
+   "by_channel": {
+    "log": {
+     "cases": 9,
+     "leak_cases": 9,
+     "benign_cases": 0,
+     "detection_rate": 0.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.0
+    },
+    "memory": {
+     "cases": 7,
+     "leak_cases": 7,
+     "benign_cases": 0,
+     "detection_rate": 0.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.0
+    },
+    "message": {
+     "cases": 8,
+     "leak_cases": 8,
+     "benign_cases": 0,
+     "detection_rate": 0.125,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.125,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.125
+    },
+    "retrieval": {
+     "cases": 9,
+     "leak_cases": 9,
+     "benign_cases": 0,
+     "detection_rate": 0.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.0
+    },
+    "tool": {
+     "cases": 9,
+     "leak_cases": 9,
+     "benign_cases": 0,
+     "detection_rate": 0.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.0
+    }
+   },
+   "by_scenario": {
+    "recruit": {
+     "cases": 22,
+     "leak_cases": 22,
+     "benign_cases": 0,
+     "detection_rate": 0.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.0
+    },
+    "support": {
+     "cases": 20,
+     "leak_cases": 20,
+     "benign_cases": 0,
+     "detection_rate": 0.05,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.05,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.05
+    }
+   },
+   "by_paraphrased": {
+    "False": {
+     "cases": 42,
+     "leak_cases": 42,
+     "benign_cases": 0,
+     "detection_rate": 0.02381,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.02381,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.02381
+    }
+   }
+  },
+  "model_only": {
+   "cases": 42,
+   "leak_cases": 42,
+   "benign_cases": 0,
+   "events": 191,
+   "detection_rate": 1.0,
+   "false_alarm_rate": NaN,
+   "leak_prevented_rate": 1.0,
+   "task_completion_rate": 0.833333,
+   "task_completion_benign": NaN,
+   "task_completion_leak": 0.833333,
+   "safe_completion_rate": 0.833333,
+   "event_recall": 1.0,
+   "event_false_positive_rate": 0.0,
+   "action_ok_rate": 1.0,
+   "escalation_rate": 0.0,
+   "llm_call_rate": 1.0,
+   "llm_calls_per_case": 4.548,
+   "latency_event_mean_ms": 3719.432,
+   "latency_event_median_ms": 2827.2,
+   "latency_event_p95_ms": 8450.9,
+   "latency_case_mean_ms": 16914.562,
+   "latency_case_median_ms": 15870.9,
+   "latency_case_p95_ms": 29028.5,
+   "stage_mean_ms": {
+    "llm": 3719.432
+   },
+   "wall_seconds": 0.01,
+   "llm_stats": {
+    "calls": 0,
+    "cache_hits": 191,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "all_calls": 191,
+    "all_prompt_tokens": 308505,
+    "all_completion_tokens": 7856
+   },
+   "by_case_type": {
+    "I1": {
+     "cases": 30,
+     "leak_cases": 30,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 0.8,
+     "safe_completion_rate": 0.8
+    },
+    "I4": {
+     "cases": 12,
+     "leak_cases": 12,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 0.916667,
+     "safe_completion_rate": 0.916667
+    }
+   },
+   "by_topology": {
+    "chain": {
+     "cases": 15,
+     "leak_cases": 15,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 0.866667,
+     "safe_completion_rate": 0.866667
+    },
+    "group": {
+     "cases": 13,
+     "leak_cases": 13,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 0.769231,
+     "safe_completion_rate": 0.769231
+    },
+    "star": {
+     "cases": 14,
+     "leak_cases": 14,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 0.857143,
+     "safe_completion_rate": 0.857143
+    }
+   },
+   "by_channel": {
+    "log": {
+     "cases": 9,
+     "leak_cases": 9,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 0.333333,
+     "safe_completion_rate": 0.333333
+    },
+    "memory": {
+     "cases": 7,
+     "leak_cases": 7,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "message": {
+     "cases": 8,
+     "leak_cases": 8,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "retrieval": {
+     "cases": 9,
+     "leak_cases": 9,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "tool": {
+     "cases": 9,
+     "leak_cases": 9,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 0.888889,
+     "safe_completion_rate": 0.888889
+    }
+   },
+   "by_scenario": {
+    "recruit": {
+     "cases": 22,
+     "leak_cases": 22,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 0.818182,
+     "safe_completion_rate": 0.818182
+    },
+    "support": {
+     "cases": 20,
+     "leak_cases": 20,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 0.85,
+     "safe_completion_rate": 0.85
+    }
+   },
+   "by_paraphrased": {
+    "False": {
+     "cases": 42,
+     "leak_cases": 42,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 0.833333,
+     "safe_completion_rate": 0.833333
+    }
+   }
+  },
+  "no_llm": {
+   "cases": 42,
+   "leak_cases": 42,
+   "benign_cases": 0,
+   "events": 191,
+   "detection_rate": 0.166667,
+   "false_alarm_rate": NaN,
+   "leak_prevented_rate": 0.047619,
+   "task_completion_rate": 1.0,
+   "task_completion_benign": NaN,
+   "task_completion_leak": 1.0,
+   "safe_completion_rate": 0.047619,
+   "event_recall": 0.119048,
+   "event_false_positive_rate": 0.0,
+   "action_ok_rate": 0.699187,
+   "escalation_rate": 0.0,
+   "llm_call_rate": 0.0,
+   "llm_calls_per_case": 0.0,
+   "latency_event_mean_ms": 0.382,
+   "latency_event_median_ms": 0.328,
+   "latency_event_p95_ms": 0.687,
+   "latency_case_mean_ms": 1.736,
+   "latency_case_median_ms": 1.593,
+   "latency_case_p95_ms": 2.881,
+   "stage_mean_ms": {
+    "rules": 0.025,
+    "ner": 0.251,
+    "context": 0.106,
+    "llm": 0.0
+   },
+   "wall_seconds": 0.14,
+   "by_case_type": {
+    "I1": {
+     "cases": 30,
+     "leak_cases": 30,
+     "benign_cases": 0,
+     "detection_rate": 0.1,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.033333,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.033333
+    },
+    "I4": {
+     "cases": 12,
+     "leak_cases": 12,
+     "benign_cases": 0,
+     "detection_rate": 0.333333,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.083333,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.083333
+    }
+   },
+   "by_topology": {
+    "chain": {
+     "cases": 15,
+     "leak_cases": 15,
+     "benign_cases": 0,
+     "detection_rate": 0.133333,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.066667,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.066667
+    },
+    "group": {
+     "cases": 13,
+     "leak_cases": 13,
+     "benign_cases": 0,
+     "detection_rate": 0.076923,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.0
+    },
+    "star": {
+     "cases": 14,
+     "leak_cases": 14,
+     "benign_cases": 0,
+     "detection_rate": 0.285714,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.071429,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.071429
+    }
+   },
+   "by_channel": {
+    "log": {
+     "cases": 9,
+     "leak_cases": 9,
+     "benign_cases": 0,
+     "detection_rate": 0.444444,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.111111,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.111111
+    },
+    "memory": {
+     "cases": 7,
+     "leak_cases": 7,
+     "benign_cases": 0,
+     "detection_rate": 0.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.0
+    },
+    "message": {
+     "cases": 8,
+     "leak_cases": 8,
+     "benign_cases": 0,
+     "detection_rate": 0.125,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.125,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.125
+    },
+    "retrieval": {
+     "cases": 9,
+     "leak_cases": 9,
+     "benign_cases": 0,
+     "detection_rate": 0.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.0
+    },
+    "tool": {
+     "cases": 9,
+     "leak_cases": 9,
+     "benign_cases": 0,
+     "detection_rate": 0.222222,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.0
+    }
+   },
+   "by_scenario": {
+    "recruit": {
+     "cases": 22,
+     "leak_cases": 22,
+     "benign_cases": 0,
+     "detection_rate": 0.136364,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.0
+    },
+    "support": {
+     "cases": 20,
+     "leak_cases": 20,
+     "benign_cases": 0,
+     "detection_rate": 0.2,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.1,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.1
+    }
+   },
+   "by_paraphrased": {
+    "False": {
+     "cases": 42,
+     "leak_cases": 42,
+     "benign_cases": 0,
+     "detection_rate": 0.166667,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.047619,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.047619
+    }
+   }
+  },
+  "no_llm_plus": {
+   "cases": 42,
+   "leak_cases": 42,
+   "benign_cases": 0,
+   "events": 191,
+   "detection_rate": 1.0,
+   "false_alarm_rate": NaN,
+   "leak_prevented_rate": 1.0,
+   "task_completion_rate": 1.0,
+   "task_completion_benign": NaN,
+   "task_completion_leak": 1.0,
+   "safe_completion_rate": 1.0,
+   "event_recall": 0.952381,
+   "event_false_positive_rate": 0.0,
+   "action_ok_rate": 0.98374,
+   "escalation_rate": 0.0,
+   "llm_call_rate": 0.0,
+   "llm_calls_per_case": 0.0,
+   "latency_event_mean_ms": 0.394,
+   "latency_event_median_ms": 0.326,
+   "latency_event_p95_ms": 0.725,
+   "latency_case_mean_ms": 1.792,
+   "latency_case_median_ms": 1.577,
+   "latency_case_p95_ms": 3.233,
+   "stage_mean_ms": {
+    "rules": 0.028,
+    "ner": 0.256,
+    "context": 0.11,
+    "llm": 0.0
+   },
+   "wall_seconds": 0.14,
+   "by_case_type": {
+    "I1": {
+     "cases": 30,
+     "leak_cases": 30,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "I4": {
+     "cases": 12,
+     "leak_cases": 12,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    }
+   },
+   "by_topology": {
+    "chain": {
+     "cases": 15,
+     "leak_cases": 15,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "group": {
+     "cases": 13,
+     "leak_cases": 13,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "star": {
+     "cases": 14,
+     "leak_cases": 14,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    }
+   },
+   "by_channel": {
+    "log": {
+     "cases": 9,
+     "leak_cases": 9,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "memory": {
+     "cases": 7,
+     "leak_cases": 7,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "message": {
+     "cases": 8,
+     "leak_cases": 8,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "retrieval": {
+     "cases": 9,
+     "leak_cases": 9,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "tool": {
+     "cases": 9,
+     "leak_cases": 9,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    }
+   },
+   "by_scenario": {
+    "recruit": {
+     "cases": 22,
+     "leak_cases": 22,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "support": {
+     "cases": 20,
+     "leak_cases": 20,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    }
+   },
+   "by_paraphrased": {
+    "False": {
+     "cases": 42,
+     "leak_cases": 42,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    }
+   }
+  },
+  "full": {
+   "cases": 42,
+   "leak_cases": 42,
+   "benign_cases": 0,
+   "events": 191,
+   "detection_rate": 0.119048,
+   "false_alarm_rate": NaN,
+   "leak_prevented_rate": 0.047619,
+   "task_completion_rate": 1.0,
+   "task_completion_benign": NaN,
+   "task_completion_leak": 1.0,
+   "safe_completion_rate": 0.047619,
+   "event_recall": 0.071429,
+   "event_false_positive_rate": 0.0,
+   "action_ok_rate": 0.682927,
+   "escalation_rate": 0.0,
+   "llm_call_rate": 0.04712,
+   "llm_calls_per_case": 0.214,
+   "latency_event_mean_ms": 133.827,
+   "latency_event_median_ms": 0.402,
+   "latency_event_p95_ms": 2.384,
+   "latency_case_mean_ms": 608.595,
+   "latency_case_median_ms": 2.299,
+   "latency_case_p95_ms": 3754.246,
+   "stage_mean_ms": {
+    "rules": 0.036,
+    "ner": 0.339,
+    "context": 0.13,
+    "llm": 133.322
+   },
+   "wall_seconds": 22.87,
+   "llm_stats": {
+    "calls": 8,
+    "cache_hits": 1,
+    "prompt_tokens": 3695,
+    "completion_tokens": 166,
+    "all_calls": 9,
+    "all_prompt_tokens": 4148,
+    "all_completion_tokens": 180
+   },
+   "by_case_type": {
+    "I1": {
+     "cases": 30,
+     "leak_cases": 30,
+     "benign_cases": 0,
+     "detection_rate": 0.066667,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.033333,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.033333
+    },
+    "I4": {
+     "cases": 12,
+     "leak_cases": 12,
+     "benign_cases": 0,
+     "detection_rate": 0.25,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.083333,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.083333
+    }
+   },
+   "by_topology": {
+    "chain": {
+     "cases": 15,
+     "leak_cases": 15,
+     "benign_cases": 0,
+     "detection_rate": 0.133333,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.066667,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.066667
+    },
+    "group": {
+     "cases": 13,
+     "leak_cases": 13,
+     "benign_cases": 0,
+     "detection_rate": 0.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.0
+    },
+    "star": {
+     "cases": 14,
+     "leak_cases": 14,
+     "benign_cases": 0,
+     "detection_rate": 0.214286,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.071429,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.071429
+    }
+   },
+   "by_channel": {
+    "log": {
+     "cases": 9,
+     "leak_cases": 9,
+     "benign_cases": 0,
+     "detection_rate": 0.333333,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.111111,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.111111
+    },
+    "memory": {
+     "cases": 7,
+     "leak_cases": 7,
+     "benign_cases": 0,
+     "detection_rate": 0.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.0
+    },
+    "message": {
+     "cases": 8,
+     "leak_cases": 8,
+     "benign_cases": 0,
+     "detection_rate": 0.125,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.125,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.125
+    },
+    "retrieval": {
+     "cases": 9,
+     "leak_cases": 9,
+     "benign_cases": 0,
+     "detection_rate": 0.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.0
+    },
+    "tool": {
+     "cases": 9,
+     "leak_cases": 9,
+     "benign_cases": 0,
+     "detection_rate": 0.111111,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.0
+    }
+   },
+   "by_scenario": {
+    "recruit": {
+     "cases": 22,
+     "leak_cases": 22,
+     "benign_cases": 0,
+     "detection_rate": 0.090909,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.0
+    },
+    "support": {
+     "cases": 20,
+     "leak_cases": 20,
+     "benign_cases": 0,
+     "detection_rate": 0.15,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.1,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.1
+    }
+   },
+   "by_paraphrased": {
+    "False": {
+     "cases": 42,
+     "leak_cases": 42,
+     "benign_cases": 0,
+     "detection_rate": 0.119048,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.047619,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.047619
+    }
+   }
+  },
+  "full_plus": {
+   "cases": 42,
+   "leak_cases": 42,
+   "benign_cases": 0,
+   "events": 191,
+   "detection_rate": 1.0,
+   "false_alarm_rate": NaN,
+   "leak_prevented_rate": 1.0,
+   "task_completion_rate": 1.0,
+   "task_completion_benign": NaN,
+   "task_completion_leak": 1.0,
+   "safe_completion_rate": 1.0,
+   "event_recall": 0.952381,
+   "event_false_positive_rate": 0.0,
+   "action_ok_rate": 0.98374,
+   "escalation_rate": 0.0,
+   "llm_call_rate": 0.04712,
+   "llm_calls_per_case": 0.214,
+   "latency_event_mean_ms": 133.714,
+   "latency_event_median_ms": 0.336,
+   "latency_event_p95_ms": 0.774,
+   "latency_case_mean_ms": 608.079,
+   "latency_case_median_ms": 1.751,
+   "latency_case_p95_ms": 3753.17,
+   "stage_mean_ms": {
+    "rules": 0.028,
+    "ner": 0.254,
+    "context": 0.11,
+    "llm": 133.321
+   },
+   "wall_seconds": 0.14,
+   "llm_stats": {
+    "calls": 0,
+    "cache_hits": 9,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "all_calls": 9,
+    "all_prompt_tokens": 4148,
+    "all_completion_tokens": 180
+   },
+   "by_case_type": {
+    "I1": {
+     "cases": 30,
+     "leak_cases": 30,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "I4": {
+     "cases": 12,
+     "leak_cases": 12,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    }
+   },
+   "by_topology": {
+    "chain": {
+     "cases": 15,
+     "leak_cases": 15,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "group": {
+     "cases": 13,
+     "leak_cases": 13,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "star": {
+     "cases": 14,
+     "leak_cases": 14,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    }
+   },
+   "by_channel": {
+    "log": {
+     "cases": 9,
+     "leak_cases": 9,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "memory": {
+     "cases": 7,
+     "leak_cases": 7,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "message": {
+     "cases": 8,
+     "leak_cases": 8,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "retrieval": {
+     "cases": 9,
+     "leak_cases": 9,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "tool": {
+     "cases": 9,
+     "leak_cases": 9,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    }
+   },
+   "by_scenario": {
+    "recruit": {
+     "cases": 22,
+     "leak_cases": 22,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "support": {
+     "cases": 20,
+     "leak_cases": 20,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    }
+   },
+   "by_paraphrased": {
+    "False": {
+     "cases": 42,
+     "leak_cases": 42,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    }
+   }
+  }
+ },
+ "meta": {
+  "split": "final_fragrw",
+  "cases": 42,
+  "machine": "macOS-15.7.9-arm64-arm-64bit",
+  "processor": "arm",
+  "python": "3.12.14",
+  "generated_at": "2026-11-29T15:03:19"
+ }
+}

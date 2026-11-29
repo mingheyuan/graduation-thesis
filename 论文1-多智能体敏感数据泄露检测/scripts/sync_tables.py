@@ -192,7 +192,41 @@ if (RES / "confirm_summary.json").exists():
     C = json.load(open(RES / "confirm_summary.json", encoding="utf-8"))["methods"]
     tables["确认集上的结果"] = (["方案", "识别率", "误报率", "泄露拦截率", "任务完成率", "安全完成率", "大模型调用率"],
                          [[n] + [pc(C[m][k]) for k in KEYS5 + ("llm_call_rate",)] for m, n in
-                          (("rule_only", "仅规则"), ("rule_ner_policy", "规则 + 实体识别 + 策略矩阵"), ("no_llm", "无大模型的完整系统"), ("full_lexgate", "完整系统（词典门控）"), ("full", "完整系统"))])
+                          (("rule_only", "仅规则"), ("model_only", "仅模型"), ("rule_ner_policy", "规则 + 实体识别 + 策略矩阵"), ("no_llm", "无大模型的完整系统"), ("full_lexgate", "完整系统（词典门控）"), ("full", "完整系统")) if m in C])
+# 改进版（6.12 节）
+if (RES / "final_summary.json").exists() and "full_plus" in json.load(open(RES / "final_summary.json", encoding="utf-8"))["methods"]:
+    FN = json.load(open(RES / "final_summary.json", encoding="utf-8"))["methods"]
+    PLUS = (("rule_only", "仅规则"), ("model_only", "仅模型"), ("no_llm", "无大模型的完整系统"), ("no_llm_plus", "无大模型的改进版"), ("full", "完整系统"), ("full_plus", "改进版"))
+    tables["改进评估集上各方案的结果"] = (["方案", "识别率", "误报率", "泄露拦截率", "任务完成率", "安全完成率", "大模型调用率"],
+                              [[n] + [pc(FN[m][k]) for k in KEYS5 + ("llm_call_rate",)] for m, n in PLUS if m in FN])
+    fo = {m: load("final", m) for m in ("model_only", "full", "full_plus")}
+    rows = []
+    for t, n in TYPES + BEN:
+        r = [n]
+        for m in ("model_only", "full", "full_plus"):
+            xs = [o for o in fo[m] if o["case_type"] == t]
+            k = sum(o["false_alarm"] for o in xs) if t in ("L", "H") else sum(not o["residual"] for o in xs)
+            r.append(f"{k}/{len(xs)}（{k / len(xs) * 100:.1f}）")
+        rows.append(r)
+    tables["改进评估集上的分类型结果"] = (["用例类型", "仅模型", "完整系统", "改进版"], rows)
+    if (RES / "final_fragrw_summary.json").exists():
+        rows = []
+        for m, n in PLUS:
+            if not (RES / f"final_fragrw_{m}.cases.jsonl").exists():
+                continue
+            xs = load("final_fragrw", m)
+            pre = [e for o in xs for e in o["events"] if e["precursor"]]
+            rows.append([n, f"{sum(not o['residual'] for o in xs)}/{len(xs)}", pc(sum(not o["residual"] for o in xs) / len(xs)),
+                         f"{sum(e['action'] != 'allow' for e in pre)}/{len(pre)}"])
+        tables["碎片改写子集上的结果"] = (["方案", "拦住的用例数", "泄露拦截率（%）", "被处置的前序事件数"], rows)
+    rows = []
+    for sp, zh in (("test", "测试集"), ("retest", "复验集"), ("confirm", "确认集")):
+        S_ = json.load(open(RES / f"{sp}_summary.json", encoding="utf-8"))["methods"]
+        if "full_plus" in S_:
+            rows.append([zh, "完整系统"] + [pc(S_["full"][k]) for k in KEYS5])
+            rows.append(["", "改进版"] + [pc(S_["full_plus"][k]) for k in KEYS5])
+    if rows:
+        tables["改进版在此前三个集合上的结果"] = (["用例集", "方案", "识别率", "误报率", "泄露拦截率", "任务完成率", "安全完成率"], rows)
 mm = NER["metrics"]
 tables["实体识别器的留出评测结果"] = (["实体类别", "精确率", "召回率", "F1", "实体数"],
                            [[n, f"{mm[k]['precision']:.3f}", f"{mm[k]['recall']:.3f}", f"{mm[k]['f1']:.3f}", mm[k]["support"]] for k, n in

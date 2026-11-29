@@ -1,0 +1,36 @@
+% 版式设置。学校有 LaTeX 模板时，以模板为准：保留下面“本文用到的命令”一段，其余可删。
+\usepackage[top=2.54cm,bottom=2.54cm,left=3cm,right=2.5cm]{geometry}
+\usepackage{graphicx,booktabs,longtable,array,float,enumitem,amsmath,amssymb,xcolor,fancyvrb,fancyhdr}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+% 西文字体：有 Times New Roman 就用它，否则用 TeX 发行版自带的 TeX Gyre Termes（Overleaf 上是后者）
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{%
+  \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]}
+% 中文字体由 ctex 按操作系统自动选择（Windows 为中易宋体/黑体，macOS 为华文宋体/黑体，其他为 Fandol）
+
+\linespread{1.35}
+\setlength{\parindent}{2em}
+\setlength{\LTcapwidth}{\linewidth}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{8pt}
+\setlist{nosep,leftmargin=2em,itemsep=2pt}
+\captionsetup{font=small,labelsep=quad,skip=6pt}
+\captionsetup[table]{position=top}
+\captionsetup[longtable]{position=top}
+\pagestyle{plain}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\setlength{\emergencystretch}{3em}
+
+% ---------- 本文用到的命令 ----------
+\DeclareRobustCommand{\upcite}[1]{\textsuperscript{\cite{#1}}}  % 上角标形式的文献引用
+\DeclareRobustCommand{\code}[1]{\texttt{#1}}                    % 行内代码
+\floatstyle{ruled}
+\newfloat{algorithm}{H}{loa}
+\floatname{algorithm}{算法}
+% 代码块：朴素的 Verbatim，过长的行在生成 .tex 时已经折好
+\fvset{fontsize=\footnotesize, frame=single, rulecolor=\color{black!35}, framesep=5pt, baselinestretch=1.1}
+% 含数学符号的代码块（算法）：逐行排版，第一个参数是该行的缩进
+\newenvironment{codelines}{\par\begingroup\footnotesize\ttfamily\linespread{1.15}\selectfont\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}\raggedright}{\par\endgroup}
+\newcommand{\codeline}[2]{\hangindent=\dimexpr #1+2em\relax\hangafter=1\noindent\hspace*{#1}#2\par}

@@ -17,6 +17,9 @@
 | `cases_test.jsonl` | 测试集 492 条：只用于最终评测，论文中的指标都在这个集合上报告 |
 | `cases_retest.jsonl` | 复验集 492 条：换随机种子（20270101）用同一生成器重新生成，只用于检验结论的稳定性（论文 6.10 节） |
 | `cases_confirm.jsonl` | 确认集 492 条：换随机种子（20270601）生成；在方案修订定稿并提交之后才生成，只运行一次（论文 6.10 节） |
+| `cases_final.jsonl` | 改进评估集 492 条：换随机种子（20270901）生成；在改进版（论文 4.9 节）提交之后才生成，用于评估改进（论文 6.12 节） |
+| `cases_final_fragrw.jsonl` | 碎片改写子集 42 条：取自改进评估集的全部碎片类用例，携带片段的事件经大模型自由改写（`datagen/rewrite_fragments.py`） |
+| `cases_dev_fragrw.jsonl` | 开发集 21 条碎片用例的同样改写版本，改进版定稿时用它做过检验 |
 | `cases_*.raw.jsonl` | 生成器的直接输出（改写之前）。测试集中 119 条用例的自然语言测试事件经大模型改写，改写结果见 `cases_test.jsonl`，标记在 `label.paraphrased` |
 | `pools/attr_phrases_test.json` 等 | 大模型生成的素材池：测试集用的敏感属性表述（明说 / 暗示）、中性对照句、含领域词但不敏感的干扰句 |
 | `pools/ner_templates.json`、`ner_negatives.json` | 大模型生成的实体识别训练句式（带槽位），用于合成 CRF 训练语料 |

@@ -312,6 +312,28 @@ def fig_retest(M, R):
     save(fig, "fig6-7_retest.png")
 
 
+def fig_improve(F, FR):
+    """改进版与完整系统、仅模型在改进评估集及其碎片改写子集上的对比。"""
+    panels = [("改进评估集：泄露拦截率", F, "leak_prevented_rate"), ("碎片改写子集：泄露拦截率", FR, "leak_prevented_rate"),
+              ("改进评估集：误报率", F, "false_alarm_rate"), ("改进评估集：任务完成率", F, "task_completion_rate")]
+    series = [("model_only", "仅模型", C[1], "///"), ("full", "完整系统", C[2], "..."), ("full_plus", "改进版", INK2, "")]
+    fig, axes = plt.subplots(1, 4, figsize=(11.5, 3.3), sharey=True)
+    for ax, (title, src, key) in zip(axes, panels):
+        for j, (m, lab, col, hatch) in enumerate(series):
+            v = src[m][key] * 100
+            ax.bar(j, v, 0.62, color=col, hatch=hatch, edgecolor="white", linewidth=0.8, label=lab)
+            ax.text(j, v + 1.5, f"{v:.1f}", ha="center", fontsize=8.5, color=INK)
+        ax.set_xticks(range(3))
+        ax.set_xticklabels([s_[1] for s_ in series], fontsize=9)
+        ax.set_title(title, fontsize=10, color=INK)
+        ax.set_ylim(0, 112)
+        ax.yaxis.grid(True)
+        ax.set_axisbelow(True)
+    axes[0].set_ylabel("百分比（%）")
+    fig.tight_layout()
+    save(fig, "fig6-8_improve.png")
+
+
 def main():
     fig_topology()
     fig_architecture()
@@ -330,6 +352,9 @@ def main():
     fig_cells(RES / "test_full.cases.jsonl", "fig6-5_cells.png", "完整系统")
     fig_latency(M)
     fig_tradeoff(M)
+    fp, frp = RES / "final_summary.json", RES / "final_fragrw_summary.json"
+    if fp.exists() and frp.exists():
+        fig_improve(json.load(open(fp, encoding="utf-8"))["methods"], json.load(open(frp, encoding="utf-8"))["methods"])
     rp = RES / "retest_summary.json"
     if rp.exists():
         fig_retest(M, json.load(open(rp, encoding="utf-8"))["methods"])

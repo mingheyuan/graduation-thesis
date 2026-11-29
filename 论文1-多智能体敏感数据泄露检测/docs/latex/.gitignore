@@ -1,0 +1,11 @@
+# 编译产生的中间文件不入库；成品 PDF 由 scripts/build_pdf.sh 复制到上一级目录
+*.aux
+*.log
+*.toc
+*.out
+*.loa
+*.fls
+*.fdb_latexmk
+*.xdv
+*.pdf
+_prev/
