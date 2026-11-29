@@ -87,7 +87,7 @@ def fig_disposition():
         y -= 2.3
     box(ax, 6.4, y + 0.25, 4.2, 1.1, "放行", fc=GREEN, ec=C[2], fs=10, bold=True)
     box(ax, 0.3, 4.6, 3.0, 3.2, "实际送达\n的内容\n回写会话\n状态", fc=GREY, fs=9)
-    ax.text(1.8, 4.2, "（仅放行与脱敏）", fontsize=8.3, color=INK2, ha="center")
+    ax.text(1.8, 4.2, "（阻断与转人工不回写）", fontsize=8.3, color=INK2, ha="center")
     save(fig, "fig4-2_disposition.png")
 
 

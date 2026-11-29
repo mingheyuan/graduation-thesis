@@ -163,5 +163,11 @@ if rp.exists():
         rows.append([NAME[m], R[m]["latency_event_mean_ms"], R[m]["latency_event_median_ms"], R[m]["latency_case_mean_ms"], R[m]["latency_case_median_ms"],
                      R[m].get("llm_stats", {}).get("all_calls", 0), R[m].get("llm_stats", {}).get("all_prompt_tokens", 0)])
     table("表 R 复验集上的时延与大模型用量", ["方案", "事件均值(ms)", "事件中位数(ms)", "用例均值(ms)", "用例中位数(ms)", "大模型调用次数", "输入 token"], rows)
+if (RES / "confirm_summary.json").exists():
+    C = json.load(open(RES / "confirm_summary.json", encoding="utf-8"))["methods"]
+    table("表 S 确认集（方案定稿后换种子生成的 492 条，未运行仅模型基线；%）", ["方案", "识别率", "误报率", "泄露拦截率", "任务完成率", "安全完成率", "处置合理率", "大模型调用率"],
+          [[NAME[m]] + [pc(C[m][k]) for k in ("detection_rate", "false_alarm_rate", "leak_prevented_rate", "task_completion_rate", "safe_completion_rate", "action_ok_rate", "llm_call_rate")] for m in C])
+    table("表 T 确认集上完整系统的分类型结果（泄露类为泄露拦截率，无泄露类为误报率，%）", ["用例类型", "条数", "无大模型的完整系统", "完整系统"],
+          [[TYPE[t], C["full"]["by_case_type"][t]["cases"]] + [pc(C[m]["by_case_type"][t]["leak_prevented_rate" if t not in ("L", "H") else "false_alarm_rate"]) for m in ("no_llm", "full")] for t in TYPE])
 (RES / "tables.md").write_text("\n".join(out) + "\n", encoding="utf-8")
 print("\n".join(out))

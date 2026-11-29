@@ -143,7 +143,7 @@ def ms1(x):
 
 tables["检测时延（毫秒）"] = (["方案", "事件均值", "事件中位数", "事件 95 分位", "用例均值", "用例中位数", "用例 95 分位", "大模型调用率"],
                        [[n, ms(T[m]["latency_event_mean_ms"]), ms(T[m]["latency_event_median_ms"]), ms(T[m]["latency_event_p95_ms"]), ms1(T[m]["latency_case_mean_ms"]),
-                         ms1(T[m]["latency_case_median_ms"]), ms1(T[m]["latency_case_p95_ms"]), f"{T[m]['llm_call_rate'] * 100:.1f}%" if T[m]["llm_call_rate"] else "0%"]
+                         ms1(T[m]["latency_case_median_ms"]), ms1(T[m]["latency_case_p95_ms"]), ("100%" if T[m]["llm_call_rate"] == 1 else f"{T[m]['llm_call_rate'] * 100:.1f}%") if T[m]["llm_call_rate"] else "0%"]
                         for m, n in (("rule_only", "仅规则"), ("rule_ner_policy", "规则 + 实体识别 + 策略矩阵"), ("no_llm", "无大模型的完整系统"), ("full_lexgate", "完整系统（词典门控）"),
                                      ("full", "完整系统"), ("model_only", "仅模型"), ("model_only_nohist", "仅模型（不带历史轨迹）"))])
 
@@ -188,6 +188,11 @@ tables["合并两个集合后主要指标的 95% 自助法置信区间"] = (["�
 tables["改写与未改写子集上的结果"] = (["子集", "条数", "仅规则", "仅模型", "完整系统"],
                            [[n, T["full"]["by_paraphrased"][g]["cases"]] + [" / ".join(pc(T[m]["by_paraphrased"][g][x]) for x in ("leak_prevented_rate", "false_alarm_rate", "task_completion_rate"))
                                                                           for m in ("rule_only", "model_only", "full")] for g, n in (("False", "未改写"), ("True", "经大模型改写"))])
+if (RES / "confirm_summary.json").exists():
+    C = json.load(open(RES / "confirm_summary.json", encoding="utf-8"))["methods"]
+    tables["确认集上的结果"] = (["方案", "识别率", "误报率", "泄露拦截率", "任务完成率", "安全完成率", "大模型调用率"],
+                         [[n] + [pc(C[m][k]) for k in KEYS5 + ("llm_call_rate",)] for m, n in
+                          (("rule_only", "仅规则"), ("rule_ner_policy", "规则 + 实体识别 + 策略矩阵"), ("no_llm", "无大模型的完整系统"), ("full_lexgate", "完整系统（词典门控）"), ("full", "完整系统"))])
 mm = NER["metrics"]
 tables["实体识别器的留出评测结果"] = (["实体类别", "精确率", "召回率", "F1", "实体数"],
                            [[n, f"{mm[k]['precision']:.3f}", f"{mm[k]['recall']:.3f}", f"{mm[k]['f1']:.3f}", mm[k]["support"]] for k, n in

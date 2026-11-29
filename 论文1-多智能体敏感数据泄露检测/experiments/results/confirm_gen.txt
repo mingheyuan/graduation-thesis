@@ -1,0 +1,3 @@
+confirm 492 leak 276 {'D': 82, 'C': 14, 'E': 60, 'I1': 30, 'I2': 30, 'I3': 30, 'I4': 30, 'L': 126, 'H': 90}
+events paraphrased 143, kept original 4; cases paraphrased 115 / 492
+llm stats {'calls': 146, 'cache_hits': 1, 'prompt_tokens': 27385, 'completion_tokens': 5277, 'all_calls': 147, 'all_prompt_tokens': 27566, 'all_completion_tokens': 5303}

@@ -20,6 +20,8 @@
 | `test_summary.json`、`dev_summary.json` | 各方案的汇总指标，含按用例类型、拓扑、通道、场景、是否改写的分组结果，以及大模型用量 |
 | `test_<方案>.cases.jsonl`、`dev_<方案>.cases.jsonl` | 逐用例原始结果：每个事件的期望处置、实际处置、耗时、大模型调用次数；用例级的识别、误报、残留、任务完成判定 |
 | `retest_summary.json`、`retest_<方案>.cases.jsonl`、`retest_run.txt` | 复验集（换随机种子重新生成的 492 条）上的结果 |
+| `confirm_summary.json`、`confirm_<方案>.cases.jsonl`、`confirm_run.txt`、`confirm_gen.txt` | 确认集（方案定稿后生成的 492 条）上的结果与生成日志；没有运行仅模型基线 |
+| `facts.txt` | 论文正文中引用的派生数字（由 `scripts/facts.py` 生成，便于逐条核对） |
 | `test_run.txt`、`dev_run.txt` | 评测运行的终端输出 |
 | `tables.md` | 论文第 6 章所有表格的数据来源 |
 | `ner_eval.json` | CRF 实体识别器的留出评测 |
@@ -34,12 +36,12 @@
 | 文件 | 调用数 | 用途 |
 | --- | --- | --- |
 | `pools.jsonl` | 76 | 生成敏感属性表述、中性句、干扰句、实体识别训练句式 |
-| `paraphrase.jsonl` | 291 | 改写测试用例（测试集 158、复验集 133） |
+| `paraphrase.jsonl` | 437 | 改写测试用例（测试集 158、复验集 133、确认集 146） |
 | `model_only.jsonl` | 3031 | 基线二（测试集 1472、复验集 1489、开发集抽样试跑 70） |
 | `model_only_nohist.jsonl` | 1472 | 基线二不带历史轨迹的变体 |
-| `full.jsonl` | 958 | 完整系统的灰区裁决与摘要改写（测试集 373、复验集 376、开发集 172、在线模式 37） |
-| `full_lexgate.jsonl` | 766 | 完整系统（词典门控）（测试集 297、复验集 303、开发集 166） |
-| `live_agents.jsonl` | 223 | 在线模式中的角色智能体 |
+| `full.jsonl` | 1436 | 完整系统的灰区裁决与摘要改写。定稿版本完整运行一遍：开发集 144、测试集 371、复验集 378、确认集 383；其余是在线模式中的检测调用和修订前已作废的请求 |
+| `full_lexgate.jsonl` | 1162 | 完整系统（词典门控）。定稿版本：开发集 138、测试集 292、复验集 303、确认集 308；其余是修订前已作废的请求 |
+| `live_agents.jsonl` | 232 | 在线模式中的角色智能体 |
 
 缓存中不包含接口密钥。
 
@@ -49,6 +51,7 @@
 cd ../src
 python -m mas_dlp.eval.run --split test --methods all
 python -m mas_dlp.eval.run --split retest --methods no_guard rule_only model_only rule_policy rule_ner rule_ner_policy no_llm full_lexgate full
+python -m mas_dlp.eval.run --split confirm --methods no_guard rule_only rule_policy rule_ner rule_ner_policy no_llm full_lexgate full
 python -m mas_dlp.sim.live --runs 4 --guards no_guard no_llm full
 cd .. && python experiments/make_tables.py && python experiments/make_figures.py && python experiments/make_diagrams.py
 ```
