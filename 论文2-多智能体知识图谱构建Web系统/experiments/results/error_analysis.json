@@ -269,10 +269,10 @@
  },
  "redocred": {
   "audit": {
-   "rejected_not_in_gold": 1425,
-   "rejected_in_gold": 258,
-   "feedback_in_gold": 158,
-   "feedback_not_in_gold": 322,
+   "rejected_not_in_gold": 1417,
+   "rejected_in_gold": 257,
+   "feedback_in_gold": 157,
+   "feedback_not_in_gold": 320,
    "revised_in_gold": 14,
    "revised_not_in_gold": 38
   },
@@ -305,16 +305,16 @@
      "f1": 0.3735
     },
     "ma_full": {
-     "p": 0.5099,
-     "r": 0.32,
-     "f1": 0.3932
+     "p": 0.5104,
+     "r": 0.3187,
+     "f1": 0.3924
     }
    },
    "ma_full_vs_single": {
-    "delta_f1": 0.0486,
+    "delta_f1": 0.0477,
     "ci95": [
-     0.0264,
-     0.0702
+     0.0251,
+     0.0693
     ],
     "p_value": 0.0
    },
@@ -327,10 +327,10 @@
     "p_value": 0.3654
    },
    "ma_full_vs_single_selfcheck": {
-    "delta_f1": 0.0479,
+    "delta_f1": 0.047,
     "ci95": [
-     0.0256,
-     0.0697
+     0.0247,
+     0.0684
     ],
     "p_value": 0.0
    }

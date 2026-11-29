@@ -39,11 +39,11 @@
 
 \subsection{消息协议}
 
-智能体每完成一步工作，就向黑板发布一条消息，说明自己做了什么、交给谁。消息的结构如表~\ref{tab:method-1} 所示。
+智能体每完成一步工作，就向黑板发布一条消息，说明自己做了什么、交给谁。消息的结构如表~\ref{tab:message-fields} 所示。
 
 \begin{table}[H]
   \centering
-  \caption{智能体消息的结构}\label{tab:method-1}
+  \caption{智能体消息的结构}\label{tab:message-fields}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{0.43}L{1.57}}
     \toprule
@@ -99,7 +99,7 @@
 
 \section{实体抽取智能体}
 
-实体抽取智能体的输入是一个文本块和 Schema，输出是带类型的实体列表。其提示词由固定部分和可变部分组成：固定部分包括角色说明、实体类型表、下游要抽取的关系类型表、抽取规则和小样本示例，放在系统消息中；可变部分只有待处理的文本，放在用户消息中。把固定内容放在前面，使同一 Schema 下的所有调用共享一个很长的相同前缀，可以命中模型服务端的前缀缓存，降低调用费用。实验中输入词元的缓存命中比例为八至九成（各配置在 78\% 至 93\% 之间，见第~\ref{chap:experiments}~章表~\ref{tab:experiments-15}）。
+实体抽取智能体的输入是一个文本块和 Schema，输出是带类型的实体列表。其提示词由固定部分和可变部分组成：固定部分包括角色说明、实体类型表、下游要抽取的关系类型表、抽取规则和小样本示例，放在系统消息中；可变部分只有待处理的文本，放在用户消息中。把固定内容放在前面，使同一 Schema 下的所有调用共享一个很长的相同前缀，可以命中模型服务端的前缀缓存，降低调用费用。实验中输入词元的缓存命中比例为八至九成（各配置在 78\% 至 93\% 之间，见第~\ref{chap:experiments}~章表~\ref{tab:cost}）。
 
 实体抽取智能体的系统消息结构如下（节选，花括号处在运行时由 Schema 的内容填充）：
 
@@ -244,11 +244,11 @@
   \caption{知识审核流程}\label{fig:audit}
 \end{figure}
 
-规则分为硬规则和软规则，如表~\ref{tab:method-2} 所示。
+规则分为硬规则和软规则，如表~\ref{tab:audit-rules} 所示。
 
 \begin{table}[H]
   \centering
-  \caption{审核规则}\label{tab:method-2}
+  \caption{审核规则}\label{tab:audit-rules}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{1.67}C{0.25}L{1.08}}
     \toprule
@@ -335,11 +335,11 @@
 李彦宏1968年出生于山西阳泉，1991年毕业于北京大学信息管理系，随后赴美国布法罗纽约州立大学攻读计算机科学硕士学位。2000年1月，李彦宏与徐勇在北京中关村共同创立了百度公司。百度总部位于北京市海淀区，其核心产品是百度搜索引擎。2016年，百度开源了自主研发的深度学习平台飞桨。
 \end{quote}
 
-各智能体的产出如表~\ref{tab:method-3} 所示（取自该任务保存的消息轨迹和审核记录）。
+各智能体的产出如表~\ref{tab:worked-example} 所示（取自该任务保存的消息轨迹和审核记录）。
 
 \begin{table}[H]
   \centering
-  \caption{一个文本块的协同处理过程}\label{tab:method-3}
+  \caption{一个文本块的协同处理过程}\label{tab:worked-example}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{0.21}L{1.79}}
     \toprule

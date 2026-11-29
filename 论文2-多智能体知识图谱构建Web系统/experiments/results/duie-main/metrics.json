@@ -96,20 +96,20 @@
       "pred": 8,
       "gold": 9
      },
-     "妻子": {
-      "p": 0.7058823529411765,
-      "r": 0.5538461538461539,
-      "f1": 0.6206896551724139,
-      "tp": 36,
-      "pred": 51,
-      "gold": 65
-     },
      "丈夫": {
       "p": 0.717391304347826,
       "r": 0.5076923076923077,
       "f1": 0.5945945945945945,
       "tp": 33,
       "pred": 46,
+      "gold": 65
+     },
+     "妻子": {
+      "p": 0.7058823529411765,
+      "r": 0.5538461538461539,
+      "f1": 0.6206896551724139,
+      "tp": 36,
+      "pred": 51,
       "gold": 65
      },
      "成立日期": {
@@ -418,9 +418,11 @@
     "local_cache_hits": 1001,
     "prompt_tokens": 2733927,
     "completion_tokens": 165149,
-    "server_cached_tokens": 2437632
+    "server_cached_tokens": 2437632,
+    "runaway_calls": 0,
+    "completion_tokens_capped": 165149
    },
-   "wall_seconds": 1.7
+   "wall_seconds": 1.6
   },
   "single_selfcheck": {
    "entity": {
@@ -512,20 +514,20 @@
       "pred": 3,
       "gold": 9
      },
-     "妻子": {
-      "p": 0.7,
-      "r": 0.5384615384615384,
-      "f1": 0.608695652173913,
-      "tp": 35,
-      "pred": 50,
-      "gold": 65
-     },
      "丈夫": {
       "p": 0.6976744186046512,
       "r": 0.46153846153846156,
       "f1": 0.5555555555555556,
       "tp": 30,
       "pred": 43,
+      "gold": 65
+     },
+     "妻子": {
+      "p": 0.7,
+      "r": 0.5384615384615384,
+      "f1": 0.608695652173913,
+      "tp": 35,
+      "pred": 50,
       "gold": 65
      },
      "成立日期": {
@@ -834,7 +836,9 @@
     "local_cache_hits": 2001,
     "prompt_tokens": 5757819,
     "completion_tokens": 320570,
-    "server_cached_tokens": 5139840
+    "server_cached_tokens": 5139840,
+    "runaway_calls": 0,
+    "completion_tokens_capped": 320570
    },
    "wall_seconds": 1.7
   },
@@ -928,20 +932,20 @@
       "pred": 0,
       "gold": 9
      },
-     "妻子": {
-      "p": 0.6666666666666666,
-      "r": 0.6153846153846154,
-      "f1": 0.64,
-      "tp": 40,
-      "pred": 60,
-      "gold": 65
-     },
      "丈夫": {
       "p": 0.7241379310344828,
       "r": 0.6461538461538462,
       "f1": 0.6829268292682927,
       "tp": 42,
       "pred": 58,
+      "gold": 65
+     },
+     "妻子": {
+      "p": 0.6666666666666666,
+      "r": 0.6153846153846154,
+      "f1": 0.64,
+      "tp": 40,
+      "pred": 60,
       "gold": 65
      },
      "成立日期": {
@@ -1250,9 +1254,11 @@
     "local_cache_hits": 2000,
     "prompt_tokens": 5186040,
     "completion_tokens": 174665,
-    "server_cached_tokens": 4791168
+    "server_cached_tokens": 4791168,
+    "runaway_calls": 0,
+    "completion_tokens_capped": 174665
    },
-   "wall_seconds": 1.7
+   "wall_seconds": 1.8
   },
   "ma_audit_rule": {
    "entity": {
@@ -1344,20 +1350,20 @@
       "pred": 0,
       "gold": 9
      },
-     "妻子": {
-      "p": 0.6666666666666666,
-      "r": 0.6153846153846154,
-      "f1": 0.64,
-      "tp": 40,
-      "pred": 60,
-      "gold": 65
-     },
      "丈夫": {
       "p": 0.7241379310344828,
       "r": 0.6461538461538462,
       "f1": 0.6829268292682927,
       "tp": 42,
       "pred": 58,
+      "gold": 65
+     },
+     "妻子": {
+      "p": 0.6666666666666666,
+      "r": 0.6153846153846154,
+      "f1": 0.64,
+      "tp": 40,
+      "pred": 60,
       "gold": 65
      },
      "成立日期": {
@@ -1668,9 +1674,11 @@
     "local_cache_hits": 2000,
     "prompt_tokens": 5186040,
     "completion_tokens": 174665,
-    "server_cached_tokens": 4791168
+    "server_cached_tokens": 4791168,
+    "runaway_calls": 0,
+    "completion_tokens_capped": 174665
    },
-   "wall_seconds": 1.8
+   "wall_seconds": 1.9
   },
   "ma_audit_nofb": {
    "entity": {
@@ -1762,20 +1770,20 @@
       "pred": 0,
       "gold": 9
      },
-     "妻子": {
-      "p": 0.6595744680851063,
-      "r": 0.47692307692307695,
-      "f1": 0.5535714285714286,
-      "tp": 31,
-      "pred": 47,
-      "gold": 65
-     },
      "丈夫": {
       "p": 0.6956521739130435,
       "r": 0.49230769230769234,
       "f1": 0.5765765765765766,
       "tp": 32,
       "pred": 46,
+      "gold": 65
+     },
+     "妻子": {
+      "p": 0.6595744680851063,
+      "r": 0.47692307692307695,
+      "f1": 0.5535714285714286,
+      "tp": 31,
+      "pred": 47,
       "gold": 65
      },
      "成立日期": {
@@ -2087,9 +2095,11 @@
     "local_cache_hits": 2999,
     "prompt_tokens": 6748376,
     "completion_tokens": 318260,
-    "server_cached_tokens": 5959168
+    "server_cached_tokens": 5959168,
+    "runaway_calls": 2,
+    "completion_tokens_capped": 318260
    },
-   "wall_seconds": 2.0
+   "wall_seconds": 2.2
   },
   "ma_full": {
    "entity": {
@@ -2181,20 +2191,20 @@
       "pred": 0,
       "gold": 9
      },
-     "妻子": {
-      "p": 0.6595744680851063,
-      "r": 0.47692307692307695,
-      "f1": 0.5535714285714286,
-      "tp": 31,
-      "pred": 47,
-      "gold": 65
-     },
      "丈夫": {
       "p": 0.6956521739130435,
       "r": 0.49230769230769234,
       "f1": 0.5765765765765766,
       "tp": 32,
       "pred": 46,
+      "gold": 65
+     },
+     "妻子": {
+      "p": 0.6595744680851063,
+      "r": 0.47692307692307695,
+      "f1": 0.5535714285714286,
+      "tp": 31,
+      "pred": 47,
       "gold": 65
      },
      "成立日期": {
@@ -2507,9 +2517,11 @@
     "local_cache_hits": 3033,
     "prompt_tokens": 6857428,
     "completion_tokens": 320967,
-    "server_cached_tokens": 6060288
+    "server_cached_tokens": 6060288,
+    "runaway_calls": 2,
+    "completion_tokens_capped": 320967
    },
-   "wall_seconds": 2.2
+   "wall_seconds": 2.3
   }
  },
  "significance": {

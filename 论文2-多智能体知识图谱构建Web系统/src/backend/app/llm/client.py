@@ -28,6 +28,9 @@ class LLMResponse:
     fingerprint: str = ""
 
 
+RUNAWAY_TOKENS = 8192   # DeepSeek 官方接口单次输出的上限
+
+
 @dataclass
 class Usage:
     """累计调用统计（线程安全）。"""
@@ -37,6 +40,10 @@ class Usage:
     prompt_tokens: int = 0
     completion_tokens: int = 0
     cached_tokens: int = 0
+    # 输出达到 RUNAWAY_TOKENS 的调用视为"输出失控"（模型陷入重复，一直生成到服务端的长度上限）。
+    # 不同服务端的上限不同，统计费用时按 RUNAWAY_TOKENS 封顶，使不同接入方式下的数字可比。
+    runaway_calls: int = 0
+    completion_tokens_capped: int = 0
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
     def add(self, r: LLMResponse) -> None:
@@ -46,6 +53,8 @@ class Usage:
             self.prompt_tokens += r.prompt_tokens
             self.completion_tokens += r.completion_tokens
             self.cached_tokens += r.cached_tokens
+            self.runaway_calls += int(r.completion_tokens >= RUNAWAY_TOKENS)
+            self.completion_tokens_capped += min(r.completion_tokens, RUNAWAY_TOKENS)
 
     def as_dict(self) -> dict:
         return {
@@ -54,6 +63,8 @@ class Usage:
             "prompt_tokens": self.prompt_tokens,
             "completion_tokens": self.completion_tokens,
             "server_cached_tokens": self.cached_tokens,
+            "runaway_calls": self.runaway_calls,
+            "completion_tokens_capped": self.completion_tokens_capped,
         }
 
 
@@ -117,6 +128,9 @@ class LLMClient:
         # 实际发给服务端的模型名；为空时与 model 相同。不同服务商对同一个模型的叫法不同，
         # 缓存键始终用 model 计算，换服务商后已有缓存仍然有效
         self.wire_model = ""
+        # 实际发送时附加的输出长度上限（请求本身没有指定 max_tokens 时才加，不进入缓存键）：
+        # 不同服务端的默认上限不同，显式指定后各接入方式下的行为一致
+        self.wire_max_tokens = 0
         # 流式接收：输出很长时，有的服务端或网关会在非流式响应返回之前就断开连接
         self.stream = False
         # transport 可注入，测试时用假模型替代真实 HTTP 调用
@@ -226,7 +240,12 @@ class LLMClient:
 
         if self.cache_only:
             raise LLMError("缓存未命中（当前为只读缓存模式，不会调用大模型）")
-        data = self._transport({**body, "model": self.wire_model} if self.wire_model else body)
+        wire = dict(body)
+        if self.wire_model:
+            wire["model"] = self.wire_model
+        if self.wire_max_tokens and "max_tokens" not in wire:
+            wire["max_tokens"] = self.wire_max_tokens
+        data = self._transport(wire)
         try:
             content = data["choices"][0]["message"]["content"] or ""
         except (KeyError, IndexError, TypeError) as exc:

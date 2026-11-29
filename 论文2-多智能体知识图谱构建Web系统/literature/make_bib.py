@@ -15,7 +15,8 @@ ESCAPE = {"&": r"\&", "%": r"\%", "#": r"\#", "_": r"\_", "$": r"\$"}
 
 
 def tex(text: str) -> str:
-    return re.sub(r"[&%#_$]", lambda m: ESCAPE[m.group(0)], str(text))
+    text = re.sub(r'"([^"]*)"', r"``\1''", str(text))        # 直引号换成 TeX 的成对引号
+    return re.sub(r"[&%#_$]", lambda m: ESCAPE[m.group(0)], text)
 
 
 def en_name(name: str) -> str:

@@ -25,11 +25,11 @@
 
 \section{技术选型}
 
-系统的技术选型如表~\ref{tab:design-1} 所示。
+系统的技术选型如表~\ref{tab:tech-stack} 所示。
 
 \begin{table}[H]
   \centering
-  \caption{技术选型}\label{tab:design-1}
+  \caption{技术选型}\label{tab:tech-stack}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{0.41}L{1.07}L{1.52}}
     \toprule
@@ -49,7 +49,7 @@
 
 有两项选型需要说明。
 
-其一，关于大语言模型的部署方式。课题最初计划在本地部署开源模型，实际尝试时，模型权重下载受网络条件限制未能完成；并且按估计，在个人笔记本上逐条推理要完成上千条样本、多种配置的对比实验耗时过长，因此改为调用云端 API。DeepSeek-V4.1-Flash 的价格较低，按官方价格计算，本课题全部实验和调试的调用开销约为 25 元人民币，符合低成本的要求。系统只依赖 OpenAI 兼容协议，把服务地址改为本地推理服务的地址即可切换到本地模型。
+其一，关于大语言模型的部署方式。课题最初计划在本地部署开源模型，实际尝试时，模型权重下载受网络条件限制未能完成；并且按估计，在个人笔记本上逐条推理要完成上千条样本、多种配置的对比实验耗时过长，因此改为调用云端 API。DeepSeek-V4.1-Flash 的价格较低，按 DeepSeek 官方的闲时价格折算，本课题保存下来的全部实验调用约合 22 元人民币，符合低成本的要求。系统只依赖 OpenAI 兼容协议，把服务地址改为本地推理服务的地址即可切换到本地模型。
 
 其二，关于智能体编排框架。AutoGen、MetaGPT 等通用框架功能丰富，但本系统的协作流程是确定的，只有少量受限的反馈回边，用一个约一百行代码的协调器就能表达。自行实现还有三个实际的好处：消融实验需要自由组合“有无融合、有无审核、有无反馈”等配置，自行实现的编排器把每个阶段的输入输出都放在黑板上，开关任一环节都很方便；系统需要向用户展示每个智能体做了什么，自定义的消息结构可以直接持久化和回放；不引入版本更迭频繁的重型依赖，有利于长期复现。
 
@@ -92,11 +92,11 @@ Schema 规定“抽取什么”，是连接用户意图和智能体行为的纽�
 
 \subsection{图数据模型}
 
-图谱采用属性图模型。实体表示为带 \texttt{Entity} 标签的节点，其属性如表~\ref{tab:design-2} 所示。
+图谱采用属性图模型。实体表示为带 \texttt{Entity} 标签的节点，其属性如表~\ref{tab:node-properties} 所示。
 
 \begin{table}[H]
   \centering
-  \caption{实体节点的属性}\label{tab:design-2}
+  \caption{实体节点的属性}\label{tab:node-properties}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{0.93}L{0.41}L{1.66}}
     \toprule
@@ -114,11 +114,11 @@ Schema 规定“抽取什么”，是连接用户意图和智能体行为的纽�
   \end{tabularx}
 \end{table}
 
-关系表示为两个实体节点之间的有向边，其属性如表~\ref{tab:design-3} 所示。
+关系表示为两个实体节点之间的有向边，其属性如表~\ref{tab:edge-properties} 所示。
 
 \begin{table}[H]
   \centering
-  \caption{关系边的属性}\label{tab:design-3}
+  \caption{关系边的属性}\label{tab:edge-properties}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{0.53}C{0.33}L{2.14}}
     \toprule
@@ -171,11 +171,11 @@ Schema 规定“抽取什么”，是连接用户意图和智能体行为的纽�
 
 \section{接口设计}
 
-后端接口遵循 REST 风格，统一以 \texttt{/api} 为前缀，除登录接口外都需要在请求头中携带令牌。主要接口如表~\ref{tab:design-4} 所示。
+后端接口遵循 REST 风格，统一以 \texttt{/api} 为前缀，除登录接口外都需要在请求头中携带令牌。主要接口如表~\ref{tab:api-list} 所示。
 
 \begin{table}[H]
   \centering
-  \caption{主要接口}\label{tab:design-4}
+  \caption{主要接口}\label{tab:api-list}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{0.25}L{1.45}L{1.30}}
     \toprule

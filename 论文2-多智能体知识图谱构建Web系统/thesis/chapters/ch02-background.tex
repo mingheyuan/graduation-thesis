@@ -29,11 +29,11 @@
 
 \subsection{图数据库与 Cypher}
 
-知识图谱的数据模型主要有 RDF 图和属性图两种\cite{wang2019kgdm}。RDF 把一切知识都表示为三元组，查询语言为 SPARQL；属性图允许在节点和边上附加任意的键值属性，更贴近工程应用的习惯\cite{angles2017foundations}。两种模型的对比如表~\ref{tab:background-1} 所示。本文的图谱除了三元组本身，还需要记录每条关系的置信度、原文证据、审核状态和来源文档，这些信息用属性图中边的属性来表示最为自然，因此选用属性图模型。
+知识图谱的数据模型主要有 RDF 图和属性图两种\cite{wang2019kgdm}。RDF 把一切知识都表示为三元组，查询语言为 SPARQL；属性图允许在节点和边上附加任意的键值属性，更贴近工程应用的习惯\cite{angles2017foundations}。两种模型的对比如表~\ref{tab:rdf-vs-property-graph} 所示。本文的图谱除了三元组本身，还需要记录每条关系的置信度、原文证据、审核状态和来源文档，这些信息用属性图中边的属性来表示最为自然，因此选用属性图模型。
 
 \begin{table}[H]
   \centering
-  \caption{RDF 图与属性图的比较}\label{tab:background-1}
+  \caption{RDF 图与属性图的比较}\label{tab:rdf-vs-property-graph}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{0.66}L{1.15}L{1.19}}
     \toprule
@@ -106,11 +106,11 @@ RETURN s.name
 
 FastAPI 是基于 Python 类型注解的 Web 框架，具有三个与本系统需求契合的特点：一是原生支持异步，适合处理构建任务进度推送这样的长连接；二是使用 Pydantic 数据模型声明请求和响应的结构，框架自动完成参数校验，而本系统对大语言模型输出的校验也使用同一套数据模型；三是自动生成接口文档，便于前后端联调。
 
-服务器向浏览器推送任务进度采用 SSE（Server-Sent Events，服务器发送事件）。SSE 建立在普通的 HTTP 响应之上，服务器以文本流的形式持续发送事件。与 WebSocket 相比，SSE 是单向的，实现简单，足以满足“服务器把智能体的消息实时推给页面”的需求。三种常见的进度获取方式比较如表~\ref{tab:background-2} 所示。
+服务器向浏览器推送任务进度采用 SSE（Server-Sent Events，服务器发送事件）。SSE 建立在普通的 HTTP 响应之上，服务器以文本流的形式持续发送事件。与 WebSocket 相比，SSE 是单向的，实现简单，足以满足“服务器把智能体的消息实时推给页面”的需求。三种常见的进度获取方式比较如表~\ref{tab:progress-push} 所示。
 
 \begin{table}[H]
   \centering
-  \caption{三种进度获取方式的比较}\label{tab:background-2}
+  \caption{三种进度获取方式的比较}\label{tab:progress-push}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{0.52}L{1.15}C{0.40}L{1.93}}
     \toprule

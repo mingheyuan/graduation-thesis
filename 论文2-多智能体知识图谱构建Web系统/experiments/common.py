@@ -37,6 +37,9 @@ def make_llm(cache_name: str) -> LLMClient:
     llm = LLMClient.from_settings(settings, cache_path=str(CACHE_DIR / f"{cache_name}.jsonl"))
     llm.model, llm.extra_body, llm.wire_model = EXPERIMENT_MODEL, EXPERIMENT_EXTRA_BODY, WIRE_MODEL
     llm.stream = os.environ.get("MAKG_STREAM") == "1"       # 流式接收，缓存键不变
+    # 中转接口的单次输出上限（131072）远高于官方接口（8192），模型输出失控时会一直生成下去；
+    # 经中转接口调用时用 MAKG_WIRE_MAX_TOKENS=8192 把上限设成与官方接口相同
+    llm.wire_max_tokens = int(os.environ.get("MAKG_WIRE_MAX_TOKENS", "0"))
     # MAKG_CACHE_ONLY=1：只读缓存，不发出任何 API 请求（复现论文结果时使用，无需密钥）
     llm.cache_only = os.environ.get("MAKG_CACHE_ONLY") == "1"
     return llm

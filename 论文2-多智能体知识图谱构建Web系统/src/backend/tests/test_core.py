@@ -96,14 +96,14 @@ def test_llm_client_cache_and_retry(tmp_path):
 
 
 def test_llm_client_stream_and_wire_model(tmp_path):
-    """流式接收拼出的结果与非流式一致；实际发送的模型名可以与缓存键中的模型名不同。"""
+    """流式接收拼出的结果与非流式一致；实际发送的模型名、输出上限不进入缓存键。"""
     import httpx
 
     seen = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
         body = json.loads(request.content)
-        seen.update(model=body["model"], stream=body.get("stream"))
+        seen.update(model=body["model"], stream=body.get("stream"), max_tokens=body.get("max_tokens"))
         chunks = [
             {"model": "served-model", "choices": [{"delta": {"content": '{"a":'}}]},
             {"model": "served-model", "choices": [{"delta": {"content": " 1}"}, "finish_reason": "stop"}]},
@@ -115,12 +115,12 @@ def test_llm_client_stream_and_wire_model(tmp_path):
 
     llm = LLMClient("http://llm.test/v1", "cache-key-model", cache=JsonlCache(tmp_path / "c.jsonl"))
     llm._http = httpx.Client(transport=httpx.MockTransport(handler))
-    llm.stream, llm.wire_model = True, "wire-model"
+    llm.stream, llm.wire_model, llm.wire_max_tokens = True, "wire-model", 8192
     obj, r = llm.chat_json([{"role": "user", "content": "x"}])
     assert obj == {"a": 1} and (r.prompt_tokens, r.completion_tokens, r.cached_tokens) == (7, 3, 5)
-    assert seen == {"model": "wire-model", "stream": True} and r.model == "served-model"
+    assert seen == {"model": "wire-model", "stream": True, "max_tokens": 8192} and r.model == "served-model"
 
-    # 换回非流式、不指定发送名：缓存键只取决于 model，仍然命中
-    llm.stream, llm.wire_model = False, ""
+    # 换回非流式、不指定发送名和输出上限：缓存键只取决于请求本身，仍然命中
+    llm.stream, llm.wire_model, llm.wire_max_tokens = False, "", 0
     llm._http = httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(500)))
     assert llm.chat_json([{"role": "user", "content": "x"}])[1].from_cache

@@ -102,7 +102,8 @@ def audit_table(m: dict) -> list[str]:
 
 def cost_table(m: dict, configs) -> list[str]:
     n = m["n"]
-    lines = ["| 系统 | 平均调用次数 | 平均输入 token | 其中服务端缓存命中 | 平均输出 token | 估算费用（元/千条） |", "| --- | --- | --- | --- | --- | --- |"]
+    lines = ["| 系统 | 平均调用次数 | 平均输入 token | 其中服务端缓存命中 | 平均输出 token | 估算费用（元/千条） | 输出达到长度上限的调用数 |",
+             "| --- | --- | --- | --- | --- | --- | --- |"]
     for key, label in configs:
         if key not in m["metrics"]:
             continue
@@ -110,7 +111,7 @@ def cost_table(m: dict, configs) -> list[str]:
         miss = u["prompt_tokens"] - u["server_cached_tokens"]
         cost = (miss * 1 + u["server_cached_tokens"] * 0.02 + u["completion_tokens"] * 4) / 1e6 / n * 1000
         lines.append(f"| {label} | {u['calls'] / n:.2f} | {u['prompt_tokens'] / n:.0f} | {u['server_cached_tokens'] / n:.0f} | "
-                     f"{u['completion_tokens'] / n:.0f} | {cost:.2f} |")
+                     f"{u['completion_tokens'] / n:.0f} | {cost:.2f} | {u.get('runaway_calls', '—')} |")
     return lines
 
 

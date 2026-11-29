@@ -111,6 +111,14 @@
     "r": 0.8049362251597093,
     "f1": 0.7371625638241849,
     "per_label": {
+     "Loc": {
+      "p": 0.8210290827740492,
+      "r": 0.8907766990291263,
+      "f1": 0.8544819557625145,
+      "tp": 367,
+      "pred": 447,
+      "gold": 412
+     },
      "Other": {
       "p": 0.2948717948717949,
       "r": 0.5227272727272727,
@@ -127,14 +135,6 @@
       "pred": 238,
       "gold": 195
      },
-     "Loc": {
-      "p": 0.8210290827740492,
-      "r": 0.8907766990291263,
-      "f1": 0.8544819557625145,
-      "tp": 367,
-      "pred": 447,
-      "gold": 412
-     },
      "Peop": {
       "p": 0.9088050314465409,
       "r": 0.9088050314465409,
@@ -150,12 +150,14 @@
    },
    "llm_usage": {
     "calls": 288,
-    "local_cache_hits": 1,
+    "local_cache_hits": 288,
     "prompt_tokens": 332118,
     "completion_tokens": 34081,
-    "server_cached_tokens": 295424
+    "server_cached_tokens": 295424,
+    "runaway_calls": 0,
+    "completion_tokens_capped": 34081
    },
-   "wall_seconds": 85.3
+   "wall_seconds": 0.5
   },
   "single_selfcheck": {
    "entity": {
@@ -262,6 +264,14 @@
     "r": 0.8019022445771851,
     "f1": 0.7364772199700194,
     "per_label": {
+     "Loc": {
+      "p": 0.8283752860411899,
+      "r": 0.8786407766990292,
+      "f1": 0.8527679623085983,
+      "tp": 362,
+      "pred": 437,
+      "gold": 412
+     },
      "Other": {
       "p": 0.2936170212765957,
       "r": 0.5227272727272727,
@@ -278,14 +288,6 @@
       "pred": 238,
       "gold": 195
      },
-     "Loc": {
-      "p": 0.8283752860411899,
-      "r": 0.8786407766990292,
-      "f1": 0.8527679623085983,
-      "tp": 362,
-      "pred": 437,
-      "gold": 412
-     },
      "Peop": {
       "p": 0.9088050314465409,
       "r": 0.9088050314465409,
@@ -301,12 +303,14 @@
    },
    "llm_usage": {
     "calls": 576,
-    "local_cache_hits": 289,
+    "local_cache_hits": 576,
     "prompt_tokens": 738349,
     "completion_tokens": 66973,
-    "server_cached_tokens": 640896
+    "server_cached_tokens": 640896,
+    "runaway_calls": 0,
+    "completion_tokens_capped": 66973
    },
-   "wall_seconds": 83.0
+   "wall_seconds": 0.5
   },
   "ma_extract": {
    "entity": {
@@ -413,6 +417,14 @@
     "r": 0.8548506700297321,
     "f1": 0.7406578216836065,
     "per_label": {
+     "Loc": {
+      "p": 0.8303964757709251,
+      "r": 0.9150485436893204,
+      "f1": 0.8706697459584296,
+      "tp": 377,
+      "pred": 454,
+      "gold": 412
+     },
      "Other": {
       "p": 0.27414330218068533,
       "r": 0.6666666666666666,
@@ -429,14 +441,6 @@
       "pred": 247,
       "gold": 195
      },
-     "Loc": {
-      "p": 0.8303964757709251,
-      "r": 0.9150485436893204,
-      "f1": 0.8706697459584296,
-      "tp": 377,
-      "pred": 454,
-      "gold": 412
-     },
      "Peop": {
       "p": 0.8846153846153846,
       "r": 0.940251572327044,
@@ -452,12 +456,14 @@
    },
    "llm_usage": {
     "calls": 576,
-    "local_cache_hits": 2,
+    "local_cache_hits": 576,
     "prompt_tokens": 665480,
     "completion_tokens": 42802,
-    "server_cached_tokens": 585088
+    "server_cached_tokens": 585088,
+    "runaway_calls": 0,
+    "completion_tokens_capped": 42802
    },
-   "wall_seconds": 150.1
+   "wall_seconds": 0.5
   },
   "ma_audit_rule": {
    "entity": {
@@ -564,6 +570,14 @@
     "r": 0.8548506700297321,
     "f1": 0.7406578216836065,
     "per_label": {
+     "Loc": {
+      "p": 0.8303964757709251,
+      "r": 0.9150485436893204,
+      "f1": 0.8706697459584296,
+      "tp": 377,
+      "pred": 454,
+      "gold": 412
+     },
      "Other": {
       "p": 0.27414330218068533,
       "r": 0.6666666666666666,
@@ -579,14 +593,6 @@
       "tp": 175,
       "pred": 247,
       "gold": 195
-     },
-     "Loc": {
-      "p": 0.8303964757709251,
-      "r": 0.9150485436893204,
-      "f1": 0.8706697459584296,
-      "tp": 377,
-      "pred": 454,
-      "gold": 412
      },
      "Peop": {
       "p": 0.8846153846153846,
@@ -607,7 +613,9 @@
     "local_cache_hits": 576,
     "prompt_tokens": 665480,
     "completion_tokens": 42802,
-    "server_cached_tokens": 585088
+    "server_cached_tokens": 585088,
+    "runaway_calls": 0,
+    "completion_tokens_capped": 42802
    },
    "wall_seconds": 0.5
   },
@@ -716,6 +724,14 @@
     "r": 0.8420408909646866,
     "f1": 0.7429748213187177,
     "per_label": {
+     "Loc": {
+      "p": 0.8389261744966443,
+      "r": 0.9101941747572816,
+      "f1": 0.8731082654249128,
+      "tp": 375,
+      "pred": 447,
+      "gold": 412
+     },
      "Other": {
       "p": 0.2833333333333333,
       "r": 0.6439393939393939,
@@ -731,14 +747,6 @@
       "tp": 171,
       "pred": 235,
       "gold": 195
-     },
-     "Loc": {
-      "p": 0.8389261744966443,
-      "r": 0.9101941747572816,
-      "f1": 0.8731082654249128,
-      "tp": 375,
-      "pred": 447,
-      "gold": 412
      },
      "Peop": {
       "p": 0.884272997032641,
@@ -757,12 +765,14 @@
    },
    "llm_usage": {
     "calls": 864,
-    "local_cache_hits": 577,
+    "local_cache_hits": 864,
     "prompt_tokens": 962652,
     "completion_tokens": 73408,
-    "server_cached_tokens": 763008
+    "server_cached_tokens": 763008,
+    "runaway_calls": 0,
+    "completion_tokens_capped": 73408
    },
-   "wall_seconds": 86.8
+   "wall_seconds": 0.5
   },
   "ma_full": {
    "entity": {
@@ -869,6 +879,14 @@
     "r": 0.8420408909646866,
     "f1": 0.7429748213187177,
     "per_label": {
+     "Loc": {
+      "p": 0.8389261744966443,
+      "r": 0.9101941747572816,
+      "f1": 0.8731082654249128,
+      "tp": 375,
+      "pred": 447,
+      "gold": 412
+     },
      "Other": {
       "p": 0.2833333333333333,
       "r": 0.6439393939393939,
@@ -884,14 +902,6 @@
       "tp": 171,
       "pred": 235,
       "gold": 195
-     },
-     "Loc": {
-      "p": 0.8389261744966443,
-      "r": 0.9101941747572816,
-      "f1": 0.8731082654249128,
-      "tp": 375,
-      "pred": 447,
-      "gold": 412
      },
      "Peop": {
       "p": 0.884272997032641,
@@ -911,12 +921,14 @@
    },
    "llm_usage": {
     "calls": 876,
-    "local_cache_hits": 864,
+    "local_cache_hits": 876,
     "prompt_tokens": 981225,
     "completion_tokens": 74538,
-    "server_cached_tokens": 778752
+    "server_cached_tokens": 778752,
+    "runaway_calls": 0,
+    "completion_tokens_capped": 74538
    },
-   "wall_seconds": 5.0
+   "wall_seconds": 0.5
   }
  },
  "significance": {

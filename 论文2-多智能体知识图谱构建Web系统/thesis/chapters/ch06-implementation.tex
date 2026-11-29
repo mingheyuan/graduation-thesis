@@ -5,11 +5,11 @@
 
 \section{开发与运行环境}
 
-系统的开发与运行环境如表~\ref{tab:implementation-1} 所示。
+系统的开发与运行环境如表~\ref{tab:environment} 所示。
 
 \begin{table}[H]
   \centering
-  \caption{开发与运行环境}\label{tab:implementation-1}
+  \caption{开发与运行环境}\label{tab:environment}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{0.26}L{1.74}}
     \toprule
@@ -31,11 +31,11 @@
 
 \section{后端实现}
 
-后端代码按职责划分为八个包，如表~\ref{tab:implementation-2} 所示。
+后端代码按职责划分为八个包，如表~\ref{tab:backend-packages} 所示。
 
 \begin{table}[H]
   \centering
-  \caption{后端代码结构}\label{tab:implementation-2}
+  \caption{后端代码结构}\label{tab:backend-packages}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{0.40}L{1.60}}
     \toprule
@@ -168,11 +168,11 @@ RETURN [n IN nodes(p) | n.id], [r IN relationships(p) | r.id]
 
 \section{前端实现}
 
-前端共 11 个页面，页面与功能的对应关系如表~\ref{tab:implementation-3} 所示。
+前端共 11 个页面，页面与功能的对应关系如表~\ref{tab:frontend-pages} 所示。
 
 \begin{table}[H]
   \centering
-  \caption{前端页面}\label{tab:implementation-3}
+  \caption{前端页面}\label{tab:frontend-pages}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{0.51}L{1.49}}
     \toprule
@@ -321,11 +321,11 @@ Schema 管理页面（图~\ref{fig:shot-schemas}）左侧列出全部 Schema，�
 
 \subsection{自动化测试}
 
-后端共编写了 41 个自动化测试用例，分为四组，如表~\ref{tab:implementation-4} 所示。测试中的大语言模型由一个脚本化的假模型代替：它根据提示词中的角色名返回预先设定的 JSON，并记录每次调用的内容，因此测试既不产生调用费用，也可以断言“某条信息是否被送给了模型”。
+后端共编写了 41 个自动化测试用例，分为四组，如表~\ref{tab:unit-tests} 所示。测试中的大语言模型由一个脚本化的假模型代替：它根据提示词中的角色名返回预先设定的 JSON，并记录每次调用的内容，因此测试既不产生调用费用，也可以断言“某条信息是否被送给了模型”。
 
 \begin{table}[H]
   \centering
-  \caption{自动化测试}\label{tab:implementation-4}
+  \caption{自动化测试}\label{tab:unit-tests}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{0.57}C{0.20}L{2.23}}
     \toprule
@@ -341,11 +341,11 @@ Schema 管理页面（图~\ref{fig:shot-schemas}）左侧列出全部 Schema，�
 
 图存储契约测试对内存实现和 Neo4j 实现各运行一遍（其中 6 个用例适用于两种实现），连同其余用例共运行 47 次，全部通过。
 
-接口集成测试覆盖的主要情形如表~\ref{tab:implementation-5} 所示，其中既有正常流程，也有参数错误、权限不足等异常情形。
+接口集成测试覆盖的主要情形如表~\ref{tab:api-tests} 所示，其中既有正常流程，也有参数错误、权限不足等异常情形。
 
 \begin{table}[H]
   \centering
-  \caption{接口测试的主要用例}\label{tab:implementation-5}
+  \caption{接口测试的主要用例}\label{tab:api-tests}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{0.25}L{1.35}L{1.40}}
     \toprule
@@ -375,11 +375,11 @@ Schema 管理页面（图~\ref{fig:shot-schemas}）左侧列出全部 Schema，�
 
 \subsection{功能测试}\label{sec:functional-test}
 
-功能测试用 Playwright 驱动 Chrome 浏览器，在真实运行的系统（真实的大语言模型和 Neo4j）上按用户的操作顺序走完主要流程。脚本在每一步等待预期的页面元素出现并截图，同时收集页面的脚本错误；T3、T7、T8 等用例中涉及具体内容的预期结果，由人工对照截图和数据库中的任务记录确认。测试用例与结果如表~\ref{tab:implementation-6} 所示。
+功能测试用 Playwright 驱动 Chrome 浏览器，在真实运行的系统（真实的大语言模型和 Neo4j）上按用户的操作顺序走完主要流程。脚本在每一步等待预期的页面元素出现并截图，同时收集页面的脚本错误；T3、T7、T8 等用例中涉及具体内容的预期结果，由人工对照截图和数据库中的任务记录确认。测试用例与结果如表~\ref{tab:functional-tests} 所示。
 
 \begin{table}[H]
   \centering
-  \caption{功能测试用例}\label{tab:implementation-6}
+  \caption{功能测试用例}\label{tab:functional-tests}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{0.23}L{1.63}L{1.91}C{0.23}}
     \toprule
@@ -399,11 +399,11 @@ Schema 管理页面（图~\ref{fig:shot-schemas}）左侧列出全部 Schema，�
   \end{tabularx}
 \end{table}
 
-T2 和 T3 的实际运行数据如表~\ref{tab:implementation-7} 所示。第一段文本约 400 字，被切分为 3 个文本块。四个智能体共调用模型 10 次，用时约 7 秒，抽取出 37 个实体名。融合智能体把 8 对候选交给大语言模型判定，合并了其中 2 对（“北京大学”与“北大”、“百度公司”与“百度”）。审核智能体通过 25 条三元组，拒绝 1 条：关系抽取智能体根据“赴美国布法罗纽约州立大学攻读计算机科学硕士学位”输出了（李彦宏，毕业院校，美国布法罗纽约州立大学），审核智能体以“原文只说赴该校攻读硕士学位，未提及毕业”为由拒绝。第二段文本提到的“百度公司”“李彦宏”等 5 个实体与库中已有实体对齐，没有产生重复节点；文中“百度公司于 2000 年 1 月 1 日创立”与库中已有的成立日期“2000 年 1 月”取值不同，审核智能体检测到冲突，把这条三元组转入人工审核队列（即图~\ref{fig:shot-review} 中的条目）。
+T2 和 T3 的实际运行数据如表~\ref{tab:demo-build-stats} 所示。第一段文本约 400 字，被切分为 3 个文本块。四个智能体共调用模型 10 次，用时约 7 秒，抽取出 37 个实体名。融合智能体把 8 对候选交给大语言模型判定，合并了其中 2 对（“北京大学”与“北大”、“百度公司”与“百度”）。审核智能体通过 25 条三元组，拒绝 1 条：关系抽取智能体根据“赴美国布法罗纽约州立大学攻读计算机科学硕士学位”输出了（李彦宏，毕业院校，美国布法罗纽约州立大学），审核智能体以“原文只说赴该校攻读硕士学位，未提及毕业”为由拒绝。第二段文本提到的“百度公司”“李彦宏”等 5 个实体与库中已有实体对齐，没有产生重复节点；文中“百度公司于 2000 年 1 月 1 日创立”与库中已有的成立日期“2000 年 1 月”取值不同，审核智能体检测到冲突，把这条三元组转入人工审核队列（即图~\ref{fig:shot-review} 中的条目）。
 
 \begin{table}[H]
   \centering
-  \caption{示例文本的构建结果}\label{tab:implementation-7}
+  \caption{示例文本的构建结果}\label{tab:demo-build-stats}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{1.51}C{0.54}C{0.95}}
     \toprule
@@ -422,13 +422,13 @@ T2 和 T3 的实际运行数据如表~\ref{tab:implementation-7} 所示。第一
 
 \subsection{性能测试}
 
-构建任务的耗时主要取决于大语言模型的响应速度。从表~\ref{tab:implementation-7} 看，几百字的文本在 10 秒以内完成；由于文本块之间并行处理，更长的文本耗时增长缓慢，受限于并行度和服务端的限流。
+构建任务的耗时主要取决于大语言模型的响应速度。从表~\ref{tab:demo-build-stats} 看，几百字的文本在 10 秒以内完成；由于文本块之间并行处理，更长的文本耗时增长缓慢，受限于并行度和服务端的限流。
 
-查询接口的性能在合成数据上测试。测试程序生成一个含 10 000 个实体、30 000 条关系的随机图，写入 Neo4j，然后通过进程内的测试客户端调用真实的接口（包含鉴权、查询和序列化），每个接口用随机参数调用 100 次。结果如表~\ref{tab:implementation-8} 所示。
+查询接口的性能在合成数据上测试。测试程序生成一个含 10 000 个实体、30 000 条关系的随机图，写入 Neo4j，然后通过进程内的测试客户端调用真实的接口（包含鉴权、查询和序列化），每个接口用随机参数调用 100 次。结果如表~\ref{tab:query-latency} 所示。
 
 \begin{table}[H]
   \centering
-  \caption{查询接口响应时间（10 000 个实体、30 000 条关系）}\label{tab:implementation-8}
+  \caption{查询接口响应时间（10 000 个实体、30 000 条关系）}\label{tab:query-latency}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{1.21}C{0.90}C{0.99}C{0.90}}
     \toprule

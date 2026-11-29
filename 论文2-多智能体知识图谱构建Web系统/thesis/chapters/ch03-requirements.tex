@@ -11,7 +11,7 @@
 
 （1）技术可行性。系统涉及的技术都比较成熟：大语言模型通过标准的对话补全接口调用，图数据库和前后端框架有完善的文档和开源生态。多智能体协同的核心是流程编排和提示词设计，不需要训练模型，也不需要专门的计算设备。
 
-（2）经济可行性。系统使用的软件均为开源或免费版本。大语言模型的调用按用量计费，以实验中使用的模型为例，处理一千个句子的费用约为 2 元（见第~\ref{chap:experiments}~章表~\ref{tab:experiments-15}），构建一个中小规模的图谱成本很低；也可以改用本地部署的开源模型，不产生调用费用。
+（2）经济可行性。系统使用的软件均为开源或免费版本。大语言模型的调用按用量计费，以实验中使用的模型为例，处理一千个句子的费用约为 2 元（见第~\ref{chap:experiments}~章表~\ref{tab:cost}），构建一个中小规模的图谱成本很低；也可以改用本地部署的开源模型，不产生调用费用。
 
 （3）操作可行性。用户只需在浏览器中粘贴或上传文本，不需要了解提示词和图数据库的知识；图谱的浏览、查询和维护都通过图形界面完成。
 
@@ -19,11 +19,11 @@
 
 \section{用户角色}
 
-系统设两类用户，如表~\ref{tab:requirements-1} 所示。
+系统设两类用户，如表~\ref{tab:user-roles} 所示。
 
 \begin{table}[H]
   \centering
-  \caption{用户角色}\label{tab:requirements-1}
+  \caption{用户角色}\label{tab:user-roles}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{0.33}L{0.90}L{1.77}}
     \toprule
@@ -43,11 +43,11 @@
   \caption{系统用例图}\label{fig:usecase}
 \end{figure}
 
-其中最核心的两个用例是“提交文本构建图谱”和“人工复核待审三元组”，它们的用例规约分别如表~\ref{tab:requirements-2} 和表~\ref{tab:requirements-3} 所示。
+其中最核心的两个用例是“提交文本构建图谱”和“人工复核待审三元组”，它们的用例规约分别如表~\ref{tab:usecase-build} 和表~\ref{tab:usecase-review} 所示。
 
 \begin{table}[H]
   \centering
-  \caption{用例规约：提交文本构建图谱}\label{tab:requirements-2}
+  \caption{用例规约：提交文本构建图谱}\label{tab:usecase-build}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{0.21}L{1.79}}
     \toprule
@@ -64,7 +64,7 @@
 
 \begin{table}[H]
   \centering
-  \caption{用例规约：人工复核待审三元组}\label{tab:requirements-3}
+  \caption{用例规约：人工复核待审三元组}\label{tab:usecase-review}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{0.21}L{1.79}}
     \toprule
@@ -85,11 +85,11 @@
 
 \subsection{图谱构建}
 
-图谱构建是系统的核心功能，需求如表~\ref{tab:requirements-4} 所示。
+图谱构建是系统的核心功能，需求如表~\ref{tab:req-build} 所示。
 
 \begin{table}[H]
   \centering
-  \caption{图谱构建功能需求}\label{tab:requirements-4}
+  \caption{图谱构建功能需求}\label{tab:req-build}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{0.16}L{0.47}L{2.37}}
     \toprule
@@ -113,11 +113,11 @@
 
 \subsection{图谱可视化}
 
-图谱可视化的需求如表~\ref{tab:requirements-5} 所示。
+图谱可视化的需求如表~\ref{tab:req-visualization} 所示。
 
 \begin{table}[H]
   \centering
-  \caption{图谱可视化功能需求}\label{tab:requirements-5}
+  \caption{图谱可视化功能需求}\label{tab:req-visualization}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{0.18}L{0.43}L{2.39}}
     \toprule
@@ -134,11 +134,11 @@
 
 \subsection{图谱查询}
 
-图谱查询的需求如表~\ref{tab:requirements-6} 所示。
+图谱查询的需求如表~\ref{tab:req-query} 所示。
 
 \begin{table}[H]
   \centering
-  \caption{图谱查询功能需求}\label{tab:requirements-6}
+  \caption{图谱查询功能需求}\label{tab:req-query}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{0.16}L{0.49}L{2.35}}
     \toprule
@@ -155,11 +155,11 @@
 
 \subsection{图谱管理}
 
-图谱管理的需求如表~\ref{tab:requirements-7} 所示。
+图谱管理的需求如表~\ref{tab:req-manage} 所示。
 
 \begin{table}[H]
   \centering
-  \caption{图谱管理功能需求}\label{tab:requirements-7}
+  \caption{图谱管理功能需求}\label{tab:req-manage}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{0.19}L{0.52}L{2.29}}
     \toprule
@@ -176,11 +176,11 @@
 
 \subsection{系统管理}
 
-系统管理的需求如表~\ref{tab:requirements-8} 所示。
+系统管理的需求如表~\ref{tab:req-system} 所示。
 
 \begin{table}[H]
   \centering
-  \caption{系统管理功能需求}\label{tab:requirements-8}
+  \caption{系统管理功能需求}\label{tab:req-system}
   \zihao{5}
   \begin{tabularx}{\textwidth}{L{0.20}C{0.39}L{2.41}}
     \toprule

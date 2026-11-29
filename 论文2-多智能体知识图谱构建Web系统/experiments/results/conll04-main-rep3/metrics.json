@@ -111,14 +111,6 @@
     "r": 0.8030371937703866,
     "f1": 0.7375029478636559,
     "per_label": {
-     "Org": {
-      "p": 0.7364016736401674,
-      "r": 0.9025641025641026,
-      "f1": 0.8110599078341014,
-      "tp": 176,
-      "pred": 239,
-      "gold": 195
-     },
      "Other": {
       "p": 0.29004329004329005,
       "r": 0.5075757575757576,
@@ -135,6 +127,14 @@
       "pred": 440,
       "gold": 412
      },
+     "Org": {
+      "p": 0.7364016736401674,
+      "r": 0.9025641025641026,
+      "f1": 0.8110599078341014,
+      "tp": 176,
+      "pred": 239,
+      "gold": 195
+     },
      "Peop": {
       "p": 0.903125,
       "r": 0.9088050314465409,
@@ -150,12 +150,14 @@
    },
    "llm_usage": {
     "calls": 288,
-    "local_cache_hits": 1,
+    "local_cache_hits": 288,
     "prompt_tokens": 332118,
     "completion_tokens": 33933,
-    "server_cached_tokens": 312960
+    "server_cached_tokens": 312960,
+    "runaway_calls": 0,
+    "completion_tokens_capped": 33933
    },
-   "wall_seconds": 77.9
+   "wall_seconds": 0.5
   },
   "single_selfcheck": {
    "entity": {
@@ -262,14 +264,6 @@
     "r": 0.7993913250759743,
     "f1": 0.7350469825975811,
     "per_label": {
-     "Org": {
-      "p": 0.7344398340248963,
-      "r": 0.9076923076923077,
-      "f1": 0.8119266055045873,
-      "tp": 177,
-      "pred": 241,
-      "gold": 195
-     },
      "Other": {
       "p": 0.28085106382978725,
       "r": 0.5,
@@ -286,6 +280,14 @@
       "pred": 431,
       "gold": 412
      },
+     "Org": {
+      "p": 0.7344398340248963,
+      "r": 0.9076923076923077,
+      "f1": 0.8119266055045873,
+      "tp": 177,
+      "pred": 241,
+      "gold": 195
+     },
      "Peop": {
       "p": 0.9059561128526645,
       "r": 0.9088050314465409,
@@ -301,12 +303,14 @@
    },
    "llm_usage": {
     "calls": 576,
-    "local_cache_hits": 289,
+    "local_cache_hits": 576,
     "prompt_tokens": 738201,
     "completion_tokens": 66645,
-    "server_cached_tokens": 686976
+    "server_cached_tokens": 686976,
+    "runaway_calls": 0,
+    "completion_tokens_capped": 66645
    },
-   "wall_seconds": 78.5
+   "wall_seconds": 0.5
   },
   "ma_extract": {
    "entity": {
@@ -413,14 +417,6 @@
     "r": 0.8570297931902622,
     "f1": 0.7441399119772674,
     "per_label": {
-     "Org": {
-      "p": 0.7113821138211383,
-      "r": 0.8974358974358975,
-      "f1": 0.7936507936507938,
-      "tp": 175,
-      "pred": 246,
-      "gold": 195
-     },
      "Other": {
       "p": 0.27848101265822783,
       "r": 0.6666666666666666,
@@ -437,6 +433,14 @@
       "pred": 456,
       "gold": 412
      },
+     "Org": {
+      "p": 0.7113821138211383,
+      "r": 0.8974358974358975,
+      "f1": 0.7936507936507938,
+      "tp": 175,
+      "pred": 246,
+      "gold": 195
+     },
      "Peop": {
       "p": 0.8931750741839762,
       "r": 0.9465408805031447,
@@ -452,12 +456,14 @@
    },
    "llm_usage": {
     "calls": 576,
-    "local_cache_hits": 2,
+    "local_cache_hits": 576,
     "prompt_tokens": 665389,
     "completion_tokens": 42964,
-    "server_cached_tokens": 619392
+    "server_cached_tokens": 619392,
+    "runaway_calls": 0,
+    "completion_tokens_capped": 42964
    },
-   "wall_seconds": 153.2
+   "wall_seconds": 0.5
   },
   "ma_audit_rule": {
    "entity": {
@@ -564,14 +570,6 @@
     "r": 0.8570297931902622,
     "f1": 0.7441399119772674,
     "per_label": {
-     "Org": {
-      "p": 0.7113821138211383,
-      "r": 0.8974358974358975,
-      "f1": 0.7936507936507938,
-      "tp": 175,
-      "pred": 246,
-      "gold": 195
-     },
      "Other": {
       "p": 0.27848101265822783,
       "r": 0.6666666666666666,
@@ -587,6 +585,14 @@
       "tp": 378,
       "pred": 456,
       "gold": 412
+     },
+     "Org": {
+      "p": 0.7113821138211383,
+      "r": 0.8974358974358975,
+      "f1": 0.7936507936507938,
+      "tp": 175,
+      "pred": 246,
+      "gold": 195
      },
      "Peop": {
       "p": 0.8931750741839762,
@@ -607,9 +613,11 @@
     "local_cache_hits": 576,
     "prompt_tokens": 665389,
     "completion_tokens": 42964,
-    "server_cached_tokens": 619392
+    "server_cached_tokens": 619392,
+    "runaway_calls": 0,
+    "completion_tokens_capped": 42964
    },
-   "wall_seconds": 0.6
+   "wall_seconds": 0.5
   },
   "ma_audit_nofb": {
    "entity": {
@@ -716,14 +724,6 @@
     "r": 0.8450010856518458,
     "f1": 0.7485832252996965,
     "per_label": {
-     "Org": {
-      "p": 0.7319148936170212,
-      "r": 0.882051282051282,
-      "f1": 0.8,
-      "tp": 172,
-      "pred": 235,
-      "gold": 195
-     },
      "Other": {
       "p": 0.28668941979522183,
       "r": 0.6363636363636364,
@@ -739,6 +739,14 @@
       "tp": 377,
       "pred": 449,
       "gold": 412
+     },
+     "Org": {
+      "p": 0.7319148936170212,
+      "r": 0.882051282051282,
+      "f1": 0.8,
+      "tp": 172,
+      "pred": 235,
+      "gold": 195
      },
      "Peop": {
       "p": 0.9011976047904192,
@@ -757,12 +765,14 @@
    },
    "llm_usage": {
     "calls": 864,
-    "local_cache_hits": 577,
+    "local_cache_hits": 864,
     "prompt_tokens": 962484,
     "completion_tokens": 74208,
-    "server_cached_tokens": 886784
+    "server_cached_tokens": 886784,
+    "runaway_calls": 0,
+    "completion_tokens_capped": 74208
    },
-   "wall_seconds": 100.4
+   "wall_seconds": 0.6
   },
   "ma_full": {
    "entity": {
@@ -869,14 +879,6 @@
     "r": 0.8450010856518458,
     "f1": 0.7485832252996965,
     "per_label": {
-     "Org": {
-      "p": 0.7319148936170212,
-      "r": 0.882051282051282,
-      "f1": 0.8,
-      "tp": 172,
-      "pred": 235,
-      "gold": 195
-     },
      "Other": {
       "p": 0.28668941979522183,
       "r": 0.6363636363636364,
@@ -892,6 +894,14 @@
       "tp": 377,
       "pred": 449,
       "gold": 412
+     },
+     "Org": {
+      "p": 0.7319148936170212,
+      "r": 0.882051282051282,
+      "f1": 0.8,
+      "tp": 172,
+      "pred": 235,
+      "gold": 195
      },
      "Peop": {
       "p": 0.9011976047904192,
@@ -911,12 +921,14 @@
    },
    "llm_usage": {
     "calls": 877,
-    "local_cache_hits": 864,
+    "local_cache_hits": 877,
     "prompt_tokens": 982288,
     "completion_tokens": 75210,
-    "server_cached_tokens": 904576
+    "server_cached_tokens": 904704,
+    "runaway_calls": 0,
+    "completion_tokens_capped": 75210
    },
-   "wall_seconds": 5.2
+   "wall_seconds": 0.6
   }
  },
  "significance": {
