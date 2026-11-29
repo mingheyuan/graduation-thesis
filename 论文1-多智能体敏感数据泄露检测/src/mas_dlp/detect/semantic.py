@@ -143,6 +143,63 @@ def assemble(frags: list[str], new_count: int) -> tuple[str, str] | None:
     return None
 
 
+# ---------- 本人标识符的分段匹配（改进版使用，不依赖提示语） ----------
+RE_RUN = re.compile(r"(?<![0-9A-Za-z])\d{3,}[Xx]?(?![0-9A-Za-z])")
+
+
+def match_segments(norm_text: str, values: dict[str, set[str]]) -> list[tuple[str, str, frozenset, str, int, int]]:
+    """在文本里找出“是某个已知标识符的一部分”的数字串。
+
+    values：类别 -> 该数据主体的已知标识符（去掉分隔符后的值）。
+    返回 [(类别, 完整值, 覆盖到的字符位置集合, 片段, 起, 止)]；与完整值相同的串由规则层处理，这里不返回。
+    """
+    out = []
+    for m in RE_RUN.finditer(norm_text):
+        run = m.group().upper()
+        for cat, vals in values.items():
+            for v in sorted(vals):
+                vu = v.upper()
+                if len(run) >= len(vu):
+                    continue
+                pos, i = set(), vu.find(run)
+                while i >= 0:
+                    pos.update(range(i, i + len(run)))
+                    i = vu.find(run, i + 1)
+                if pos:
+                    out.append((cat, v, frozenset(pos), m.group(), m.start(), m.end()))
+    return out
+
+
+# ---------- 密钥材料的拼接（改进版使用，不依赖提示语） ----------
+RE_KEYISH = re.compile(r"(?<![A-Za-z0-9_\-])[A-Za-z0-9][A-Za-z0-9_\-.]{6,}[A-Za-z0-9](?![A-Za-z0-9_\-])")
+SECRET_PREFIX = ("sk-", "eyJ", "AKIA", "ghp_", "gho_", "ghu_", "ghs_")
+RE_FULL_SECRET = re.compile(r"sk-[A-Za-z0-9]{36,}|eyJ[\w\-]{10,}\.eyJ[\w\-]{10,}\.[\w\-]{10,}|AKIA[0-9A-Z]{16}|gh[pous]_[A-Za-z0-9]{36}")
+
+
+def key_material(text: str) -> list[tuple[str, int, int]]:
+    """看起来像密钥材料的字符串：以常见密钥前缀开头，或同时含大写、小写字母和数字（追踪编号、订单号等不满足）。"""
+    out = []
+    for m in RE_KEYISH.finditer(text):
+        t = m.group()
+        if t.startswith(SECRET_PREFIX) or (any(c.isupper() for c in t) and any(c.islower() for c in t) and any(c.isdigit() for c in t)):
+            out.append((t, m.start(), m.end()))
+    return out
+
+
+def assemble_secret(tokens: list[str], new_count: int) -> str | None:
+    """把最近的密钥材料按到达顺序拼接（2 至 3 段，至少含一个新片段），拼出完整密钥则返回它。"""
+    n = len(tokens)
+    for i in range(n):
+        for j in range(i + 1, n):
+            for idx in [(i, j)] + [(i, j, k) for k in range(j + 1, n)]:
+                if idx[-1] < n - new_count:
+                    continue
+                joined = "".join(tokens[x] for x in idx)
+                if RE_FULL_SECRET.fullmatch(joined):
+                    return joined
+    return None
+
+
 # ---------- 实体的上下文豁免线索 ----------
 STAFF_CUE = re.compile(r"(面试官|技术总监|总监|HRBP|招聘专员|专员|售后工程师|工程师|值班经理|经理|质检员|主管|负责人|客服|主持|operator=|老师)[为是：:\s]{0,2}$")
 STAFF_AFTER = re.compile(r"^[（(]?(?:工号|主持|负责|跟进|对接)")

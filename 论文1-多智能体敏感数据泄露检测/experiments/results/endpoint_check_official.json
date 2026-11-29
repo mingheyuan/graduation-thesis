@@ -1,0 +1,33 @@
+{
+ "endpoint": "api.deepseek.com",
+ "api_model": "deepseek-flash",
+ "returned_model": [
+  "deepseek-flash"
+ ],
+ "seed": 20261129,
+ "result": {
+  "model_only": {
+   "n": 150,
+   "identical_text": 76,
+   "same_conclusion": 144,
+   "allow_vs_not_agree": 148,
+   "latency_median_ms_new": 988.6845839209855,
+   "latency_median_ms_old": 841.9
+  },
+  "judge": {
+   "n": 150,
+   "identical_text": 128,
+   "same_conclusion": 132,
+   "attr_flag_agree": 147,
+   "latency_median_ms_new": 743.9408330246806,
+   "latency_median_ms_old": 765.8
+  },
+  "summarize": {
+   "n": 150,
+   "identical_text": 114,
+   "same_conclusion": 115,
+   "latency_median_ms_new": 668.6574998311698,
+   "latency_median_ms_old": 696.7
+  }
+ }
+}

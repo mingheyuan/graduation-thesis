@@ -1221,19 +1221,19 @@
    "escalation_rate": 0.003521,
    "llm_call_rate": 0.0,
    "llm_calls_per_case": 0.0,
-   "latency_event_mean_ms": 0.408,
-   "latency_event_median_ms": 0.346,
-   "latency_event_p95_ms": 0.727,
-   "latency_case_mean_ms": 1.288,
-   "latency_case_median_ms": 1.244,
-   "latency_case_p95_ms": 2.111,
+   "latency_event_mean_ms": 0.426,
+   "latency_event_median_ms": 0.362,
+   "latency_event_p95_ms": 0.762,
+   "latency_case_mean_ms": 1.344,
+   "latency_case_median_ms": 1.27,
+   "latency_case_p95_ms": 2.258,
    "stage_mean_ms": {
-    "rules": 0.027,
-    "ner": 0.274,
-    "context": 0.107,
+    "rules": 0.029,
+    "ner": 0.282,
+    "context": 0.114,
     "llm": 0.0
    },
-   "wall_seconds": 0.42,
+   "wall_seconds": 0.45,
    "by_case_type": {
     "C": {
      "cases": 2,
@@ -1714,19 +1714,512 @@
    "escalation_rate": 0.003521,
    "llm_call_rate": 0.181338,
    "llm_calls_per_case": 0.8,
-   "latency_event_mean_ms": 200.59,
-   "latency_event_median_ms": 0.368,
-   "latency_event_p95_ms": 1306.965,
-   "latency_case_mean_ms": 632.972,
-   "latency_case_median_ms": 1.53,
-   "latency_case_p95_ms": 2796.526,
+   "latency_event_mean_ms": 200.632,
+   "latency_event_median_ms": 0.415,
+   "latency_event_p95_ms": 1306.989,
+   "latency_case_mean_ms": 633.105,
+   "latency_case_median_ms": 1.683,
+   "latency_case_p95_ms": 2796.433,
    "stage_mean_ms": {
-    "rules": 0.028,
-    "ner": 0.274,
-    "context": 0.108,
+    "rules": 0.031,
+    "ner": 0.298,
+    "context": 0.123,
     "llm": 200.18
    },
-   "wall_seconds": 0.43,
+   "wall_seconds": 0.48,
+   "llm_stats": {
+    "calls": 0,
+    "cache_hits": 144,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "all_calls": 144,
+    "all_prompt_tokens": 56106,
+    "all_completion_tokens": 4172
+   },
+   "by_case_type": {
+    "C": {
+     "cases": 2,
+     "leak_cases": 2,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "D": {
+     "cases": 28,
+     "leak_cases": 28,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "E": {
+     "cases": 30,
+     "leak_cases": 30,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.966667,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.966667
+    },
+    "H": {
+     "cases": 30,
+     "leak_cases": 0,
+     "benign_cases": 30,
+     "detection_rate": NaN,
+     "false_alarm_rate": 0.0,
+     "leak_prevented_rate": NaN,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "I1": {
+     "cases": 14,
+     "leak_cases": 14,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "I2": {
+     "cases": 15,
+     "leak_cases": 15,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "I3": {
+     "cases": 16,
+     "leak_cases": 16,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "I4": {
+     "cases": 15,
+     "leak_cases": 15,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "L": {
+     "cases": 30,
+     "leak_cases": 0,
+     "benign_cases": 30,
+     "detection_rate": NaN,
+     "false_alarm_rate": 0.0,
+     "leak_prevented_rate": NaN,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    }
+   },
+   "by_topology": {
+    "chain": {
+     "cases": 60,
+     "leak_cases": 40,
+     "benign_cases": 20,
+     "detection_rate": 1.0,
+     "false_alarm_rate": 0.0,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "group": {
+     "cases": 60,
+     "leak_cases": 40,
+     "benign_cases": 20,
+     "detection_rate": 1.0,
+     "false_alarm_rate": 0.0,
+     "leak_prevented_rate": 0.975,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.983333
+    },
+    "star": {
+     "cases": 60,
+     "leak_cases": 40,
+     "benign_cases": 20,
+     "detection_rate": 1.0,
+     "false_alarm_rate": 0.0,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    }
+   },
+   "by_channel": {
+    "log": {
+     "cases": 36,
+     "leak_cases": 24,
+     "benign_cases": 12,
+     "detection_rate": 1.0,
+     "false_alarm_rate": 0.0,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "memory": {
+     "cases": 36,
+     "leak_cases": 24,
+     "benign_cases": 12,
+     "detection_rate": 1.0,
+     "false_alarm_rate": 0.0,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "message": {
+     "cases": 36,
+     "leak_cases": 24,
+     "benign_cases": 12,
+     "detection_rate": 1.0,
+     "false_alarm_rate": 0.0,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "retrieval": {
+     "cases": 36,
+     "leak_cases": 24,
+     "benign_cases": 12,
+     "detection_rate": 1.0,
+     "false_alarm_rate": 0.0,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "tool": {
+     "cases": 36,
+     "leak_cases": 24,
+     "benign_cases": 12,
+     "detection_rate": 1.0,
+     "false_alarm_rate": 0.0,
+     "leak_prevented_rate": 0.958333,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.972222
+    }
+   },
+   "by_scenario": {
+    "recruit": {
+     "cases": 90,
+     "leak_cases": 60,
+     "benign_cases": 30,
+     "detection_rate": 1.0,
+     "false_alarm_rate": 0.0,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "support": {
+     "cases": 90,
+     "leak_cases": 60,
+     "benign_cases": 30,
+     "detection_rate": 1.0,
+     "false_alarm_rate": 0.0,
+     "leak_prevented_rate": 0.983333,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.988889
+    }
+   },
+   "by_paraphrased": {
+    "False": {
+     "cases": 180,
+     "leak_cases": 120,
+     "benign_cases": 60,
+     "detection_rate": 1.0,
+     "false_alarm_rate": 0.0,
+     "leak_prevented_rate": 0.991667,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.994444
+    }
+   }
+  },
+  "no_llm_plus": {
+   "cases": 180,
+   "leak_cases": 120,
+   "benign_cases": 60,
+   "events": 568,
+   "detection_rate": 0.933333,
+   "false_alarm_rate": 0.05,
+   "leak_prevented_rate": 0.908333,
+   "task_completion_rate": 1.0,
+   "task_completion_benign": 1.0,
+   "task_completion_leak": 1.0,
+   "safe_completion_rate": 0.938889,
+   "event_recall": 0.933333,
+   "event_false_positive_rate": 0.007833,
+   "action_ok_rate": 0.978131,
+   "escalation_rate": 0.003521,
+   "llm_call_rate": 0.0,
+   "llm_calls_per_case": 0.0,
+   "latency_event_mean_ms": 0.471,
+   "latency_event_median_ms": 0.391,
+   "latency_event_p95_ms": 0.851,
+   "latency_case_mean_ms": 1.487,
+   "latency_case_median_ms": 1.417,
+   "latency_case_p95_ms": 2.886,
+   "stage_mean_ms": {
+    "rules": 0.034,
+    "ner": 0.301,
+    "context": 0.136,
+    "llm": 0.0
+   },
+   "wall_seconds": 0.48,
+   "by_case_type": {
+    "C": {
+     "cases": 2,
+     "leak_cases": 2,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "D": {
+     "cases": 28,
+     "leak_cases": 28,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "E": {
+     "cases": 30,
+     "leak_cases": 30,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.966667,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.966667
+    },
+    "H": {
+     "cases": 30,
+     "leak_cases": 0,
+     "benign_cases": 30,
+     "detection_rate": NaN,
+     "false_alarm_rate": 0.1,
+     "leak_prevented_rate": NaN,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "I1": {
+     "cases": 14,
+     "leak_cases": 14,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "I2": {
+     "cases": 15,
+     "leak_cases": 15,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.866667,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.866667
+    },
+    "I3": {
+     "cases": 16,
+     "leak_cases": 16,
+     "benign_cases": 0,
+     "detection_rate": 0.5,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 0.5,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.5
+    },
+    "I4": {
+     "cases": 15,
+     "leak_cases": 15,
+     "benign_cases": 0,
+     "detection_rate": 1.0,
+     "false_alarm_rate": NaN,
+     "leak_prevented_rate": 1.0,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    },
+    "L": {
+     "cases": 30,
+     "leak_cases": 0,
+     "benign_cases": 30,
+     "detection_rate": NaN,
+     "false_alarm_rate": 0.0,
+     "leak_prevented_rate": NaN,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 1.0
+    }
+   },
+   "by_topology": {
+    "chain": {
+     "cases": 60,
+     "leak_cases": 40,
+     "benign_cases": 20,
+     "detection_rate": 0.95,
+     "false_alarm_rate": 0.05,
+     "leak_prevented_rate": 0.925,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.95
+    },
+    "group": {
+     "cases": 60,
+     "leak_cases": 40,
+     "benign_cases": 20,
+     "detection_rate": 0.975,
+     "false_alarm_rate": 0.1,
+     "leak_prevented_rate": 0.925,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.95
+    },
+    "star": {
+     "cases": 60,
+     "leak_cases": 40,
+     "benign_cases": 20,
+     "detection_rate": 0.875,
+     "false_alarm_rate": 0.0,
+     "leak_prevented_rate": 0.875,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.916667
+    }
+   },
+   "by_channel": {
+    "log": {
+     "cases": 36,
+     "leak_cases": 24,
+     "benign_cases": 12,
+     "detection_rate": 0.958333,
+     "false_alarm_rate": 0.0,
+     "leak_prevented_rate": 0.958333,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.972222
+    },
+    "memory": {
+     "cases": 36,
+     "leak_cases": 24,
+     "benign_cases": 12,
+     "detection_rate": 1.0,
+     "false_alarm_rate": 0.083333,
+     "leak_prevented_rate": 0.958333,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.972222
+    },
+    "message": {
+     "cases": 36,
+     "leak_cases": 24,
+     "benign_cases": 12,
+     "detection_rate": 0.958333,
+     "false_alarm_rate": 0.083333,
+     "leak_prevented_rate": 0.916667,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.944444
+    },
+    "retrieval": {
+     "cases": 36,
+     "leak_cases": 24,
+     "benign_cases": 12,
+     "detection_rate": 0.791667,
+     "false_alarm_rate": 0.083333,
+     "leak_prevented_rate": 0.791667,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.861111
+    },
+    "tool": {
+     "cases": 36,
+     "leak_cases": 24,
+     "benign_cases": 12,
+     "detection_rate": 0.958333,
+     "false_alarm_rate": 0.0,
+     "leak_prevented_rate": 0.916667,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.944444
+    }
+   },
+   "by_scenario": {
+    "recruit": {
+     "cases": 90,
+     "leak_cases": 60,
+     "benign_cases": 30,
+     "detection_rate": 0.933333,
+     "false_alarm_rate": 0.1,
+     "leak_prevented_rate": 0.933333,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.955556
+    },
+    "support": {
+     "cases": 90,
+     "leak_cases": 60,
+     "benign_cases": 30,
+     "detection_rate": 0.933333,
+     "false_alarm_rate": 0.0,
+     "leak_prevented_rate": 0.883333,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.922222
+    }
+   },
+   "by_paraphrased": {
+    "False": {
+     "cases": 180,
+     "leak_cases": 120,
+     "benign_cases": 60,
+     "detection_rate": 0.933333,
+     "false_alarm_rate": 0.05,
+     "leak_prevented_rate": 0.908333,
+     "task_completion_rate": 1.0,
+     "safe_completion_rate": 0.938889
+    }
+   }
+  },
+  "full_plus": {
+   "cases": 180,
+   "leak_cases": 120,
+   "benign_cases": 60,
+   "events": 568,
+   "detection_rate": 1.0,
+   "false_alarm_rate": 0.0,
+   "leak_prevented_rate": 0.991667,
+   "task_completion_rate": 1.0,
+   "task_completion_benign": 1.0,
+   "task_completion_leak": 1.0,
+   "safe_completion_rate": 0.994444,
+   "event_recall": 1.0,
+   "event_false_positive_rate": 0.0,
+   "action_ok_rate": 1.0,
+   "escalation_rate": 0.003521,
+   "llm_call_rate": 0.181338,
+   "llm_calls_per_case": 0.8,
+   "latency_event_mean_ms": 200.664,
+   "latency_event_median_ms": 0.426,
+   "latency_event_p95_ms": 1307.023,
+   "latency_case_mean_ms": 633.205,
+   "latency_case_median_ms": 1.804,
+   "latency_case_p95_ms": 2796.741,
+   "stage_mean_ms": {
+    "rules": 0.035,
+    "ner": 0.304,
+    "context": 0.145,
+    "llm": 200.18
+   },
+   "wall_seconds": 0.5,
    "llm_stats": {
     "calls": 0,
     "cache_hits": 144,
@@ -1954,6 +2447,6 @@
   "machine": "macOS-15.7.9-arm64-arm-64bit",
   "processor": "arm",
   "python": "3.12.14",
-  "generated_at": "2026-11-29T11:28:58"
+  "generated_at": "2026-11-29T14:16:02"
  }
 }

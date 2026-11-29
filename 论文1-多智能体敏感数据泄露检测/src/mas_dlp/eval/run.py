@@ -34,7 +34,9 @@ def make_guard(name: str):
     if name == "model_only_nohist":
         return ModelOnlyGuard(LLM(cache / "model_only_nohist.jsonl"), history=False)
     if name in PRESETS:
-        return FullGuard(name, LLM(cache / f"{name}.jsonl") if PRESETS[name].llm else None)
+        # 改进版与定稿版的提示词相同，共用同一个缓存文件
+        cache_name = {"full_plus": "full"}.get(name, name)
+        return FullGuard(name, LLM(cache / f"{cache_name}.jsonl") if PRESETS[name].llm else None)
     raise KeyError(name)
 
 

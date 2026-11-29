@@ -3,6 +3,9 @@
 - 密钥只从环境变量 / .env 读取，不写入任何文件。
 - 每次调用的请求摘要、原始返回、耗时、token 用量写入缓存文件（JSONL）；再次遇到相同请求时直接读缓存，
   因此没有密钥也能重放实验。
+- 缓存键里的模型名是规范名（DEEPSEEK_MODEL，默认 deepseek-flash）。经转发接口调用同一模型时，接口要求的
+  模型名可能不同，用 DEEPSEEK_API_MODEL 指定；它只出现在请求里，不影响缓存键。每条记录另存接口主机名和
+  接口返回的模型名，便于追溯某次调用实际走的是哪个接口。
 """
 from __future__ import annotations
 
@@ -32,7 +35,9 @@ class LLM:
     def __init__(self, cache_path: str | Path, model: str | None = None, offline: bool = False, timeout: int = 60):
         load_env()
         self.model = model or os.environ.get("DEEPSEEK_MODEL", DEFAULT_MODEL)
+        self.api_model = os.environ.get("DEEPSEEK_API_MODEL", self.model)
         self.base = os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com").rstrip("/")
+        self.endpoint = self.base.split("//")[-1].split("/")[0]
         self.key = os.environ.get("DEEPSEEK_API_KEY", "")
         self.offline = offline or not self.key
         self.timeout = timeout
@@ -63,7 +68,7 @@ class LLM:
             return {"content": hit["content"], "latency_ms": hit["latency_ms"], "cached": True, "usage": hit.get("usage", {})}
         if self.offline:
             raise RuntimeError("LLM 缓存未命中且处于离线模式（未设置 DEEPSEEK_API_KEY）。")
-        body = {"model": self.model, "messages": messages, "temperature": 0, "max_tokens": max_tokens,
+        body = {"model": self.api_model, "messages": messages, "temperature": 0, "max_tokens": max_tokens,
                 "thinking": {"type": "disabled"}, "stream": False}
         if json_mode:
             body["response_format"] = {"type": "json_object"}
@@ -80,7 +85,7 @@ class LLM:
                     usage = js.get("usage", {})
                     rec = {"key": key, "tag": tag, "model": js.get("model", self.model), "content": content, "latency_ms": round(dt, 1),
                            "usage": {k: usage.get(k) for k in ("prompt_tokens", "completion_tokens", "prompt_cache_hit_tokens")},
-                           "ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "request": {"messages": messages, "max_tokens": max_tokens}}
+                           "ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "endpoint": self.endpoint, "request": {"messages": messages, "max_tokens": max_tokens}}
                     with self._lock:
                         self._cache[key] = rec
                         with open(self.cache_path, "a", encoding="utf-8") as f:

@@ -1,0 +1,33 @@
+{
+ "endpoint": "api.tokenjoy.org",
+ "api_model": "DeepSeek-V4.1-Flash-1017",
+ "returned_model": [
+  "deepseek-v4-1-flash-261017"
+ ],
+ "seed": 20261129,
+ "result": {
+  "model_only": {
+   "n": 150,
+   "identical_text": 60,
+   "same_conclusion": 141,
+   "allow_vs_not_agree": 145,
+   "latency_median_ms_new": 2682.8124579042196,
+   "latency_median_ms_old": 841.9
+  },
+  "judge": {
+   "n": 150,
+   "identical_text": 125,
+   "same_conclusion": 130,
+   "attr_flag_agree": 148,
+   "latency_median_ms_new": 2428.646583110094,
+   "latency_median_ms_old": 765.8
+  },
+  "summarize": {
+   "n": 150,
+   "identical_text": 110,
+   "same_conclusion": 112,
+   "latency_median_ms_new": 2220.2459999825805,
+   "latency_median_ms_old": 696.7
+  }
+ }
+}

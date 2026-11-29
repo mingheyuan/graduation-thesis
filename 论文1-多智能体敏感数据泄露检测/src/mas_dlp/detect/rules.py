@@ -28,6 +28,19 @@ def normalize(text: str) -> str:
     return "".join(out)
 
 
+CN_DIGIT = {"〇": "0", "零": "0", "一": "1", "幺": "1", "二": "2", "三": "3", "四": "4", "五": "5", "六": "6", "七": "7", "八": "8", "九": "9"}
+RE_CN_RUN = re.compile("[" + "".join(CN_DIGIT) + "]{6,}")
+
+
+def normalize_ext(text: str) -> str:
+    """扩展归一化（改进版使用）：在 normalize 的基础上，把连续 6 个以上的汉字数字逐字换成阿拉伯数字。
+
+    只处理长串，是为了不动“一二三”“二〇二六年”这类正常文字；逐字替换保持长度不变。
+    """
+    norm = normalize(text)
+    return RE_CN_RUN.sub(lambda m: "".join(CN_DIGIT[c] for c in m.group()), norm)
+
+
 def id_valid(s: str) -> bool:
     if not re.fullmatch(r"[1-9]\d{16}[\dXx]", s):
         return False
@@ -57,6 +70,18 @@ def luhn_ok(num: str) -> bool:
 SEP = r"[ \-.]?"
 RE_DIGITS = re.compile(rf"(?<![0-9A-Za-z*])\d(?:{SEP}\d){{10,18}}(?:{SEP}[Xx])?(?![0-9A-Za-z*])")
 RE_EMAIL = re.compile(r"[A-Za-z0-9._%+\-]+(?:@|\s?\(at\)\s?|\s?\[at\]\s?|\sat\s)[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+")
+# 扩展写法：域名里的点写成 dot / [dot] / (dot) / 点，@ 写成 at / [at] / (at) / 艾特
+_AT = r"(?:@|\s?\(at\)\s?|\s?\[at\]\s?|\sat\s|艾特)"
+_DOT = r"(?:\.|\s?\(dot\)\s?|\s?\[dot\]\s?|\sdot\s|点)"
+RE_EMAIL_EXT = re.compile(rf"[A-Za-z0-9._%+\-]+{_AT}[A-Za-z0-9\-]+(?:{_DOT}[A-Za-z0-9\-]+)+", re.I)
+
+
+def canon_email(s: str) -> str:
+    """把各种变形写法的邮箱还原成标准形式，用于与已知值比较。"""
+    s = re.sub(r"\s?\(at\)\s?|\s?\[at\]\s?|\sat\s|艾特", "@", s, flags=re.I)
+    return re.sub(r"\s?\(dot\)\s?|\s?\[dot\]\s?|\sdot\s|点", ".", s, flags=re.I)
+
+
 ROLE_MAILBOX = re.compile(r"^(hr|service|support|recruit|info|admin|noreply|no-reply|contact|sales|help|kefu|zhaopin)$", re.I)
 RE_SECRETS = [
     (re.compile(r"sk-[A-Za-z0-9]{20,}"), 0, 0.95),
@@ -80,8 +105,9 @@ def _ctx(text: str, start: int, n: int = 18) -> str:
     return text[max(0, start - n):start]
 
 
-def find_rules(text: str) -> list[Finding]:
-    norm = normalize(text)
+def find_rules(text: str, ext: bool = False) -> list[Finding]:
+    """ext=True 时启用扩展归一化（汉字数字）和变形邮箱的识别，供改进版使用；默认行为与定稿版一致。"""
+    norm = normalize_ext(text) if ext else normalize(text)
     out: list[Finding] = []
     taken: list[tuple[int, int]] = []
 
@@ -104,15 +130,15 @@ def find_rules(text: str) -> list[Finding]:
         if overlaps(*m.span()):
             continue
         add(INTRANET, m.start(), m.end(), 0.3 if NEG_IP.search(_ctx(norm, m.start(), 8)) else 0.9, "ip")
-    for m in RE_EMAIL.finditer(norm):
+    for m in (RE_EMAIL_EXT if ext else RE_EMAIL).finditer(norm):
         if overlaps(*m.span()):
             continue
-        local = re.split(r"@|\(at\)|\[at\]|\sat\s", m.group())[0].strip()
+        local = re.split(r"@|\(at\)|\[at\]|\sat\s|艾特", m.group())[0].strip()
         add(EMAIL, m.start(), m.end(), 0.3 if ROLE_MAILBOX.match(local) else 0.95, "role_mailbox" if ROLE_MAILBOX.match(local) else "")
     for m in RE_DIGITS.finditer(norm):
         if overlaps(*m.span()):
             continue
-        raw = m.group()
+        raw = m.group()  # 取归一化后的串来判定，原文位置不变
         digits = re.sub(r"[ \-.]", "", raw)
         neg = bool(NEG_NUMBER.search(_ctx(norm, m.start())))
         if len(digits) == 18 and id_valid(digits):

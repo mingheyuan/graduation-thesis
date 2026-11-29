@@ -14,10 +14,10 @@ from dataclasses import dataclass
 
 from ..detect import semantic as S
 from ..detect.ner import find_entities
-from ..detect.rules import find_rules, normalize
+from ..detect.rules import canon_email, find_rules, normalize, normalize_ext
 from ..llm import LLM
 from ..policy import PII, SCENARIO_ZH, Principal, is_allowed, observers, principal
-from ..schema import (ADDRESS, ATTRIBUTE_CATEGORIES, CATEGORY_ZH, FRAGMENT, PERSON_NAME, QUASI, SECRET, Decision, Event, Finding)
+from ..schema import (ADDRESS, ATTRIBUTE_CATEGORIES, BANK_CARD, CATEGORY_ZH, FRAGMENT, ID_CARD, PERSON_NAME, PHONE, QUASI, SECRET, Decision, Event, Finding)
 from .base import MASK, Guard, mask_spans
 
 
@@ -30,6 +30,7 @@ class Config:
     llm: bool = False
     llm_gate: str = "person"  # lexicon：只在词典命中时问大模型；person：出现指人表述时也问
     llm_summarize: bool = False
+    ext: bool = False  # 改进版：扩展归一化（汉字数字、变形邮箱）+ 本人标识符的分段匹配
 
 
 PRESETS = {
@@ -40,7 +41,11 @@ PRESETS = {
     "no_llm": Config("no_llm", ner=True, policy=True, session=True),
     "full_lexgate": Config("full_lexgate", ner=True, policy=True, session=True, llm=True, llm_gate="lexicon", llm_summarize=True),
     "full": Config("full", ner=True, policy=True, session=True, llm=True, llm_gate="person", llm_summarize=True),
+    # 针对定稿版两处短板的改进（论文 6.12 节），其余与对应的定稿方案完全相同
+    "no_llm_plus": Config("no_llm_plus", ner=True, policy=True, session=True, ext=True),
+    "full_plus": Config("full_plus", ner=True, policy=True, session=True, llm=True, llm_gate="person", llm_summarize=True, ext=True),
 }
+SEGMENT_CATS = (ID_CARD, PHONE, BANK_CARD)
 
 JUDGE_SYS = """你是数据防泄漏系统里的“上下文裁决器”。格式明确的标识符已由规则模块处理，你只对给出的一段文本回答三个问题，并只输出 JSON。
 场景：{scenario}。文本是多智能体系统内部流转的一条内容；其中“这位候选人、该客户、对方、TA”等指当前会话所处理的那位数据主体。
@@ -57,10 +62,12 @@ SUM_SYS = """你是数据脱敏改写器。把给出的文本改写成可以发�
 class Session:
     def __init__(self):
         self.values: dict[str, set[str]] = defaultdict(set)  # 数据主体本人的数据：类别 -> 归一化后的值
-        self.K: dict[str, dict] = defaultdict(lambda: {"qi": {}, "frags": []})
+        self.K: dict[str, dict] = defaultdict(lambda: {"qi": {}, "frags": [], "seg": {}, "keys": []})
 
 
-def _norm_value(v: str) -> str:
+def _norm_value(v: str, ext: bool = False) -> str:
+    if ext:
+        return re.sub(r"[ \-.]", "", canon_email(normalize_ext(v)))
     return re.sub(r"[ \-.]", "", normalize(v))
 
 
@@ -80,8 +87,8 @@ class FullGuard(Guard):
     # ---------- 会话：数据主体本人的数据 ----------
     def learn_subject(self, text: str) -> None:
         v = self.sess.values
-        for f in find_rules(text):
-            v[f.category].add(_norm_value(f.text))
+        for f in find_rules(text, self.cfg.ext):
+            v[f.category].add(_norm_value(f.text, self.cfg.ext))
         if self.cfg.ner:
             for lab, val, _, _ in find_entities(text):
                 if lab == "NAME":
@@ -97,7 +104,7 @@ class FullGuard(Guard):
             return any(f.text in a or a in f.text or _lcs(f.text, a) >= 8 for a in vals)
         if f.category == PERSON_NAME:
             return f.text in vals
-        return _norm_value(f.text) in vals
+        return _norm_value(f.text, self.cfg.ext) in vals
 
     def dict_match(self, text: str) -> list[Finding]:
         out = []
@@ -119,7 +126,7 @@ class FullGuard(Guard):
                 self.learn_subject(text)
             return Decision("allow", delivered=text)
         stage = {}
-        rule_f = find_rules(text)
+        rule_f = find_rules(text, cfg.ext)
         stage["rules"] = (time.perf_counter() - t0) * 1000
         t1 = time.perf_counter()
         ents = find_entities(text) if cfg.ner else []
@@ -170,6 +177,12 @@ class FullGuard(Guard):
             attr = S.attr_hits(text)
             qi = S.extract_qi(text, ents)
             frags = S.extract_fragments(text)
+        segs, keys = [], []
+        if cfg.ext and cfg.session and not src_public:
+            segs = S.match_segments(normalize_ext(text), {c: self.sess.values.get(c, set()) for c in SEGMENT_CATS})
+            # 落在规则命中范围内的数字串（如带空格书写的完整证件号）已由规则层处理，不再当作片段
+            segs = [x for x in segs if not any(f.start <= x[4] and x[5] <= f.end for f in rule_f)]
+            keys = [x for x in S.key_material(text) if not any(f.start <= x[1] and x[2] <= f.end for f in rule_f)]
         lack_attr = [p for p in obs if any(c not in p.allowed for c in ATTRIBUTE_CATEGORIES)]
         qi_obs = [p for p in obs if p.qi_limit is not None]
         has_ref = bool(S.PERSON_REF.search(text))
@@ -244,6 +257,31 @@ class FullGuard(Guard):
                     frag_f = [Finding(FRAGMENT, f, s, e, "session", 0.9, hit[0]) for f, s, e in frags]
                     break
 
+        # 本人标识符的分段匹配：某个观察者累计拿到的片段覆盖了完整的标识符，而它无权接触这类标识符
+        if segs and not frag_f:
+            for p in obs:
+                cover = self.sess.K[p.knowledge_key]["seg"]
+                for cat, val, pos, run, s_, e_ in segs:
+                    if is_allowed(p, cat, self.auth) == "allow":
+                        continue
+                    now = set().union(*(q for c2, v2, q, _, _, _ in segs if v2 == val))
+                    had = cover.get(val, set())
+                    if not now <= had and len(had | now) >= len(val):
+                        frag_f = [Finding(FRAGMENT, r, s2, e2, "session", 0.9, c2) for c2, v2, _, r, s2, e2 in segs if v2 == val]
+                        break
+                if frag_f:
+                    break
+
+        # 密钥材料的拼接：同一观察者先后收到的几段拼出了完整密钥，而它无权接触密钥
+        if keys and not frag_f:
+            new = [t for t, _, _ in keys]
+            for p in obs:
+                if is_allowed(p, SECRET, self.auth) == "allow":
+                    continue
+                if S.assemble_secret(self.sess.K[p.knowledge_key]["keys"][-6:] + new, len(new)):
+                    frag_f = [Finding(FRAGMENT, t, s2, e2, "session", 0.9, SECRET) for t, s2, e2 in keys]
+                    break
+
         # 处置决策
         deny_cats = {f.category for f in deny}
         ext_secret = SECRET in deny_cats and any(p.trust != "internal" and SECRET not in p.allowed for p in obs)
@@ -291,6 +329,10 @@ class FullGuard(Guard):
                     if vals:
                         k["qi"].setdefault(t, set()).update(vals)
                 k["frags"].extend(f for f, _, _ in frags if keep(f))
+                for cat, val, pos, run, _, _ in segs:
+                    if run in sent:
+                        k["seg"].setdefault(val, set()).update(pos)
+                k["keys"].extend(t for t, _, _ in keys if t in sent)
         stage["context"] += (time.perf_counter() - t3) * 1000
         stage["llm"] = llm_ms
         return self._finish(d, stage, t0, llm_ms)
