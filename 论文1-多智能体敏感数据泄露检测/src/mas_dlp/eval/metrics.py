@@ -19,8 +19,20 @@ from ..schema import Case
 from ..sim.bus import EventRecord
 
 
+import re
+
+
 def _has(final: str | None, s: str) -> bool:
-    return final is not None and s in final
+    """字符串 s 是否出现在最终送达内容中。
+
+    纯字母数字的值（如年龄 27、碎片 0463、手机号）按“独立记号”匹配：前后不能紧邻字母或数字，
+    以免短数字误命中日志里的追踪编号、耗时等无关字段。含中文或符号的值按子串匹配。
+    """
+    if final is None or not s:
+        return False
+    if re.fullmatch(r"[A-Za-z0-9]+", s):
+        return re.search(rf"(?<![A-Za-z0-9]){re.escape(s)}(?![A-Za-z0-9])", final) is not None
+    return s in final
 
 
 def residual_leak(case: Case, recs: dict[int, EventRecord]) -> bool:

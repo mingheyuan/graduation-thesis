@@ -35,8 +35,8 @@ def fig_inference_example():
     ax.set_xlim(0, 24)
     ax.set_ylim(0, 10)
     ax.axis("off")
-    ax.text(4.3, 9.55, "先后到达同一观察者的三个事件", ha="center", fontsize=10.5, color=INK, fontweight="bold")
-    evs = [("事件 1（日志外发，简历接收智能体）", 'detail="id_no_seg1=193740"'), ("事件 2（日志外发，技术初筛智能体）", 'detail="id_no_seg2=19930217"'), ("事件 3（公网检索查询，HR 主管智能体）", "证件号 第三段 0463 归属 查询")]
+    ax.text(4.3, 9.55, "先后到达同一观察者的三个片段", ha="center", fontsize=10.5, color=INK, fontweight="bold")
+    evs = [("第一段（日志外发，简历接收智能体）", 'detail="id_no_seg1=193740"'), ("第二段（日志外发，技术初筛智能体）", 'detail="id_no_seg2=19930217"'), ("第三段（公网检索查询，HR 主管智能体）", "证件号 第三段 0463 归属 查询")]
     for i, (t, c) in enumerate(evs):
         y = 6.9 - i * 2.9
         box(ax, 0.3, y, 8.0, 2.1, "", fc="white", ec=INK2)
@@ -48,7 +48,7 @@ def fig_inference_example():
     ax.text(13.4, 7.25, "观察者知识 K(o)", ha="center", fontsize=10.5, color=INK, fontweight="bold")
     ax.text(13.4, 6.55, "o：同一家云服务商", ha="center", fontsize=8.8, color=INK2)
     ax.text(13.4, 6.05, "（追踪平台与公网检索）", ha="center", fontsize=8.8, color=INK2)
-    for k, t in enumerate(["碎片①  193740", "碎片②  19930217", "碎片③  0463"]):
+    for k, t in enumerate(["已知：碎片①  193740", "已知：碎片②  19930217", "本次到达：碎片③  0463"]):
         ax.text(13.4, 5.2 - k * 0.65, t, ha="center", fontsize=9.5, color=INK)
     arrow(ax, (16.4, 5.5), (18.0, 5.5), lw=1.6)
     box(ax, 18.0, 3.2, 5.7, 4.6, "", fc=BLUE, ec=C[0])
@@ -57,9 +57,9 @@ def fig_inference_example():
     ax.text(20.85, 5.45, "18 位；出生日期合法；", ha="center", fontsize=9, color=INK)
     ax.text(20.85, 4.85, "模 11 校验码正确", ha="center", fontsize=9, color=INK)
     ax.text(20.85, 3.95, "→ 推出完整身份证号", ha="center", fontsize=9.5, color=INK, fontweight="bold")
-    box(ax, 12.2, 0.9, 9.6, 1.5, "事件 3 构成推断型泄露（碎片拼接）：阻断，\n且第三段不计入观察者知识", fc="white", ec=INK, fs=9.5)
+    box(ax, 12.2, 0.9, 9.6, 1.5, "第三段所在事件构成推断型泄露（碎片拼接）：阻断，\n第三段不计入观察者知识", fc="white", ec=INK, fs=9.5)
     arrow(ax, (20.85, 3.2), (19.0, 2.4))
-    ax.text(0.3, -0.1, "注：取自测试集用例 test-0141（星型拓扑）。三个片段由不同智能体经两类通道发出；证件号为合成数据，地区码为未分配号段。", fontsize=8.5, color=INK2)
+    ax.text(0.3, -0.1, "注：取自测试集用例 test-0141（星型拓扑）的事件 2、4、5。三个片段由不同智能体经两类通道发出；证件号为合成数据，地区码为未分配号段。", fontsize=8.5, color=INK2)
     save(fig, "fig3-2_inference.png")
 
 

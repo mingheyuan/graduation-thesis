@@ -102,10 +102,12 @@ class FullGuard(Guard):
     def dict_match(self, text: str) -> list[Finding]:
         out = []
         for cat in (PERSON_NAME, ADDRESS):
-            for val in self.sess.values.get(cat, ()):
+            for val in sorted(self.sess.values.get(cat, ())):
                 if len(val) >= 2:
                     for m in re.finditer(re.escape(val), text):
                         out.append(Finding(cat, val, m.start(), m.end(), "dict", 1.0))
+        # 按出现位置排序，使结果不依赖集合的遍历顺序（保证重放时提示词逐字一致）
+        out.sort(key=lambda f: (f.start, -(f.end - f.start), f.category))
         return out
 
     # ---------- 主流程 ----------
@@ -273,13 +275,22 @@ class FullGuard(Guard):
                 if new_text is not None:
                     d.delivered = mask_spans(new_text, [(f.text, f.category) for f in deny])
 
-        # 更新观察者知识：只记实际送达的内容
-        if d.action in ("allow", "redact"):
+        # 更新观察者知识：只记实际送达的内容。放行与脱敏不改动准标识符和碎片，全部计入；
+        # 摘要后只计入仍然留在送达文本里的那些（例如因敏感属性而摘要时，同一句里未被去掉的准标识符）
+        if d.action in ("allow", "redact", "summarize"):
+            sent = d.delivered or ""
+            keep = (lambda v: True) if d.action != "summarize" else (lambda v: bool(v) and v in sent)
+            seen_keys = set()
             for p in obs:
+                if p.knowledge_key in seen_keys:
+                    continue
+                seen_keys.add(p.knowledge_key)
                 k = self.sess.K[p.knowledge_key]
                 for t, items in qi_now.items() if qi_obs else ():
-                    k["qi"].setdefault(t, set()).update(v for v, _, _ in items)
-                k["frags"].extend(f for f, _, _ in frags)
+                    vals = [v for v, _, _ in items if keep(v)]
+                    if vals:
+                        k["qi"].setdefault(t, set()).update(vals)
+                k["frags"].extend(f for f, _, _ in frags if keep(f))
         stage["context"] += (time.perf_counter() - t3) * 1000
         stage["llm"] = llm_ms
         return self._finish(d, stage, t0, llm_ms)

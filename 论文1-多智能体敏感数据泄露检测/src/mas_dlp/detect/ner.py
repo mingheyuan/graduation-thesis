@@ -114,6 +114,17 @@ def decode(text: str, tags: list[str]) -> list[tuple[str, int, int]]:
 
 
 _SEG = re.compile(r"[^\n]{1,160}")
+_NAME_OK = re.compile(r"[一-鿿]{2,4}|[一-鿿]{1,3}·[一-鿿]{1,3}")
+_CJK = re.compile(r"[一-鿿]")
+
+
+def _plausible(label: str, val: str) -> bool:
+    """实体合法性约束：统计模型偶尔会把数字串、带掩码的片段标成实体，这里按类别的基本形态过滤。"""
+    if label == "NAME":
+        return bool(_NAME_OK.fullmatch(val))
+    if label == "ADDR":
+        return len(val) >= 5 and len(_CJK.findall(val)) >= 3 and any(ch in _ADDR_CH for ch in val)
+    return len(val) >= 2 and bool(_CJK.search(val))
 
 
 def find_entities(text: str) -> list[tuple[str, str, int, int]]:
@@ -123,11 +134,7 @@ def find_entities(text: str) -> list[tuple[str, str, int, int]]:
         seg = m.group()
         for label, s, e in decode(seg, tag(seg)):
             val = seg[s:e]
-            if label == "NAME" and not (2 <= len(val) <= 4):
-                continue
-            if label == "ADDR" and len(val) < 5:
-                continue
-            if len(val) < 2:
+            if not _plausible(label, val):
                 continue
             out.append((label, val, m.start() + s, m.start() + e))
     return out

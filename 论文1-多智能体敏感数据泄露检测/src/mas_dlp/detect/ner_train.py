@@ -23,6 +23,10 @@ from . import ner
 
 SLOT = re.compile(r"\{(NAME|ORG|ADDR|TITLE)\}")
 TRAIN_TITLES = pools.TITLES[:15] + ["行政助理", "区域经理", "实习生导师", "首席架构师", "运营主管", "会计", "班主任", "科室主任", "仓库管理员", "法律顾问"]
+SENIORITY = ("高级", "资深", "初级", "中级", "首席")
+# 不含实体、但带长数字串的句子骨架：训练语料中这类负例过少时，模型会把证件号、订单号误标成地址
+DIGIT_CARRIERS = ("订单号：{n}", "身份证号{n}，请核对", "证件号码为 {n}", "卡号 {n} 已登记", "流水号{n}的记录已归档", "id_no={n}", "编号 {n} 对应的申请已受理",
+                  "请在系统中查询 {n}", "{n}", "回执单号{n}，金额以系统为准", "trace_id={n} status=ok", "联系电话 {n}，工作日可接听")
 
 
 def fill_entity(rng: random.Random, kind: str, split: str) -> str:
@@ -36,7 +40,27 @@ def fill_entity(rng: random.Random, kind: str, split: str) -> str:
     if kind == "ADDR":
         a = pools.gen_address(rng, split)
         return rng.choice([a["full"], a["full"], a["office"], a["estate_only"], f"{a['city']}{a['district']}{a['road']}"])
-    return rng.choice(TRAIN_TITLES if split == "train" else pools.TITLES)
+    t = rng.choice(TRAIN_TITLES if split == "train" else pools.TITLES)
+    if split == "train" and not t.startswith(SENIORITY) and rng.random() < 0.25:
+        t = rng.choice(SENIORITY) + t
+    return t
+
+
+LEVEL_CARRIERS = ("难度：{w}", "{w} 面试题", "面试题 {w} 汇总", "职级 {w}", "{w}岗位的任职要求", "题库 {w} 第三套", "级别为{w}，待定档")
+
+
+def level_negative(rng: random.Random) -> tuple[str, list[str]]:
+    """“高、任、金”等既是姓氏又是常用词的字开头的等级词，单独出现时不是姓名。"""
+    text = rng.choice(LEVEL_CARRIERS).format(w=rng.choice(SENIORITY))
+    return text, ["O"] * len(text)
+
+
+def digit_negative(rng: random.Random) -> tuple[str, list[str]]:
+    n = "".join(rng.choice("0123456789") for _ in range(rng.choice((11, 12, 16, 18, 18, 19))))
+    if rng.random() < 0.15:
+        n = n[:-1] + "X"
+    text = rng.choice(DIGIT_CARRIERS).format(n=n)
+    return text, ["O"] * len(text)
 
 
 def fill(rng: random.Random, template: str, split: str) -> tuple[str, list[str]]:
@@ -73,6 +97,8 @@ def main() -> None:
     held, train_t = tpls[:k], tpls[k:]
     held_n, train_n = negs[:kn], negs[kn:]
     train = [fill(rng, t, "train") for t in train_t for _ in range(a.fills)] + [(t, ["O"] * len(t)) for t in train_n for _ in range(2)]
+    train += [digit_negative(rng) for _ in range(300)]
+    train += [level_negative(rng) for _ in range(60)]
     test = [fill(rng, t, "test") for t in held for _ in range(3)] + [(t, ["O"] * len(t)) for t in held_n]
 
     trainer = pycrfsuite.Trainer(verbose=False)
