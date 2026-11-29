@@ -23,6 +23,9 @@ SEED = 42
 # "deepseek-chat" 是 DeepSeek 接口的兼容别名，实验期间服务端由 deepseek-flash
 # （DeepSeek-V4.1-Flash）应答，见缓存记录中的 model 字段。
 EXPERIMENT_MODEL = "deepseek-chat"
+# 2026-11-29 起的补充实验经由一个 OpenAI 兼容的中转接口调用同一个模型，它在那里的名字不同；
+# 用环境变量 MAKG_WIRE_MODEL 指定实际发送的模型名，缓存键仍按 EXPERIMENT_MODEL 计算。
+WIRE_MODEL = os.environ.get("MAKG_WIRE_MODEL", "")
 EXPERIMENT_EXTRA_BODY = {"thinking": {"type": "disabled"}}
 CACHE_DIR = ROOT / "experiments" / "cache"
 RESULTS_DIR = ROOT / "experiments" / "results"
@@ -32,7 +35,8 @@ def make_llm(cache_name: str) -> LLMClient:
     """每组实验一个缓存文件；缓存只含"请求哈希 → 响应"，可以公开。"""
     settings = get_settings()
     llm = LLMClient.from_settings(settings, cache_path=str(CACHE_DIR / f"{cache_name}.jsonl"))
-    llm.model, llm.extra_body = EXPERIMENT_MODEL, EXPERIMENT_EXTRA_BODY
+    llm.model, llm.extra_body, llm.wire_model = EXPERIMENT_MODEL, EXPERIMENT_EXTRA_BODY, WIRE_MODEL
+    llm.stream = os.environ.get("MAKG_STREAM") == "1"       # 流式接收，缓存键不变
     # MAKG_CACHE_ONLY=1：只读缓存，不发出任何 API 请求（复现论文结果时使用，无需密钥）
     llm.cache_only = os.environ.get("MAKG_CACHE_ONLY") == "1"
     return llm

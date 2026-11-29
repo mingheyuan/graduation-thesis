@@ -1,0 +1,4 @@
+# latexmk 配置：用 XeLaTeX 编译（中文由 ctex 宏包处理），参考文献用 BibTeX
+$pdf_mode = 5;
+$xelatex = 'xelatex -interaction=nonstopmode -file-line-error %O %S';
+$bibtex_use = 2;

@@ -37,6 +37,7 @@ SENT_CONFIGS = [
 SHORT = {"single": "单智能体", "single_selfcheck": "单智能体自检", "ma_extract": "实体+关系", "ma_audit_rule": "+规则审核", "ma_audit_nofb": "+大模型审核", "ma_full": "完整系统"}
 DOC_CONFIGS = [
     ("single", "单智能体基线"),
+    ("single_selfcheck", "单智能体自检"),
     ("ma_extract", "实体+关系智能体（无融合）"),
     ("ma_fusion_rule", "+融合（纯规则）"),
     ("ma_fusion", "+融合智能体"),
@@ -282,7 +283,7 @@ def fig_document(sub: dict) -> None:
     f1 = [100 * sub["metrics"][k]["relation_fact"]["f1"] for k in keys]
     lo = [100 * sub["metrics"][k]["relation_fact"]["ci95"]["f1"][0] for k in keys]
     hi = [100 * sub["metrics"][k]["relation_fact"]["ci95"]["f1"][1] for k in keys]
-    fig, ax = plt.subplots(figsize=(8.6, 4.2))
+    fig, ax = plt.subplots(figsize=(8.6, 4.6))
     ys = list(range(len(keys)))[::-1]
     ax.barh(ys, f1, height=0.5, color=BLUE, zorder=2)
     ax.errorbar(f1, ys, xerr=[[f - l for f, l in zip(f1, lo)], [h - f for f, h in zip(f1, hi)]],
@@ -293,7 +294,7 @@ def fig_document(sub: dict) -> None:
     ax.set_yticks(ys, [labels[k] for k in keys], fontsize=10)
     ax.set_xlim(30, max(hi) + 11)
     ax.set_xlabel("关系事实 F1（%）")
-    ax.set_title(f"Re-DocRED 子集（{sub['n']} 篇）", loc="left")
+    ax.set_title(f"Re-DocRED 开发集抽样（{sub['n']} 篇）", loc="left")
     style(ax, "x")
     fig.savefig(FIG / "fig_document.png")
     plt.close(fig)
@@ -319,9 +320,38 @@ def fig_cost(conll: dict, duie: dict) -> None:
     plt.close(fig)
 
 
+def variance_section() -> list[str]:
+    """重复运行的汇总（由 analyze_runs.py 生成的 run_variance.json）。"""
+    path = RES / "run_variance.json"
+    if not path.exists():
+        return []
+    data = json.loads(path.read_text(encoding="utf-8"))
+    names = dict(SENT_CONFIGS)
+    out = ["", "## 6 重复运行（由 `analyze_runs.py` 生成）", "",
+           "同一组样本、提示词和参数，各次运行使用独立的缓存；第 1 次即上面各节的正式结果。"]
+    for ds, title in (("conll04", "CoNLL04"), ("duie", "DuIE 2.0")):
+        if ds not in data:
+            continue
+        res = data[ds]
+        n = len(res["runs"])
+        runs = " | ".join(f"第 {i + 1} 次" for i in range(n))
+        out += ["", f"{title} 各次运行的关系 F1（%）：", "", f"| 系统 | {runs} | 均值 | 标准差 |", "| --- |" + " --- |" * (n + 2)]
+        for c, e in res["configs"].items():
+            f1 = e["f1"]
+            out.append(f"| {names[c]} | " + " | ".join(f"{v:.2f}" for v in f1["values"]) + f" | {f1['mean']:.2f} | {f1['std']:.2f} |")
+        out += ["", f"{title} 各项比较的 F1 差值（百分点；括号内为配对检验的单侧 p 值）：", "",
+                f"| 比较（B 相对 A） | {runs} | 均值 |", "| --- |" + " --- |" * (n + 1)]
+        for key, e in res["pairs"].items():
+            b, a = key.split("_vs_")
+            cells = " | ".join(f"{d:+.2f}（{p:.3f}）" for d, p in zip(e["deltas"], e["p_values"]))
+            out.append(f"| {names[b]} 相对 {names[a]} | {cells} | {e['mean']:+.2f} |")
+    return out
+
+
 def main() -> None:
     FIG.mkdir(exist_ok=True)
-    conll, duie, doc, sub = load("conll04-main"), load("duie-main"), load("redocred-main"), load("redocred-main-sub100")
+    conll, duie, doc = load("conll04-main"), load("duie-main"), load("redocred-main")
+    sub = doc          # 文档级的全部配置现在都在 200 篇上运行
     err = json.loads((RES / "error_analysis.json").read_text(encoding="utf-8"))
     sent_pairs = [("single", "single_selfcheck"), ("single", "ma_extract"), ("single_selfcheck", "ma_extract"),
                   ("ma_extract", "ma_audit_rule"), ("ma_extract", "ma_audit_nofb"),
@@ -351,24 +381,24 @@ def main() -> None:
     out += ["", f"融合过程统计（200 篇）：实体名 {st['fusion_mentions']} 个，归并为 {st['fusion_nodes']} 个节点；规则直接合并 {st['fusion_rule_merges']} 次；"
             f"交大模型判定的候选对 {st['fusion_llm_pairs']} 对，其中判为同一实体 {st['fusion_llm_merges']} 对；三元组 {st['fusion_triples_in']} → {st['fusion_triples_out']}。"]
     out += ["", "调用开销：", ""] + cost_table(doc, DOC_CONFIGS)
-    out += ["", "## 4 Re-DocRED 子集（200 篇中的前 100 篇）：完整流水线", "",
-            "带审核的配置因 API 额度限制只在前 100 篇上运行，其余配置在同一子集上重新统计以便比较。", ""]
-    out += document_table(sub) + ["", "配对自助检验（关系事实 F1）：", ""]
+    out += ["", "## 4 Re-DocRED 开发集抽样（200 篇）：完整流水线", "",
+            "带审核的配置第一批（2026-11-29 上午，DeepSeek 官方接口）在 200 篇上运行到一半时因额度中断，余下的调用和单智能体自检对照在同日下午经中转接口调用同一版本的模型补齐。", "",
+            "配对自助检验（关系事实 F1）：", ""]
     out += ["| 比较（B 相对 A） | 事实 F1 差值 | 95% 置信区间 | p 值 |", "| --- | --- | --- | --- |"]
     for a, b in [("single", "ma_full"), ("ma_extract", "ma_full"), ("ma_extract", "ma_fusion"), ("ma_fusion", "ma_full"),
                  ("ma_extract", "ma_audit"),
-                 ("ma_extract", "ma_audit_nofb"), ("ma_fusion", "ma_full_nofb"), ("ma_full_nofb", "ma_full")]:
+                 ("ma_extract", "ma_audit_nofb"), ("ma_fusion", "ma_full_nofb"), ("ma_full_nofb", "ma_full"),
+                 ("single", "single_selfcheck"), ("single_selfcheck", "ma_extract"), ("single_selfcheck", "ma_full")]:
         t = sub["significance"][f"{b}_vs_{a}"]["rel"]
         out.append(f"| {names[b]} 相对 {names[a]} | {100 * t['delta_f1']:+.2f} | [{100 * t['ci95'][0]:+.2f}, {100 * t['ci95'][1]:+.2f}] | {t['p_value']:.3f} |")
     s2 = sub["metrics"]["ma_full"]["pipeline_stats"]
-    out += ["", f"完整流水线的审核统计（100 篇）：通过 {s2['audit_accepted']} 条，拒绝 {s2['audit_rejected']} 条（其中规则拒绝 {s2.get('audit_rule_rejected', 0)} 条），"
+    out += ["", f"完整流水线的审核统计（200 篇）：通过 {s2['audit_accepted']} 条，拒绝 {s2['audit_rejected']} 条（其中规则拒绝 {s2.get('audit_rule_rejected', 0)} 条），"
             f"修正 {s2['audit_revised']} 条；审核智能体提出疑似遗漏 {s2['audit_feedback_suggested']} 条，经关系抽取智能体复核后补入 {s2['audit_feedback_added']} 条；"
             f"剔除实体 {s2['audit_entity_dropped']} 个。"]
-    da = err["redocred_sub100"]["audit"]
-    out += ["", f"审核决定与标注的符合情况（100 篇，完整系统）：被拒绝的三元组中不在标注里的 {da['rejected_not_in_gold']} 条、在标注里的 {da['rejected_in_gold']} 条；"
+    da = err["redocred"]["audit"]
+    out += ["", f"审核决定与标注的符合情况（200 篇，完整系统）：被拒绝的三元组中不在标注里的 {da['rejected_not_in_gold']} 条、在标注里的 {da['rejected_in_gold']} 条；"
             f"反馈补充的三元组中在标注里的 {da['feedback_in_gold']} 条、不在标注里的 {da['feedback_not_in_gold']} 条；"
             f"审核修正后通过的三元组中在标注里的 {da['revised_in_gold']} 条、不在标注里的 {da['revised_not_in_gold']} 条。"]
-    out += ["", "调用开销：", ""] + cost_table(sub, DOC_CONFIGS)
     out += ["", "## 5 错误分析（由 `analyze_errors.py` 生成）", ""]
     names = dict(SENT_CONFIGS)
     for ds, title in (("conll04", "CoNLL04"), ("duie", "DuIE 2.0")):
@@ -390,6 +420,7 @@ def main() -> None:
     ea = err["conll04"]["entity_audit"]
     out += [f"CoNLL04 上审核智能体对实体的处理：剔除 {ea['dropped_total']} 个，其中不在标注里的 {ea['dropped_not_in_gold']} 个、在标注里的 {ea['dropped_in_gold']} 个；"
             f"改类型 {ea['retyped_total']} 个，其中改成与标注一致的 {ea['retyped_to_gold']} 个、把原本正确的改错的 {ea['retyped_from_gold']} 个。"]
+    out += variance_section()
     (RES / "summary.md").write_text("\n".join(out) + "\n", encoding="utf-8")
 
     fig_sentence_f1(conll, duie)

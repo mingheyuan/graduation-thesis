@@ -119,13 +119,15 @@ def main() -> None:
     ap.add_argument("--tag", default="main")
     ap.add_argument("--configs", default=",".join(CONFIGS))
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--rep", type=int, default=0, help="重复运行的编号：样本不变，使用独立的缓存和结果目录（-repN）")
     args = ap.parse_args()
+    suffix = f"-rep{args.rep}" if args.rep else ""
 
     train, data = load(args.dataset, args.split, args.limit, args.tag)
     schema = schema_with_examples(args.dataset, train[:2000])
-    llm = make_llm(f"{args.dataset}-{args.tag}")
+    llm = make_llm(f"{args.dataset}-{args.tag}{suffix}")
     coordinator = Coordinator(llm)
-    out_dir = RESULTS_DIR / f"{args.dataset}-{args.tag}"
+    out_dir = RESULTS_DIR / f"{args.dataset}-{args.tag}{suffix}"
     out_dir.mkdir(parents=True, exist_ok=True)
     typed = args.dataset == "conll04"
     rel_only = args.dataset == "duie"

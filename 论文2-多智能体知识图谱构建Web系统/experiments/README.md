@@ -1,13 +1,18 @@
 # 实验
 
-全部实验都用 DeepSeek-V4.1-Flash（关闭思考模式，`temperature=0`）真实运行得到。请求中的模型名是 DeepSeek 接口的兼容别名 `deepseek-chat`，服务端实际由 `deepseek-flash` 应答，每条缓存记录的 `model` 字段记录了应答模型。
+全部实验都用 DeepSeek-V4.1-Flash（版本 1017，关闭思考模式，`temperature=0`）真实运行得到，每条缓存记录的 `model` 字段记录了应答模型。实验分两批完成：
+
+- 第一批（2026-11-29 上午）直接调用 DeepSeek 官方接口。请求中的模型名是兼容别名 `deepseek-chat`，服务端由 `deepseek-flash` 应答。句子级的正式结果、文档级融合实验和带审核配置的大部分调用属于这一批。
+- 第二批（同日下午）经由一个 OpenAI 兼容的中转接口调用同一版本的模型（应答标识 `deepseek-v4-1-flash-261017`）。CoNLL04 和 DuIE 的重复运行、文档级带审核配置中余下的调用和文档级的单智能体自检属于这一批。缓存键仍按 `deepseek-chat` 计算（见 `common.py` 中的 `MAKG_WIRE_MODEL`），所以两批的缓存可以放在一起使用。
 
 ## 目录
 
 | 路径 | 内容 |
 | --- | --- |
 | `run_sentence.py` | 句子级抽取实验（CoNLL04、DuIE 2.0）：单智能体基线与多智能体各配置的对比 |
-| `run_document.py` | 文档级实验（Re-DocRED）：知识融合智能体的评估 |
+| `run_document.py` | 文档级实验（Re-DocRED）：知识融合智能体的评估、文档级的完整流水线 |
+| `analyze_audit.py` / `analyze_errors.py` | 审核决定与标注的符合情况、错误类型分布、按句子复杂度分组的结果 |
+| `analyze_runs.py` | 汇总同一实验的多次独立运行，估计重新调用模型带来的波动 |
 | `metrics.py` | P/R/F1（微平均、宏平均）、自助法置信区间、配对自助检验 |
 | `datasets.py` / `common.py` | 数据读取、抽样、示例选取、带缓存的模型客户端 |
 | `build_duie_schema.py` / `build_redocred_schema.py` | 生成数据集对应的 Schema |
@@ -15,7 +20,7 @@
 | `results/<数据集>-<tag>/` | 每个系统配置的逐样本原始输出（`<配置>.jsonl`）与汇总指标（`metrics.json`） |
 | `make_report.py` | 由各 `metrics.json` 生成汇总表 `results/summary.md` 和论文用图 `figures/*.png` |
 
-`tag` 为 `main` 的是论文报告的正式结果；`devtune*` 是在开发数据上调试提示词时的记录，不作为结论。
+`tag` 为 `main` 的是论文报告的正式结果；`main-rep2`、`main-rep3` 是样本和设置完全相同、使用独立缓存的重复运行；`devtune*` 是在开发数据上调试提示词时的记录，不作为结论。
 
 ## 复现
 
@@ -23,16 +28,17 @@
 python data/download.py                      # 下载数据集
 # 只读缓存模式：不发出任何 API 请求，不需要密钥，得到与论文完全相同的数字
 MAKG_CACHE_ONLY=1 python experiments/run_sentence.py conll04 --split test --tag main
+MAKG_CACHE_ONLY=1 python experiments/run_sentence.py conll04 --split test --tag main --rep 2    # 以及 --rep 3
 MAKG_CACHE_ONLY=1 python experiments/run_sentence.py duie --split dev --limit 1000 --tag main
-MAKG_CACHE_ONLY=1 python experiments/run_document.py --split dev --limit 200 --tag main \
-    --configs single,ma_extract,ma_fusion_rule,ma_fusion
-MAKG_CACHE_ONLY=1 python experiments/run_document.py --split dev --limit 200 --tag main --subset 100 \
-    --configs single,ma_extract,ma_fusion_rule,ma_fusion,ma_audit_nofb,ma_audit,ma_full_nofb,ma_full
-python experiments/analyze_audit.py && python experiments/analyze_errors.py   # 审核决定正误、错误类型等分析
+MAKG_CACHE_ONLY=1 python experiments/run_sentence.py duie --split dev --limit 1000 --tag main --rep 2
+MAKG_CACHE_ONLY=1 python experiments/run_document.py --split dev --limit 200 --tag main
+python experiments/analyze_audit.py && python experiments/analyze_errors.py && python experiments/analyze_runs.py
 python experiments/make_report.py            # 生成 results/summary.md 汇总表和 figures/ 下的图
 ```
 
-去掉 `MAKG_CACHE_ONLY=1` 并删除对应的缓存文件即可用自己的密钥重新调用模型。云端模型的输出不保证逐字节一致，重新调用得到的数字可能有小幅波动。
+去掉 `MAKG_CACHE_ONLY=1` 并删除对应的缓存文件（或用 `--rep N` 另开一份缓存）即可用自己的密钥重新调用模型。云端模型的输出不保证逐字节一致，重新调用得到的数字会有波动，波动的大小见 `results/run_variance.json`。
+
+与接入方式有关的两个环境变量：`MAKG_WIRE_MODEL` 指定实际发给服务端的模型名（不同服务商对同一个模型的叫法不同，缓存键不受影响）；`MAKG_STREAM=1` 改用流式接收（有的网关会在很长的非流式响应返回之前断开连接）。
 
 ## 实验设置
 
@@ -63,6 +69,7 @@ python experiments/make_report.py            # 生成 results/summary.md 汇总�
 
 ## 说明
 
-- Re-DocRED 上带审核的配置单篇输出长、费用高，而 API 账户额度有限：这些配置（`ma_audit_nofb`、`ma_audit`、`ma_full_nofb`、`ma_full`）只在抽样结果的前 100 篇上运行（`--subset 100`，结果在 `results/redocred-main-sub100/`，其余配置在同一子集上重新统计）。融合相关的四个配置在 200 篇上完整运行。
-- `single_selfcheck` 是"单智能体自检"对照：同一个模型在同一段对话里检查并修改一遍自己的输出，调用次数与"实体+关系"两个智能体相同。它只在两个句子级数据集上运行。
+- Re-DocRED 的全部配置都在抽样的 200 篇上运行。带审核的四个配置（`ma_audit_nofb`、`ma_audit`、`ma_full_nofb`、`ma_full`）第一批在 200 篇上运行到一半时因 API 额度中断，论文曾只报告前 100 篇（`--subset 100`）；余下的调用在第二批补齐，现在报告全部 200 篇。
+- `single_selfcheck` 是"单智能体自检"对照：同一个模型在同一段对话里检查并修改一遍自己的输出，调用次数与"实体+关系"两个智能体相同。
+- Re-DocRED 的 200 篇中有 4 篇，单智能体基线的输出陷入重复、达到服务端的输出长度上限（8192 个词元）后被截断；程序按"输出不是合法 JSON"重试一次，这是基线的真实表现，没有做特殊处理。
 - DuIE 2.0 的协议不允许再分发数据，结果文件和缓存中没有完整的原句，只有样本在开发集中的行号，以及模型抽取出的实体、三元组、简短的证据片段和审核理由。其中约 7% 的句子较短，被某个证据片段覆盖了大部分；是否保留这部分文件，请对照 DuIE 的协议决定。

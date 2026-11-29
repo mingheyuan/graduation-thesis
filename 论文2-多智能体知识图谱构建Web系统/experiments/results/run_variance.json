@@ -1,0 +1,681 @@
+{
+ "conll04": {
+  "runs": [
+   "conll04-main",
+   "conll04-main-rep2",
+   "conll04-main-rep3"
+  ],
+  "n": 288,
+  "configs": {
+   "single": {
+    "p": {
+     "values": [
+      56.09,
+      57.17,
+      57.24
+     ],
+     "mean": 56.83,
+     "std": 0.65
+    },
+    "r": {
+     "values": [
+      63.55,
+      64.78,
+      64.29
+     ],
+     "mean": 64.2,
+     "std": 0.62
+    },
+    "f1": {
+     "values": [
+      59.58,
+      60.74,
+      60.56
+     ],
+     "mean": 60.29,
+     "std": 0.62
+    },
+    "entity_f1": {
+     "values": [
+      78.48,
+      78.47,
+      78.71
+     ],
+     "mean": 78.55,
+     "std": 0.14
+    }
+   },
+   "single_selfcheck": {
+    "p": {
+     "values": [
+      60.84,
+      59.02,
+      60.4
+     ],
+     "mean": 60.09,
+     "std": 0.95
+    },
+    "r": {
+     "values": [
+      60.84,
+      59.61,
+      60.1
+     ],
+     "mean": 60.18,
+     "std": 0.62
+    },
+    "f1": {
+     "values": [
+      60.84,
+      59.31,
+      60.25
+     ],
+     "mean": 60.13,
+     "std": 0.77
+    },
+    "entity_f1": {
+     "values": [
+      78.47,
+      78.34,
+      78.41
+     ],
+     "mean": 78.41,
+     "std": 0.07
+    }
+   },
+   "ma_extract": {
+    "p": {
+     "values": [
+      57.77,
+      57.36,
+      57.91
+     ],
+     "mean": 57.68,
+     "std": 0.28
+    },
+    "r": {
+     "values": [
+      65.02,
+      65.27,
+      66.75
+     ],
+     "mean": 65.68,
+     "std": 0.93
+    },
+    "f1": {
+     "values": [
+      61.18,
+      61.06,
+      62.01
+     ],
+     "mean": 61.42,
+     "std": 0.52
+    },
+    "entity_f1": {
+     "values": [
+      77.83,
+      77.7,
+      78.11
+     ],
+     "mean": 77.88,
+     "std": 0.21
+    }
+   },
+   "ma_audit_rule": {
+    "p": {
+     "values": [
+      59.82,
+      60.23,
+      59.87
+     ],
+     "mean": 59.97,
+     "std": 0.22
+    },
+    "r": {
+     "values": [
+      64.53,
+      65.27,
+      66.5
+     ],
+     "mean": 65.44,
+     "std": 1.0
+    },
+    "f1": {
+     "values": [
+      62.09,
+      62.65,
+      63.01
+     ],
+     "mean": 62.58,
+     "std": 0.47
+    },
+    "entity_f1": {
+     "values": [
+      77.83,
+      77.7,
+      78.11
+     ],
+     "mean": 77.88,
+     "std": 0.21
+    }
+   },
+   "ma_audit_nofb": {
+    "p": {
+     "values": [
+      63.43,
+      64.41,
+      64.68
+     ],
+     "mean": 64.17,
+     "std": 0.66
+    },
+    "r": {
+     "values": [
+      62.81,
+      63.3,
+      64.04
+     ],
+     "mean": 63.38,
+     "std": 0.62
+    },
+    "f1": {
+     "values": [
+      63.12,
+      63.85,
+      64.36
+     ],
+     "mean": 63.78,
+     "std": 0.62
+    },
+    "entity_f1": {
+     "values": [
+      78.44,
+      78.2,
+      78.89
+     ],
+     "mean": 78.51,
+     "std": 0.35
+    }
+   },
+   "ma_full": {
+    "p": {
+     "values": [
+      62.2,
+      63.39,
+      63.66
+     ],
+     "mean": 63.08,
+     "std": 0.78
+    },
+    "r": {
+     "values": [
+      62.81,
+      63.55,
+      64.29
+     ],
+     "mean": 63.55,
+     "std": 0.74
+    },
+    "f1": {
+     "values": [
+      62.5,
+      63.47,
+      63.97
+     ],
+     "mean": 63.31,
+     "std": 0.75
+    },
+    "entity_f1": {
+     "values": [
+      78.41,
+      78.2,
+      78.89
+     ],
+     "mean": 78.5,
+     "std": 0.35
+    }
+   }
+  },
+  "pairs": {
+   "single_selfcheck_vs_single": {
+    "deltas": [
+     1.25,
+     -1.43,
+     -0.31
+    ],
+    "p_values": [
+     0.117,
+     0.918,
+     0.588
+    ],
+    "mean": -0.16,
+    "all_positive": false,
+    "all_negative": false
+   },
+   "ma_extract_vs_single": {
+    "deltas": [
+     1.6,
+     0.32,
+     1.46
+    ],
+    "p_values": [
+     0.165,
+     0.443,
+     0.195
+    ],
+    "mean": 1.13,
+    "all_positive": true,
+    "all_negative": false
+   },
+   "ma_audit_rule_vs_single_selfcheck": {
+    "deltas": [
+     1.25,
+     3.33,
+     2.76
+    ],
+    "p_values": [
+     0.228,
+     0.026,
+     0.058
+    ],
+    "mean": 2.45,
+    "all_positive": true,
+    "all_negative": false
+   },
+   "ma_audit_rule_vs_ma_extract": {
+    "deltas": [
+     0.9,
+     1.59,
+     1.0
+    ],
+    "p_values": [
+     0.01,
+     0.0,
+     0.003
+    ],
+    "mean": 1.16,
+    "all_positive": true,
+    "all_negative": false
+   },
+   "ma_audit_nofb_vs_ma_audit_rule": {
+    "deltas": [
+     1.03,
+     1.2,
+     1.35
+    ],
+    "p_values": [
+     0.088,
+     0.055,
+     0.065
+    ],
+    "mean": 1.19,
+    "all_positive": true,
+    "all_negative": false
+   },
+   "ma_full_vs_ma_audit_nofb": {
+    "deltas": [
+     -0.62,
+     -0.38,
+     -0.39
+    ],
+    "p_values": [
+     1.0,
+     0.911,
+     0.907
+    ],
+    "mean": -0.46,
+    "all_positive": false,
+    "all_negative": true
+   },
+   "ma_full_vs_single_selfcheck": {
+    "deltas": [
+     1.66,
+     4.15,
+     3.72
+    ],
+    "p_values": [
+     0.172,
+     0.009,
+     0.017
+    ],
+    "mean": 3.18,
+    "all_positive": true,
+    "all_negative": false
+   },
+   "ma_full_vs_single": {
+    "deltas": [
+     2.92,
+     2.73,
+     3.41
+    ],
+    "p_values": [
+     0.05,
+     0.068,
+     0.03
+    ],
+    "mean": 3.02,
+    "all_positive": true,
+    "all_negative": false
+   }
+  }
+ },
+ "duie": {
+  "runs": [
+   "duie-main",
+   "duie-main-rep2"
+  ],
+  "n": 1000,
+  "configs": {
+   "single": {
+    "p": {
+     "values": [
+      61.77,
+      61.4
+     ],
+     "mean": 61.58,
+     "std": 0.26
+    },
+    "r": {
+     "values": [
+      72.57,
+      72.24
+     ],
+     "mean": 72.41,
+     "std": 0.23
+    },
+    "f1": {
+     "values": [
+      66.73,
+      66.38
+     ],
+     "mean": 66.56,
+     "std": 0.25
+    },
+    "entity_f1": {
+     "values": [
+      80.53,
+      80.1
+     ],
+     "mean": 80.32,
+     "std": 0.3
+    }
+   },
+   "single_selfcheck": {
+    "p": {
+     "values": [
+      66.98,
+      65.96
+     ],
+     "mean": 66.47,
+     "std": 0.72
+    },
+    "r": {
+     "values": [
+      70.18,
+      69.58
+     ],
+     "mean": 69.88,
+     "std": 0.42
+    },
+    "f1": {
+     "values": [
+      68.54,
+      67.72
+     ],
+     "mean": 68.13,
+     "std": 0.58
+    },
+    "entity_f1": {
+     "values": [
+      80.57,
+      80.19
+     ],
+     "mean": 80.38,
+     "std": 0.27
+    }
+   },
+   "ma_extract": {
+    "p": {
+     "values": [
+      66.44,
+      66.17
+     ],
+     "mean": 66.3,
+     "std": 0.19
+    },
+    "r": {
+     "values": [
+      72.79,
+      72.79
+     ],
+     "mean": 72.79,
+     "std": 0.0
+    },
+    "f1": {
+     "values": [
+      69.47,
+      69.32
+     ],
+     "mean": 69.39,
+     "std": 0.1
+    },
+    "entity_f1": {
+     "values": [
+      80.97,
+      81.27
+     ],
+     "mean": 81.12,
+     "std": 0.21
+    }
+   },
+   "ma_audit_rule": {
+    "p": {
+     "values": [
+      68.72,
+      68.76
+     ],
+     "mean": 68.74,
+     "std": 0.03
+    },
+    "r": {
+     "values": [
+      72.08,
+      72.08
+     ],
+     "mean": 72.08,
+     "std": 0.0
+    },
+    "f1": {
+     "values": [
+      70.36,
+      70.38
+     ],
+     "mean": 70.37,
+     "std": 0.01
+    },
+    "entity_f1": {
+     "values": [
+      80.91,
+      81.08
+     ],
+     "mean": 81.0,
+     "std": 0.12
+    }
+   },
+   "ma_audit_nofb": {
+    "p": {
+     "values": [
+      70.76,
+      70.87
+     ],
+     "mean": 70.82,
+     "std": 0.08
+    },
+    "r": {
+     "values": [
+      69.42,
+      68.98
+     ],
+     "mean": 69.2,
+     "std": 0.31
+    },
+    "f1": {
+     "values": [
+      70.09,
+      69.91
+     ],
+     "mean": 70.0,
+     "std": 0.12
+    },
+    "entity_f1": {
+     "values": [
+      80.32,
+      80.13
+     ],
+     "mean": 80.22,
+     "std": 0.13
+    }
+   },
+   "ma_full": {
+    "p": {
+     "values": [
+      70.47,
+      70.46
+     ],
+     "mean": 70.46,
+     "std": 0.0
+    },
+    "r": {
+     "values": [
+      69.85,
+      69.58
+     ],
+     "mean": 69.72,
+     "std": 0.19
+    },
+    "f1": {
+     "values": [
+      70.16,
+      70.02
+     ],
+     "mean": 70.09,
+     "std": 0.1
+    },
+    "entity_f1": {
+     "values": [
+      80.42,
+      80.33
+     ],
+     "mean": 80.38,
+     "std": 0.07
+    }
+   }
+  },
+  "pairs": {
+   "single_selfcheck_vs_single": {
+    "deltas": [
+     1.81,
+     1.34
+    ],
+    "p_values": [
+     0.0,
+     0.002
+    ],
+    "mean": 1.58,
+    "all_positive": true,
+    "all_negative": false
+   },
+   "ma_extract_vs_single": {
+    "deltas": [
+     2.73,
+     2.94
+    ],
+    "p_values": [
+     0.0,
+     0.0
+    ],
+    "mean": 2.83,
+    "all_positive": true,
+    "all_negative": false
+   },
+   "ma_audit_rule_vs_single_selfcheck": {
+    "deltas": [
+     1.82,
+     2.66
+    ],
+    "p_values": [
+     0.011,
+     0.0
+    ],
+    "mean": 2.24,
+    "all_positive": true,
+    "all_negative": false
+   },
+   "ma_audit_rule_vs_ma_extract": {
+    "deltas": [
+     0.89,
+     1.06
+    ],
+    "p_values": [
+     0.0,
+     0.0
+    ],
+    "mean": 0.98,
+    "all_positive": true,
+    "all_negative": false
+   },
+   "ma_audit_nofb_vs_ma_audit_rule": {
+    "deltas": [
+     -0.28,
+     -0.46
+    ],
+    "p_values": [
+     0.713,
+     0.807
+    ],
+    "mean": -0.37,
+    "all_positive": false,
+    "all_negative": true
+   },
+   "ma_full_vs_ma_audit_nofb": {
+    "deltas": [
+     0.07,
+     0.1
+    ],
+    "p_values": [
+     0.258,
+     0.24
+    ],
+    "mean": 0.09,
+    "all_positive": true,
+    "all_negative": false
+   },
+   "ma_full_vs_single_selfcheck": {
+    "deltas": [
+     1.62,
+     2.3
+    ],
+    "p_values": [
+     0.017,
+     0.001
+    ],
+    "mean": 1.96,
+    "all_positive": true,
+    "all_negative": false
+   },
+   "ma_full_vs_single": {
+    "deltas": [
+     3.42,
+     3.64
+    ],
+    "p_values": [
+     0.0,
+     0.0
+    ],
+    "mean": 3.53,
+    "all_positive": true,
+    "all_negative": false
+   }
+  }
+ }
+}

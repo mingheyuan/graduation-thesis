@@ -53,8 +53,9 @@ def main() -> None:
         "- `verified_refs.json`：完整书目数据（作者全名单、卷期页码、DOI）。",
         "- `notes.md`：按主题分组的阅读笔记。",
         "- `build_readme.py`：由 JSON 重新生成本文件和笔记。",
+        "- `make_bib.py`：由 JSON 生成论文用的 BibTeX 文件 `thesis/refs.bib`。",
         "",
-        "论文正文实际引用的文献是本清单的子集，见 `thesis/09-参考文献.md`。",
+        "论文正文实际引用的文献是本清单的子集，见 `thesis/毕业论文.pdf` 的参考文献表。",
         "",
     ]
     notes = ["# 文献笔记", "", "要点依据各文献的摘要整理；标注「未读到摘要」的条目只核实了书目信息。", ""]

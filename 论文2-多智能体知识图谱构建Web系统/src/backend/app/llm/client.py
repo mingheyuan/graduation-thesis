@@ -114,6 +114,11 @@ class LLMClient:
         self.usage = Usage()
         # 只读缓存模式：缓存未命中时报错而不是调用模型，用于零成本复现实验结果
         self.cache_only = cache_only
+        # 实际发给服务端的模型名；为空时与 model 相同。不同服务商对同一个模型的叫法不同，
+        # 缓存键始终用 model 计算，换服务商后已有缓存仍然有效
+        self.wire_model = ""
+        # 流式接收：输出很长时，有的服务端或网关会在非流式响应返回之前就断开连接
+        self.stream = False
         # transport 可注入，测试时用假模型替代真实 HTTP 调用
         self._transport = transport or self._http_transport
         self._http = httpx.Client(timeout=timeout) if transport is None else None
@@ -139,6 +144,8 @@ class LLMClient:
         last: Exception | None = None
         for attempt in range(self.max_retries + 1):
             try:
+                if self.stream:
+                    return self._post_stream(body, headers)
                 resp = self._http.post(f"{self.base_url}/chat/completions", json=body, headers=headers)
                 if resp.status_code in (429, 500, 502, 503, 504):
                     raise LLMError(f"HTTP {resp.status_code}: {resp.text[:200]}")
@@ -153,6 +160,34 @@ class LLMClient:
                 if attempt < self.max_retries:
                     time.sleep(min(2 ** attempt, 20))
         raise LLMError(f"大模型调用失败: {last}")
+
+    def _post_stream(self, body: dict, headers: dict) -> dict:
+        """以流式方式请求，把增量拼成与非流式响应相同的结构。"""
+        body = {**body, "stream": True, "stream_options": {"include_usage": True}}
+        parts: list[str] = []
+        usage: dict = {}
+        model, fingerprint, finish = "", "", None
+        with self._http.stream("POST", f"{self.base_url}/chat/completions", json=body, headers=headers) as resp:
+            if resp.status_code >= 400:
+                text = resp.read().decode("utf-8", "replace")
+                raise LLMError(f"HTTP {resp.status_code}: {text[:300]}")
+            for line in resp.iter_lines():
+                if not line.startswith("data:"):
+                    continue
+                data = line[5:].strip()
+                if data == "[DONE]":
+                    break
+                obj = json.loads(data)
+                model = obj.get("model") or model
+                fingerprint = obj.get("system_fingerprint") or fingerprint
+                usage = obj.get("usage") or usage
+                for choice in obj.get("choices") or []:
+                    parts.append((choice.get("delta") or {}).get("content") or "")
+                    finish = choice.get("finish_reason") or finish
+        if finish is None and not parts:
+            raise LLMError("流式响应没有内容")
+        return {"choices": [{"message": {"content": "".join(parts)}, "finish_reason": finish}],
+                "usage": usage, "model": model, "system_fingerprint": fingerprint}
 
     @staticmethod
     def _key(body: dict) -> str:
@@ -191,7 +226,7 @@ class LLMClient:
 
         if self.cache_only:
             raise LLMError("缓存未命中（当前为只读缓存模式，不会调用大模型）")
-        data = self._transport(body)
+        data = self._transport({**body, "model": self.wire_model} if self.wire_model else body)
         try:
             content = data["choices"][0]["message"]["content"] or ""
         except (KeyError, IndexError, TypeError) as exc:

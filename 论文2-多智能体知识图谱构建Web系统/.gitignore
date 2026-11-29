@@ -15,3 +15,16 @@ data/raw/
 # LLM 调用缓存数据库（体积大；实验原始输出另存 jsonl 入库）
 *.sqlite-journal
 *.egg-info/
+
+# LaTeX 编译的中间文件（成品是 thesis/毕业论文.pdf）
+thesis/*.aux
+thesis/chapters/*.aux
+thesis/*.toc
+thesis/*.out
+thesis/*.bbl
+thesis/*.blg
+thesis/*.fls
+thesis/*.fdb_latexmk
+thesis/*.xdv
+thesis/*.synctex.gz
+thesis/main.pdf

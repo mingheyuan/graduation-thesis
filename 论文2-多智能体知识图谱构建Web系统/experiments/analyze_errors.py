@@ -3,7 +3,8 @@
 1. 关系抽取错误的类型分布（单智能体基线与完整系统）；
 2. 按句内标注三元组数分组的关系 F1；
 3. 审核智能体剔除、改类型的实体与标注的符合情况（CoNLL04）；
-4. 文档级数据上审核拒绝与反馈补充的三元组与标注的符合情况（Re-DocRED 100 篇子集）。
+4. 文档级数据上审核拒绝与反馈补充的三元组与标注的符合情况（Re-DocRED 200 篇）；
+5. 稳健性检查：单智能体基线有几篇文档的输出因重复生成被截断、最终为空，去掉这些文档后重新比较。
 
 用法: python experiments/analyze_errors.py   （结果写入 results/error_analysis.json）
 """
@@ -14,7 +15,7 @@ import json
 import run_document as rd
 from common import RESULTS_DIR, SEED
 from datasets import load_conll04, load_duie, load_redocred, sample_ids
-from metrics import entity_set, norm_key, prf, triple_set
+from metrics import entity_set, micro, norm_key, paired_bootstrap, prf, triple_set
 
 read = lambda p: [json.loads(line) for line in open(p, encoding="utf-8")]  # noqa: E731
 FINAL = ("accepted", "unreviewed")
@@ -126,6 +127,21 @@ def document_audit(data, rows) -> dict:
     return out
 
 
+def document_robustness(data, results_dir) -> dict:
+    """单智能体基线输出为空的文档（输出陷入重复、被截断）对文档级比较的影响。"""
+    configs = ["single", "single_selfcheck", "ma_extract", "ma_fusion", "ma_full"]
+    rows = {c: read(results_dir / f"{c}.jsonl") for c in configs}
+    empty = [i for i, r in enumerate(rows["single"]) if not r["triples"]]
+    keep = [i for i in range(len(data)) if i not in empty]
+    rel = {c: [rd.evaluate_doc(rows[c][i], data[i])["rel"] for i in keep] for c in configs}
+    out = {"baseline_empty_docs": [data[i].id for i in empty], "n_kept": len(keep),
+           "relation_fact": {c: {k: round(v, 4) for k, v in micro(rel[c]).items() if k in ("p", "r", "f1")} for c in configs}}
+    for a, b in (("single", "ma_full"), ("single", "single_selfcheck"), ("single_selfcheck", "ma_full")):
+        t = paired_bootstrap(rel[a], rel[b])
+        out[f"{b}_vs_{a}"] = {"delta_f1": round(t["delta_f1"], 4), "ci95": [round(x, 4) for x in t["ci95"]], "p_value": t["p_value"]}
+    return out
+
+
 def main() -> None:
     conll = load_conll04("test")
     duie = sample_ids(load_duie("dev"), 1000, SEED, "duie_dev_main")
@@ -143,8 +159,9 @@ def main() -> None:
     train = load_redocred("train")
     examples = rd.pick_examples(train)
     pool = [s for s in load_redocred("dev") if s not in examples]
-    docs = sample_ids(pool, 200, SEED, "redocred_dev_main")[:100]
-    res["redocred_sub100"] = {"audit": document_audit(docs, read(RESULTS_DIR / "redocred-main-sub100" / "ma_full.jsonl"))}
+    docs = sample_ids(pool, 200, SEED, "redocred_dev_main")
+    res["redocred"] = {"audit": document_audit(docs, read(RESULTS_DIR / "redocred-main" / "ma_full.jsonl")),
+                       "robustness": document_robustness(docs, RESULTS_DIR / "redocred-main")}
     (RESULTS_DIR / "error_analysis.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(res, ensure_ascii=False, indent=1))
 

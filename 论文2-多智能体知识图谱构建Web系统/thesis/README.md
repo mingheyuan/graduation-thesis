@@ -1,61 +1,68 @@
-# 论文正文
+# 论文（LaTeX）
 
 题目：基于多智能体协同的知识图谱自动构建 Web 系统
+
+论文用 LaTeX 撰写，源文件在本目录，编译得到 `毕业论文.pdf`。
 
 ## 文件
 
 | 文件 | 内容 |
 | --- | --- |
-| `00-摘要.md` | 中英文摘要与关键词 |
-| `01-绪论.md` | 研究背景与意义、国内外研究现状、本文工作、组织结构 |
-| `02-相关技术.md` | 知识图谱与图数据库、大语言模型与提示工程、多智能体系统、Web 技术 |
-| `03-需求分析.md` | 系统目标、用户角色、功能与非功能需求、业务流程 |
-| `04-系统总体设计.md` | 架构、技术选型、功能模块、数据模型、接口、安全设计 |
-| `05-多智能体协同构建方法.md` | 协同机制与四个智能体的方法设计（核心章节） |
-| `06-系统实现与测试.md` | 后端与前端实现、系统截图、功能测试与性能测试 |
-| `07-实验与分析.md` | 三个数据集上的对比实验、消融、开销与局限性 |
-| `08-总结与展望.md` | 工作总结、不足与展望 |
-| `09-参考文献.md` | 61 篇参考文献（中文 11 篇、外文 50 篇），GB/T 7714 著录格式 |
-| `10-致谢.md` | 致谢草稿（需本人改写） |
-| `论文全稿.md` | 以上各部分合并的全稿 |
-| `毕业论文.docx` | **排版后的 Word 成品**：封面、声明、摘要、目录、正文、参考文献、致谢 |
-| `figures/` | 架构图、流程图的 Mermaid 源文件（`.mmd`）与渲染出的 PNG |
-| `src/` | 各章的源文件，文献用 `[@文献键]` 引用 |
-| `build.py` | 由 `src/` 生成各章成品、参考文献、全稿和开题报告 |
-| `make_docx.py` | 把全稿和开题报告排版为 Word 文档 |
+| `main.tex` | 主文件：封面、原创性声明、各章的装配顺序 |
+| `setup.tex` | 版式设置：页面、字体、标题、页眉页脚、图表题注、表格列型、代码与算法的样式 |
+| `chapters/abstract.tex` | 中英文摘要与关键词 |
+| `chapters/ch01-introduction.tex` | 第 1 章 绪论：研究背景与意义、国内外研究现状、本文工作、组织结构 |
+| `chapters/ch02-background.tex` | 第 2 章 相关技术 |
+| `chapters/ch03-requirements.tex` | 第 3 章 需求分析 |
+| `chapters/ch04-design.tex` | 第 4 章 系统总体设计 |
+| `chapters/ch05-method.tex` | 第 5 章 多智能体协同构建方法（核心章节） |
+| `chapters/ch06-implementation.tex` | 第 6 章 系统实现与测试 |
+| `chapters/ch07-experiments.tex` | 第 7 章 实验与分析 |
+| `chapters/ch08-conclusion.tex` | 第 8 章 总结与展望 |
+| `chapters/acknowledgements.tex` | 致谢（草稿，需本人改写） |
+| `refs.bib` | 参考文献数据库，由 `literature/make_bib.py` 根据 `literature/verified_refs.json` 生成 |
+| `figures/` | 结构图：Mermaid 源文件（`.mmd`）及渲染结果，`draw_figures.py` 绘制的用例图、业务流程图、功能模块图 |
+| `毕业论文.pdf` | 编译好的论文 |
 
-## 提交用哪个文件
+第 7 章的实验图在 `../experiments/figures/`，第 6 章的系统截图在 `../docs/screenshots/`，`setup.tex` 里的 `\graphicspath` 已包含这两个目录。
 
-Markdown 是写作和版本管理用的源文件，**提交给学校的是 Word（或由它导出的 PDF）**。`毕业论文.docx` 已按本科毕业论文的通用规范排版：
+## 编译
 
-- A4，页边距上下 2.5 cm、左 3 cm、右 2.5 cm；
-- 章标题黑体三号居中并另起一页，节标题黑体四号，小节标题黑体小四；
-- 正文宋体小四（西文 Times New Roman），首行缩进 2 字符，1.5 倍行距；
-- 图题、表题、表内文字五号（列多的表用小五）；表格为三线表，列宽按内容分配，行数不多的表不跨页；代码块 9 磅等宽字体，算法排成算法框；参考文献五号、悬挂缩进；
-- 封面和声明页不编页码，摘要和目录用罗马数字页码，正文用阿拉伯数字页码并带页眉。
-
-各学校的模板细则不同（封面样式、声明的固定文字、页眉内容、标题字号等），拿到学校模板后有两种做法：把 `make_docx.py` 开头的样式参数按模板改掉后重新生成；或者把 `毕业论文.docx` 的内容粘贴进学校模板并套用模板的样式。
-
-第一次用 Word 打开 `毕业论文.docx` 时，会提示是否更新域，选"是"即可让目录带上页码（也可以在目录上右键选择"更新域"）。封面上的学院、姓名、学号等需要自己填写，致谢需要自己改写。
-
-## 修改方法
-
-章节成品文件是生成的，**请修改 `src/` 下的源文件**，然后运行：
+需要 TeX Live 2022 及以上版本（或 MacTeX、MiKTeX），用 XeLaTeX 编译：
 
 ```bash
-python thesis/build.py                     # 重新编号引用，生成各章、参考文献、全稿和开题报告
-python thesis/make_docx.py                 # 生成 thesis/毕业论文.docx 和 docs/开题报告.docx
-python thesis/figures/render_mermaid.py    # 修改了 .mmd 后重新渲染图片
+cd thesis
+latexmk -xelatex main.tex        # 或者：xelatex main && bibtex main && xelatex main && xelatex main
 ```
 
-`make_docx.py` 依赖 `pypandoc-binary` 和 `python-docx`（`pip install pypandoc-binary python-docx`）。文献键对应 `literature/verified_refs.json` 中的 `key` 字段。脚本按首次引用的顺序编号，没有被引用的文献不会出现在参考文献表中。
+也可以直接运行 `make`。中文字体由 ctex 宏包按操作系统自动选择（Windows 用中易宋体和黑体，macOS 用华文宋体和黑体，Linux 和 Overleaf 用 Fandol 字体）；西文用 Times New Roman，系统里没有时用 TeX Gyre Termes。
+
+在 Overleaf 上编译：把 `thesis/`、`experiments/figures/` 和 `docs/screenshots/` 按原来的相对位置上传，编译器选 XeLaTeX，主文件选 `thesis/main.tex`。
+
+仓库里的 `毕业论文.pdf` 是在 Alpine Linux 的 TeX Live 2024 下编译的，中文为 Fandol 字体。
+
+## 版式
+
+按本科毕业论文的通用规范设置，集中在 `setup.tex`：
+
+- A4，页边距上下 2.5 cm、左 3 cm、右 2.5 cm；
+- 章标题黑体三号居中，节标题黑体四号，小节标题黑体小四；
+- 正文宋体小四（西文 Times），首行缩进 2 字符，1.5 倍行距；
+- 图题、表题黑体五号，图表按章编号（图 1-1、表 1-1）；表格为三线表；
+- 参考文献用 `gbt7714` 宏包按 GB/T 7714—2015 著录，正文中为上标的顺序编码；
+- 封面和声明页不编页码，摘要和目录用罗马数字页码，正文用阿拉伯数字页码并带页眉。
+
+各学校的模板细则不同。学校提供 LaTeX 模板时，把 `chapters/` 下的各章和 `refs.bib` 搬进模板即可（正文只用了常见宏包：`booktabs`、`tabularx`、`listings`、`algorithm`、`algpseudocode`、`amsmath`）；没有 LaTeX 模板时，按学校的格式要求改 `setup.tex` 和 `main.tex` 中的封面、声明。封面上的学院、姓名、学号等需要自己填写。
+
+## 写作约定
+
+- 图、表、算法、章节都用 `\label` 和 `\ref` 交叉引用，编号自动生成，不要手写编号。
+- 表格用 `tabularx`，列型 `L{比例}`、`C{比例}` 是可折行的左对齐、居中列，一张表各列的比例之和等于列数。
+- 文献用 `\cite{文献键}` 引用；新增文献时先在 `literature/verified_refs.json` 中登记并核实，再运行 `python literature/make_bib.py` 重新生成 `refs.bib`。没有被引用的条目不会出现在参考文献表中。
+- 修改 `figures/` 下的 `.mmd` 后运行 `python thesis/figures/render_mermaid.py` 重新渲染；用例图、业务流程图和功能模块图由 `python thesis/figures/draw_figures.py` 绘制。
 
 ## 数据来源
 
-- 第 7 章的全部数字取自 `experiments/results/summary.md`（由 `experiments/make_report.py` 根据原始结果生成）和 `experiments/results/audit_analysis.json`、`error_analysis.json`。
-- 第 6 章的性能数据取自 `experiments/results/perf_graph.json`；系统截图在 `docs/screenshots/`，由 `src/scripts/take_screenshots.py` 驱动真实运行的系统生成；表 6-7 的数据是生成截图那次运行的任务统计。
-- 第 7 章的图在 `experiments/figures/`。
-
-## 篇幅
-
-正文（摘要至第 8 章）约 4.3 万字（汉字、英文单词和数字合计，不含代码块）。
+- 第 7 章的数字取自 `experiments/results/summary.md`（由 `experiments/make_report.py` 根据原始结果生成）以及 `experiments/results/` 下的 `audit_analysis.json`、`error_analysis.json`、`run_variance.json`。
+- 第 6 章的性能数据取自 `experiments/results/perf_graph.json`；系统截图由 `src/scripts/take_screenshots.py` 驱动真实运行的系统生成；示例文本的构建结果表是生成截图那次运行的任务统计。
+- 第 7 章的图由 `experiments/make_report.py` 生成。
