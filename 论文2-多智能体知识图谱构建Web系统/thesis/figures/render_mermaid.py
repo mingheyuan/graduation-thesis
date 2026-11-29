@@ -29,7 +29,7 @@ def main() -> None:
             page.evaluate("""async () => {
                 mermaid.initialize({startOnLoad: false, theme: 'neutral', securityLevel: 'loose',
                     themeVariables: {fontFamily: '"PingFang SC","Microsoft YaHei",sans-serif', fontSize: '15px'},
-                    flowchart: {htmlLabels: true, curve: 'basis', useMaxWidth: false}, sequence: {useMaxWidth: false}, er: {useMaxWidth: false}});
+                    flowchart: {htmlLabels: true, curve: 'basis', useMaxWidth: false}, sequence: {useMaxWidth: false}, er: {useMaxWidth: false}, state: {useMaxWidth: false}});
                 await mermaid.run();
             }""")
             page.wait_for_selector("#box svg")

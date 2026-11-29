@@ -36,8 +36,8 @@ python thesis/figures/render_mermaid.py   # 修改了 .mmd 后重新渲染图片
 
 ## 数据来源
 
-- 第 7 章的全部数字取自 `experiments/results/summary.md`（由 `experiments/make_report.py` 根据原始结果生成）和 `experiments/results/audit_analysis.json`。
-- 第 6 章的性能数据取自 `experiments/results/perf_graph.json`；系统截图在 `docs/screenshots/`，由 `src/scripts/take_screenshots.py` 驱动真实运行的系统生成；表 6-6 的数据是生成截图那次运行的任务统计。
+- 第 7 章的全部数字取自 `experiments/results/summary.md`（由 `experiments/make_report.py` 根据原始结果生成）和 `experiments/results/audit_analysis.json`、`error_analysis.json`。
+- 第 6 章的性能数据取自 `experiments/results/perf_graph.json`；系统截图在 `docs/screenshots/`，由 `src/scripts/take_screenshots.py` 驱动真实运行的系统生成；表 6-7 的数据是生成截图那次运行的任务统计。
 - 第 7 章的图在 `experiments/figures/`。
 
 ## 篇幅
