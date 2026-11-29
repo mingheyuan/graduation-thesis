@@ -44,6 +44,8 @@ PRESETS = {
     # 针对定稿版两处短板的改进（论文 6.12 节），其余与对应的定稿方案完全相同
     "no_llm_plus": Config("no_llm_plus", ner=True, policy=True, session=True, ext=True),
     "full_plus": Config("full_plus", ner=True, policy=True, session=True, llm=True, llm_gate="person", llm_summarize=True, ext=True),
+    # 消融用：改进版 + 词典门控（只是已有开关的组合，不改变任何检测逻辑）
+    "full_lexgate_plus": Config("full_lexgate_plus", ner=True, policy=True, session=True, llm=True, llm_gate="lexicon", llm_summarize=True, ext=True),
 }
 SEGMENT_CATS = (ID_CARD, PHONE, BANK_CARD)
 

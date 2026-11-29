@@ -31,10 +31,19 @@ def pct(a, b):
     return f"{a}/{b}={a / b * 100:.1f}%" if b else f"{a}/0"
 
 
-def split_facts(split, with_model=True):
-    T = summ(split)
+def split_facts(split, with_model=True, alias=None, title=None):
+    """alias：把函数内部用的方案名（full / no_llm / full_lexgate）映射到实际的方案名，用于以终版为主的统计。"""
+    alias = alias or {}
+    T = dict(summ(split))
+    for k, v in alias.items():
+        if v in T:
+            T[k] = T[v]
+
+    def load(sp, m):  # noqa: F811  按别名读取逐用例结果
+        return [json.loads(l) for l in open(RES / f"{sp}_{alias.get(m, m)}.cases.jsonl", encoding="utf-8")]
+
     cases = {c.cid: c for c in load_cases(str(ROOT / "data" / f"cases_{split}.jsonl"))}
-    P(f"\n================ {split} ================")
+    P(f"\n================ {title or split} ================")
     P("用例", len(cases), "事件", T["full"]["events"], "泄露", T["full"]["leak_cases"], "无泄露", T["full"]["benign_cases"],
       "改写用例", sum(1 for c in cases.values() if getattr(c, "paraphrased", False) or any(e.meta.get("paraphrased") for e in c.events)))
     ms = [m for m in ("rule_only", "model_only", "model_only_nohist", "no_llm", "full_lexgate", "full") if m in T]
@@ -233,7 +242,8 @@ def llm_usage(split, method):
     """离线重放一遍，按用途统计大模型调用次数与输入 token 数（命中缓存的调用同样计入）。"""
     from mas_dlp.guard.full import FullGuard
     from mas_dlp.llm import LLM
-    llm = LLM(ROOT / "experiments" / "llm_cache" / f"{method}.jsonl", offline=True)
+    cache = {"full_plus": "full", "full_lexgate_plus": "full_lexgate"}.get(method, method)
+    llm = LLM(ROOT / "experiments" / "llm_cache" / f"{cache}.jsonl", offline=True)
     stat = defaultdict(lambda: [0, 0])
     raw = llm.chat
 
@@ -255,15 +265,18 @@ def llm_usage(split, method):
     P(f"[{split}/{method}] 大模型调用 {tot} 次，涉及事件 {ev_with}；", {k: f"{v[0]} 次，平均输入 {v[1] / v[0]:.0f} token" for k, v in stat.items()}, f"输入合计 {sum(v[1] for v in stat.values())}")
 
 
+PLUS_ALIAS = {"full": "full_plus", "no_llm": "no_llm_plus", "full_lexgate": "full_lexgate_plus"}
 if (RES / "final_summary.json").exists():
-    F_, OF, CF = split_facts("final")
-    for m in F_:
-        P(m, "改进评估集:", [round(F_[m][k] * 100, 1) for k in K5], "调用率", round(F_[m]["llm_call_rate"] * 100, 1))
+    F_, OF, CF = split_facts("final", title="final（初版：full / no_llm / full_lexgate）")
+    for m in summ("final"):
+        P(m, "测试集(final):", [round(summ("final")[m][k] * 100, 1) for k in K5], "调用率", round(summ("final")[m]["llm_call_rate"] * 100, 1))
+    if "full_lexgate_plus" in summ("final"):
+        split_facts("final", alias=PLUS_ALIAS, title="final（终版：下面的 full / no_llm / full_lexgate 分别指 full_plus / no_llm_plus / full_lexgate_plus）")
 plus_facts()
 P("\n================ LLM usage ================")
 for sp in ("dev", "test", "retest", "confirm", "final"):
     if (ROOT / "data" / f"cases_{sp}.jsonl").exists() and (RES / f"{sp}_full.cases.jsonl").exists():
-        for m in ("full", "full_lexgate"):
+        for m in ("full", "full_lexgate") + (("full_plus", "full_lexgate_plus") if sp == "final" else ()):
             try:
                 llm_usage(sp, m)
             except RuntimeError as ex:

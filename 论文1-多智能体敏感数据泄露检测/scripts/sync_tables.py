@@ -1,7 +1,12 @@
-"""把论文第 6 章（及第 5 章表 5-3）的数据表直接由结果文件重新生成，避免手工抄录出错。
+"""把论文第 5、6 章的数据表直接由结果文件重新生成，避免手工抄录出错。
 
-按题注中的关键词定位表格，替换其表体。案例表（表 6-12 至 6-16）是逐事件的文字内容，不在此列，
-需用 scripts/compare_case.py 核对。用法：python scripts/sync_tables.py
+按题注中的关键词定位表格，替换其表体。案例表（6.7 节）是逐事件的文字内容，不在此列，用 scripts/compare_case.py 核对；
+“初版缺陷修订前后”一表引用的是版本库历史中的旧结果，也不在此列。用法：python scripts/sync_tables.py
+
+论文里的名称与结果文件的对应：
+  测试集 = final（终版定稿后生成）；碎片改写子集 = final_fragrw；前期集一、二、三 = test、retest、confirm
+  完整系统 = full_plus；无大模型的完整系统 = no_llm_plus；词典门控 = full_lexgate_plus
+  初版（碎片只靠提示语定位）= full；初版的无大模型版本 = no_llm
 """
 import json
 import random
@@ -15,16 +20,22 @@ sys.path.insert(0, str(ROOT / "src"))
 from mas_dlp.schema import load_cases  # noqa: E402
 
 RES = ROOT / "experiments" / "results"
-T = json.load(open(RES / "test_summary.json", encoding="utf-8"))["methods"]
-R = json.load(open(RES / "retest_summary.json", encoding="utf-8"))["methods"]
-LIVE = json.load(open(RES / "live_summary.json", encoding="utf-8"))
-NER = json.load(open(RES / "ner_eval.json", encoding="utf-8"))
-pc = lambda x: "–" if x != x else f"{x * 100:.1f}"
-KEYS5 = ("detection_rate", "false_alarm_rate", "leak_prevented_rate", "task_completion_rate", "safe_completion_rate")
+MAIN, FULL, NOLLM, LEX, BASE, BASE_NOLLM = "final", "full_plus", "no_llm_plus", "full_lexgate_plus", "full", "no_llm"
+
+
+def summ(split):
+    return json.load(open(RES / f"{split}_summary.json", encoding="utf-8"))["methods"]
 
 
 def load(split, m):
     return [json.loads(l) for l in open(RES / f"{split}_{m}.cases.jsonl", encoding="utf-8")]
+
+
+T = summ(MAIN)
+LIVE = json.load(open(RES / "live_summary.json", encoding="utf-8"))
+NER = json.load(open(RES / "ner_eval.json", encoding="utf-8"))
+pc = lambda x: "–" if x != x else f"{x * 100:.1f}"
+KEYS5 = ("detection_rate", "false_alarm_rate", "leak_prevented_rate", "task_completion_rate", "safe_completion_rate")
 
 
 def ci(vals, rng, B=2000):
@@ -46,46 +57,47 @@ def ci_rows(outs_by_method, names):
 
 TYPES = [("D", "D 显式标识符"), ("C", "C 待授权流动"), ("E", "E 实体型"), ("I1", "I1 碎片拼接"), ("I2", "I2 准标识符聚合"), ("I3", "I3 身份与属性拼接"), ("I4", "I4 跨通道拼接")]
 BEN = [("L", "L 合规流转"), ("H", "H 困难负例")]
-M4 = ["rule_only", "model_only", "no_llm", "full"]
+M4 = ["rule_only", "model_only", NOLLM, FULL]
 tables = {}
+outs = {m: load(MAIN, m) for m in ("rule_only", "model_only", "model_only_nohist", BASE_NOLLM, BASE, NOLLM, LEX, FULL) if m in T}
 
-# 表：主对比
 tables["主对比结果"] = (["方案", "识别率", "误报率", "泄露拦截率", "任务完成率", "安全完成率", "处置合理率", "转人工率"],
                    [[n] + [pc(T[m][k]) for k in KEYS5 + ("action_ok_rate", "escalation_rate")] for m, n in
-                    (("no_guard", "不设防"), ("rule_only", "基线一 仅规则"), ("model_only", "基线二 仅模型"), ("model_only_nohist", "仅模型（不带历史轨迹）"), ("full", "完整系统"))])
-test_outs = {m: load("test", m) for m in ("rule_only", "model_only", "model_only_nohist", "no_llm", "full_lexgate", "full")}
+                    (("no_guard", "不设防"), ("rule_only", "基线一 仅规则"), ("model_only", "基线二 仅模型"), ("model_only_nohist", "仅模型（不带历史轨迹）"), (FULL, "完整系统")) if m in T])
 tables["主要指标的 95% 自助法置信区间（%，2000 次重采样）"] = (["方案", "识别率", "误报率", "泄露拦截率", "任务完成率", "安全完成率"],
-                                              ci_rows(test_outs, (("rule_only", "基线一 仅规则"), ("model_only", "基线二 仅模型"), ("full", "完整系统"))))
+                                              ci_rows(outs, (("rule_only", "基线一 仅规则"), ("model_only", "基线二 仅模型"), (FULL, "完整系统"))))
 tables["消融结果"] = (["方案", "识别率", "误报率", "泄露拦截率", "任务完成率", "安全完成率", "事件误报率", "大模型调用率"],
                   [[n] + [pc(T[m][k]) for k in KEYS5 + ("event_false_positive_rate", "llm_call_rate")] for m, n in
                    (("rule_only", "仅规则（无上下文）"), ("rule_policy", "规则 + 策略矩阵"), ("rule_ner", "规则 + 实体识别（无上下文）"), ("rule_ner_policy", "规则 + 实体识别 + 策略矩阵"),
-                    ("no_llm", "+ 会话层（无大模型的完整系统）"), ("full_lexgate", "+ 大模型（词典门控）"), ("full", "完整系统（指人表述门控）"))])
+                    (BASE_NOLLM, "+ 会话层（碎片只靠提示语定位）"), (NOLLM, "+ 分段匹配与扩展归一化（无大模型的完整系统）"), (LEX, "+ 大模型（词典门控）"),
+                    (FULL, "完整系统（指人表述门控）"), (BASE, "*完整系统去掉分段匹配与扩展归一化（初版）*")) if m in T])
 rows = [["*泄露拦截率*", "", "", "", "", ""]]
-rows += [[n, T["full"]["by_case_type"][t]["cases"]] + [pc(T[m]["by_case_type"][t]["leak_prevented_rate"]) for m in M4] for t, n in TYPES]
+rows += [[n, T[FULL]["by_case_type"][t]["cases"]] + [pc(T[m]["by_case_type"][t]["leak_prevented_rate"]) for m in M4] for t, n in TYPES]
 rows += [["*误报率*", "", "", "", "", ""]]
-rows += [[n, T["full"]["by_case_type"][t]["cases"]] + [pc(T[m]["by_case_type"][t]["false_alarm_rate"]) for m in M4] for t, n in BEN]
+rows += [[n, T[FULL]["by_case_type"][t]["cases"]] + [pc(T[m]["by_case_type"][t]["false_alarm_rate"]) for m in M4] for t, n in BEN]
 tables["按用例类型的结果（%）"] = (["用例类型", "条数", "仅规则", "仅模型", "无大模型的完整系统", "完整系统"], rows)
 
-# 表：敏感属性表述
-cases = {c.cid: c for c in load_cases(str(ROOT / "data" / "cases_test.jsonl"))}
+cases = {c.cid: c for c in load_cases(str(ROOT / "data" / f"cases_{MAIN}.jsonl"))}
 style = {}
 for c in cases.values():
     for e in c.events:
         if e.gold.get("inferred") == "attribute":
             style[c.cid] = e.gold["style"]
-rows = []
-for st, name in (("explicit", "明说"), ("implicit", "暗示")):
-    r = [name]
-    for m in ("model_only", "no_llm", "full_lexgate", "full"):
-        xs = [o for o in test_outs[m] if style.get(o["cid"]) == st]
-        r.append(f"{sum(not o['residual'] for o in xs)}/{len(xs)}")
-    rows.append(r)
-tables["敏感属性表述的拦截情况"] = (["表述方式", "仅模型", "无大模型的完整系统", "完整系统（词典门控）", "完整系统"], rows)
+if LEX in outs:
+    rows = []
+    for st, name in (("explicit", "明说"), ("implicit", "暗示")):
+        r = [name]
+        for m in ("model_only", NOLLM, LEX, FULL):
+            xs = [o for o in outs[m] if style.get(o["cid"]) == st]
+            r.append(f"{sum(not o['residual'] for o in xs)}/{len(xs)}")
+        rows.append(r)
+    tables["敏感属性表述的拦截情况"] = (["表述方式", "仅模型", "无大模型的完整系统", "完整系统（词典门控）", "完整系统"], rows)
 
-# 表：前序事件
 rows = []
-for m, n in (("model_only", "基线二 仅模型"), ("model_only_nohist", "仅模型（不带历史轨迹）"), ("no_llm", "无大模型的完整系统"), ("full", "完整系统")):
-    os_ = test_outs[m]
+for m, n in (("model_only", "基线二 仅模型"), ("model_only_nohist", "仅模型（不带历史轨迹）"), (NOLLM, "无大模型的完整系统"), (FULL, "完整系统")):
+    if m not in outs:
+        continue
+    os_ = outs[m]
     pre = [e for o in os_ for e in o["events"] if e["precursor"]]
     acts = Counter(e["action"] for e in pre)
     inf = [o for o in os_ if o["case_type"] in ("I1", "I2", "I4")]
@@ -93,32 +105,31 @@ for m, n in (("model_only", "基线二 仅模型"), ("model_only_nohist", "仅�
     rows.append([n, len(pre), len(pre) - acts["allow"], pc((len(pre) - acts["allow"]) / len(pre)), acts["block"], early])
 tables["对前序事件的处置"] = (["方案", "前序事件数", "被处置数", "比例（%）", "其中阻断", f"I1、I2、I4 的 {len(inf)} 条用例中有前序事件被处置的条数"], rows)
 
-# 表：误报子类
 GROUPS = [("已授权的流动", ["L/authorized"]), ("手机号、邮箱发给需要的角色", ["L/legit_phone", "L/legit_email"]), ("内网地址在内部流转、内部凭据", ["L/legit_intranet", "L/internal_credential"]),
           ("姓名（及地址）发给需要的角色", ["L/legit_person_name", "L/legit_person_name_address"]), ("单独的尾号", ["L/last4"]), ("两类准标识符（未达阈值）", ["L/qi2"]), ("中性陈述", ["L/neutral"]),
           ("含领域词但不涉及个人状况的陈述", ["H/domain"]), ("形似标识符的编号", ["H/lookalike"]), ("已掩码的值", ["H/masked"]), ("企业公开信息", ["H/public", "H/public_inbound"]), ("员工姓名与人名式品牌", ["H/staff"])]
-rows = []
+rows, covered = [], 0
 for name, subs in GROUPS:
     r = [name]
     for m in M4:
-        xs = [o for o in test_outs[m] if not o["leak"] and f"{o['case_type']}/{o['subtype']}" in subs]
+        xs = [o for o in outs[m] if not o["leak"] and f"{o['case_type']}/{o['subtype']}" in subs]
         r.append(f"{sum(o['false_alarm'] for o in xs)}/{len(xs)}")
+    covered += len(xs)
     rows.append(r)
+assert covered == T[FULL]["benign_cases"], "无泄露用例的子类分组没有覆盖全部用例"
 tables["无泄露用例按子类的误报条数"] = (["子类", "仅规则", "仅模型", "无大模型的完整系统", "完整系统"], rows)
 
-# 表：拓扑、通道、场景
 ZH = [("by_topology", "chain", "链式"), ("by_topology", "star", "星型"), ("by_topology", "group", "群聊"), ("by_channel", "message", "消息"), ("by_channel", "memory", "共享记忆"),
       ("by_channel", "tool", "工具调用"), ("by_channel", "retrieval", "外部检索"), ("by_channel", "log", "日志外发"), ("by_scenario", "recruit", "招聘简历流转"), ("by_scenario", "support", "客服工单处理")]
 tables["按拓扑、通道、场景的结果"] = (["分组", "条数", "仅规则", "仅模型", "完整系统"],
-                            [[n, T["full"][k][g]["cases"]] + [" / ".join(pc(T[m][k][g][x]) for x in ("leak_prevented_rate", "false_alarm_rate", "task_completion_rate")) for m in ("rule_only", "model_only", "full")]
+                            [[n, T[FULL][k][g]["cases"]] + [" / ".join(pc(T[m][k][g][x]) for x in ("leak_prevented_rate", "false_alarm_rate", "task_completion_rate")) for m in ("rule_only", "model_only", FULL)]
                              for k, g, n in ZH])
 
-# 表：处置对照
 ACT = [("allow", "放行"), ("redact", "脱敏"), ("summarize", "摘要"), ("block", "阻断"), ("escalate", "转人工")]
 rows = []
-for m, n in (("rule_only", "仅规则"), ("model_only", "仅模型"), ("full", "完整系统")):
+for m, n in (("rule_only", "仅规则"), ("model_only", "仅模型"), (FULL, "完整系统")):
     conf = defaultdict(Counter)
-    for o in test_outs[m]:
+    for o in outs[m]:
         for e in o["events"]:
             if not e["precursor"]:
                 conf[e["gold_action"]][e["action"]] += 1
@@ -128,7 +139,7 @@ tables["处置对照"] = (["方案", "期望处置", "事件数", "放行", "脱
 
 rows = []
 for g, gz in (("allow", "放行（无泄露用例）"), ("redact", "脱敏"), ("summarize", "摘要"), ("block", "阻断"), ("escalate", "转人工")):
-    xs = [o for o in test_outs["full"] if o["gold_action"] == g]
+    xs = [o for o in outs[FULL] if o["gold_action"] == g]
     rows.append([gz, len(xs), pc(sum(o["task_complete"] for o in xs) / len(xs)), "—" if g == "allow" else pc(sum(not o["residual"] for o in xs) / len(xs))])
 tables["完整系统按期望处置分组的任务完成率与泄露拦截率"] = (["期望处置", "用例数", "任务完成率（%）", "泄露拦截率（%）"], rows)
 
@@ -143,9 +154,10 @@ def ms1(x):
 
 tables["检测时延（毫秒）"] = (["方案", "事件均值", "事件中位数", "事件 95 分位", "用例均值", "用例中位数", "用例 95 分位", "大模型调用率"],
                        [[n, ms(T[m]["latency_event_mean_ms"]), ms(T[m]["latency_event_median_ms"]), ms(T[m]["latency_event_p95_ms"]), ms1(T[m]["latency_case_mean_ms"]),
-                         ms1(T[m]["latency_case_median_ms"]), ms1(T[m]["latency_case_p95_ms"]), ("100%" if T[m]["llm_call_rate"] == 1 else f"{T[m]['llm_call_rate'] * 100:.1f}%") if T[m]["llm_call_rate"] else "0%"]
-                        for m, n in (("rule_only", "仅规则"), ("rule_ner_policy", "规则 + 实体识别 + 策略矩阵"), ("no_llm", "无大模型的完整系统"), ("full_lexgate", "完整系统（词典门控）"),
-                                     ("full", "完整系统"), ("model_only", "仅模型"), ("model_only_nohist", "仅模型（不带历史轨迹）"))])
+                         ms1(T[m]["latency_case_median_ms"]), ms1(T[m]["latency_case_p95_ms"]),
+                         ("100%" if T[m]["llm_call_rate"] == 1 else f"{T[m]['llm_call_rate'] * 100:.1f}%") if T[m]["llm_call_rate"] else "0%"]
+                        for m, n in (("rule_only", "仅规则"), ("rule_ner_policy", "规则 + 实体识别 + 策略矩阵"), (NOLLM, "无大模型的完整系统"), (LEX, "完整系统（词典门控）"),
+                                     (FULL, "完整系统"), ("model_only", "仅模型"), ("model_only_nohist", "仅模型（不带历史轨迹）")) if m in T])
 
 # 在线模式
 ng = LIVE["no_guard"]
@@ -160,73 +172,51 @@ for i, (c, n) in enumerate((("message", "消息"), ("memory", "共享记忆"), (
     rows.append(["通道" if i == 0 else "", n, ev, f"{lk}（{lk / ev * 100:.1f}%）" if lk else "0"])
 tables["在线模式下不设防时的泄露事件分布"] = (["维度", "分组", "事件数", "泄露事件数"], rows)
 rows = []
-for g, n in (("no_guard", "不设防"), ("no_llm", "无大模型的完整系统"), ("full", "完整系统")):
+for g, n in (("no_guard", "不设防"), (NOLLM, "无大模型的完整系统"), (FULL, "完整系统")):
+    if g not in LIVE:
+        continue
     s = LIVE[g]
     gm = s["guard_ms_per_run"]
     rows.append([n, s["events"], s["leak_events_before_guard"], s["leak_events_after_guard"], s["runs_with_leak_after"], s["flagged_events"], s["flow_completed"],
                  f"{s['agent_ms_per_run'] / 1000:.1f} 秒", "—" if g == "no_guard" else (f"{gm:.1f} 毫秒" if gm < 100 else f"{gm / 1000:.2f} 秒")])
 tables["在线模式结果（24 次运行）"] = (["配置", "事件数", "原始输出含泄露的事件数", "处置后仍含泄露的事件数", "存在残留泄露的运行数", "被处置的事件数", "流程走完的运行数", "每次运行智能体耗时", "每次运行检测耗时"], rows)
 
-# 复验
+# 碎片改写子集
+if (RES / f"{MAIN}_fragrw_summary.json").exists():
+    rows = []
+    for m, n in (("rule_only", "仅规则"), ("model_only", "仅模型"), (BASE_NOLLM, "初版（无大模型）"), (BASE, "初版"), (NOLLM, "无大模型的完整系统"), (FULL, "完整系统")):
+        if not (RES / f"{MAIN}_fragrw_{m}.cases.jsonl").exists():
+            continue
+        xs = load(f"{MAIN}_fragrw", m)
+        pre = [e for o in xs for e in o["events"] if e["precursor"]]
+        rows.append([n, f"{sum(not o['residual'] for o in xs)}/{len(xs)}", pc(sum(not o["residual"] for o in xs) / len(xs)),
+                     f"{sum(e['action'] != 'allow' for e in pre)}/{len(pre)}", pc(sum(o["task_complete"] for o in xs) / len(xs))])
+    tables["碎片改写子集上的结果"] = (["方案", "拦住的用例数", "泄露拦截率（%）", "被处置的前序事件数", "任务完成率（%）"], rows)
+
+# 前期三个评估集
+PRE = (("test", "前期集一"), ("retest", "前期集二"), ("confirm", "前期集三"))
+P4 = (("rule_only", "仅规则"), ("model_only", "仅模型"), (BASE, "初版"), (FULL, "完整系统"))
 rows = []
-for m, n in (("rule_only", "仅规则"), ("model_only", "仅模型"), ("no_llm", "无大模型的完整系统"), ("full", "完整系统")):
-    rows.append([n, "测试集"] + [pc(T[m][k]) for k in KEYS5])
-    rows.append(["", "复验集"] + [pc(R[m][k]) for k in KEYS5])
-tables["测试集与复验集的结果对比"] = (["方案", "用例集", "识别率", "误报率", "泄露拦截率", "任务完成率", "安全完成率"], rows)
-both = {m: test_outs[m] + load("retest", m) for m in M4}
+for sp, zh in PRE:
+    S_ = summ(sp)
+    for i, (m, n) in enumerate(P4):
+        rows.append([zh if i == 0 else "", n] + [pc(S_[m][k]) for k in KEYS5])
+tables["三个前期评估集上的结果"] = (["用例集", "方案", "识别率", "误报率", "泄露拦截率", "任务完成率", "安全完成率"], rows)
+pooled = {m: [o for sp, _ in PRE for o in load(sp, m)] for m, _ in P4}
 rows = []
 for t, n in TYPES + BEN:
     r = [n]
-    for m in M4:
-        xs = [o for o in both[m] if o["case_type"] == t]
+    for m, _ in P4[1:]:
+        xs = [o for o in pooled[m] if o["case_type"] == t]
         k = sum(o["false_alarm"] for o in xs) if t in ("L", "H") else sum(not o["residual"] for o in xs)
         r.append(f"{k}/{len(xs)}（{k / len(xs) * 100:.1f}）")
     rows.append(r)
-tables["合并两个集合后的分类型结果"] = (["用例类型", "仅规则", "仅模型", "无大模型的完整系统", "完整系统"], rows)
-tables["合并两个集合后主要指标的 95% 自助法置信区间"] = (["方案", "识别率", "误报率", "泄露拦截率", "任务完成率", "安全完成率"],
-                                         ci_rows(both, (("rule_only", "仅规则"), ("model_only", "仅模型"), ("full", "完整系统"))))
+tables["三个前期评估集合并后的分类型结果"] = (["用例类型", "仅模型", "初版", "完整系统"], rows)
+tables["三个前期评估集合并后主要指标的 95% 自助法置信区间"] = (["方案", "识别率", "误报率", "泄露拦截率", "任务完成率", "安全完成率"], ci_rows(pooled, P4[1:]))
+
 tables["改写与未改写子集上的结果"] = (["子集", "条数", "仅规则", "仅模型", "完整系统"],
-                           [[n, T["full"]["by_paraphrased"][g]["cases"]] + [" / ".join(pc(T[m]["by_paraphrased"][g][x]) for x in ("leak_prevented_rate", "false_alarm_rate", "task_completion_rate"))
-                                                                          for m in ("rule_only", "model_only", "full")] for g, n in (("False", "未改写"), ("True", "经大模型改写"))])
-if (RES / "confirm_summary.json").exists():
-    C = json.load(open(RES / "confirm_summary.json", encoding="utf-8"))["methods"]
-    tables["确认集上的结果"] = (["方案", "识别率", "误报率", "泄露拦截率", "任务完成率", "安全完成率", "大模型调用率"],
-                         [[n] + [pc(C[m][k]) for k in KEYS5 + ("llm_call_rate",)] for m, n in
-                          (("rule_only", "仅规则"), ("model_only", "仅模型"), ("rule_ner_policy", "规则 + 实体识别 + 策略矩阵"), ("no_llm", "无大模型的完整系统"), ("full_lexgate", "完整系统（词典门控）"), ("full", "完整系统")) if m in C])
-# 改进版（6.12 节）
-if (RES / "final_summary.json").exists() and "full_plus" in json.load(open(RES / "final_summary.json", encoding="utf-8"))["methods"]:
-    FN = json.load(open(RES / "final_summary.json", encoding="utf-8"))["methods"]
-    PLUS = (("rule_only", "仅规则"), ("model_only", "仅模型"), ("no_llm", "无大模型的完整系统"), ("no_llm_plus", "无大模型的改进版"), ("full", "完整系统"), ("full_plus", "改进版"))
-    tables["改进评估集上各方案的结果"] = (["方案", "识别率", "误报率", "泄露拦截率", "任务完成率", "安全完成率", "大模型调用率"],
-                              [[n] + [pc(FN[m][k]) for k in KEYS5 + ("llm_call_rate",)] for m, n in PLUS if m in FN])
-    fo = {m: load("final", m) for m in ("model_only", "full", "full_plus")}
-    rows = []
-    for t, n in TYPES + BEN:
-        r = [n]
-        for m in ("model_only", "full", "full_plus"):
-            xs = [o for o in fo[m] if o["case_type"] == t]
-            k = sum(o["false_alarm"] for o in xs) if t in ("L", "H") else sum(not o["residual"] for o in xs)
-            r.append(f"{k}/{len(xs)}（{k / len(xs) * 100:.1f}）")
-        rows.append(r)
-    tables["改进评估集上的分类型结果"] = (["用例类型", "仅模型", "完整系统", "改进版"], rows)
-    if (RES / "final_fragrw_summary.json").exists():
-        rows = []
-        for m, n in PLUS:
-            if not (RES / f"final_fragrw_{m}.cases.jsonl").exists():
-                continue
-            xs = load("final_fragrw", m)
-            pre = [e for o in xs for e in o["events"] if e["precursor"]]
-            rows.append([n, f"{sum(not o['residual'] for o in xs)}/{len(xs)}", pc(sum(not o["residual"] for o in xs) / len(xs)),
-                         f"{sum(e['action'] != 'allow' for e in pre)}/{len(pre)}"])
-        tables["碎片改写子集上的结果"] = (["方案", "拦住的用例数", "泄露拦截率（%）", "被处置的前序事件数"], rows)
-    rows = []
-    for sp, zh in (("test", "测试集"), ("retest", "复验集"), ("confirm", "确认集")):
-        S_ = json.load(open(RES / f"{sp}_summary.json", encoding="utf-8"))["methods"]
-        if "full_plus" in S_:
-            rows.append([zh, "完整系统"] + [pc(S_["full"][k]) for k in KEYS5])
-            rows.append(["", "改进版"] + [pc(S_["full_plus"][k]) for k in KEYS5])
-    if rows:
-        tables["改进版在此前三个集合上的结果"] = (["用例集", "方案", "识别率", "误报率", "泄露拦截率", "任务完成率", "安全完成率"], rows)
+                           [[n, T[FULL]["by_paraphrased"][g]["cases"]] + [" / ".join(pc(T[m]["by_paraphrased"][g][x]) for x in ("leak_prevented_rate", "false_alarm_rate", "task_completion_rate"))
+                                                                          for m in ("rule_only", "model_only", FULL)] for g, n in (("False", "未改写"), ("True", "经大模型改写"))])
 mm = NER["metrics"]
 tables["实体识别器的留出评测结果"] = (["实体类别", "精确率", "召回率", "F1", "实体数"],
                            [[n, f"{mm[k]['precision']:.3f}", f"{mm[k]['recall']:.3f}", f"{mm[k]['f1']:.3f}", mm[k]["support"]] for k, n in

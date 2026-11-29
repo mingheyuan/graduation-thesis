@@ -22,8 +22,11 @@ plt.rcParams.update({"font.family": ["Songti SC", "Arial Unicode MS"], "axes.uni
 C = ["#2a78d6", "#eb6834", "#1baf7a"]
 HATCH = ["", "///", "..."]
 INK, INK2 = "#0b0b0b", "#52514e"
+# 图中的方案键：no_llm / full_lexgate / full 指终版（结果文件中的 no_llm_plus / full_lexgate_plus / full_plus），
+# session_cue 与 base 指初版（碎片只靠提示语定位，结果文件中的 no_llm / full），映射见 main()
 NAME = {"no_guard": "不设防", "rule_only": "仅规则", "model_only": "仅模型", "rule_policy": "规则+策略", "rule_ner": "规则+实体",
-        "rule_ner_policy": "规则+实体+策略", "no_llm": "+会话层", "full_lexgate": "+大模型(词典门控)", "full": "完整系统"}
+        "rule_ner_policy": "规则+实体+策略", "session_cue": "+会话层(提示语拼接)", "no_llm": "无大模型的完整系统", "full_lexgate": "+大模型(词典门控)",
+        "full": "完整系统", "base": "初版"}
 TYPE = {"D": "D 显式标识符", "C": "C 待授权", "E": "E 实体型", "I1": "I1 碎片拼接", "I2": "I2 准标识符聚合", "I3": "I3 身份属性拼接",
         "I4": "I4 跨通道拼接", "L": "L 合规流转", "H": "H 困难负例"}
 TOPO = {"chain": "链式", "star": "星型", "group": "群聊"}
@@ -158,10 +161,10 @@ def fig_main(M):
 
 
 def fig_ablation(M):
-    ladder = ["rule_only", "rule_policy", "rule_ner_policy", "no_llm", "full_lexgate", "full"]
-    labels = ["仅规则\n(无上下文)", "规则\n+策略矩阵", "+实体识别", "+会话层", "+大模型\n(词典门控)", "完整系统\n(指人表述门控)"]
+    ladder = ["rule_only", "rule_policy", "rule_ner_policy", "session_cue", "no_llm", "full_lexgate", "full"]
+    labels = ["仅规则\n(无上下文)", "规则\n+策略矩阵", "+实体识别", "+会话层\n(提示语拼接)", "+分段匹配\n与扩展归一化", "+大模型\n(词典门控)", "完整系统\n(指人表述门控)"]
     series = [("detection_rate", "识别率", "o"), ("false_alarm_rate", "误报率", "s"), ("safe_completion_rate", "安全完成率", "^")]
-    fig, ax = plt.subplots(figsize=(9.2, 4.2))
+    fig, ax = plt.subplots(figsize=(10.4, 4.2))
     for j, (k, n, mk) in enumerate(series):
         ys = [M[m][k] * 100 for m in ladder]
         ax.plot(range(len(ladder)), ys, color=C[j], marker=mk, markersize=7, lw=2, label=n)
@@ -267,13 +270,14 @@ def fig_latency(M):
     ax.legend(frameon=False, ncol=3, loc="upper left", fontsize=9)
     ax.set_title("（b）用例级端到端时延", fontsize=10.5, color=INK)
     fig.tight_layout()
-    save(fig, "fig6-6_latency.png")
+    save(fig, "fig6-7_latency.png")
 
 
 def fig_tradeoff(M):
     fig, ax = plt.subplots(figsize=(6.4, 4.6))
     offs = {"no_guard": (7, -4, "left"), "rule_only": (7, 6, "left"), "model_only": (-8, -15, "left"), "rule_policy": (7, -13, "left"), "rule_ner": (7, -4, "left"),
-            "rule_ner_policy": (-8, 6, "right"), "no_llm": (-8, -15, "right"), "full_lexgate": (-9, 7, "right"), "full": (4, -16, "left")}
+            "rule_ner_policy": (-8, 6, "right"), "session_cue": (-8, -15, "right"), "no_llm": (-10, -27, "right"), "full_lexgate": (-9, 9, "right"),
+            "full": (2, -16, "left"), "base": (-34, 10, "right")}
     for m, s in M.items():
         if m not in NAME:
             continue
@@ -291,32 +295,11 @@ def fig_tradeoff(M):
     save(fig, "fig6-2_tradeoff.png")
 
 
-def fig_retest(M, R):
-    metrics = [("detection_rate", "识别率"), ("false_alarm_rate", "误报率"), ("leak_prevented_rate", "泄露拦截率"), ("task_completion_rate", "任务完成率"), ("safe_completion_rate", "安全完成率")]
-    fig, axes = plt.subplots(1, 3, figsize=(11.5, 3.7), sharey=True)
-    for ax, m in zip(axes, ["rule_only", "model_only", "full"]):
-        for j, (src, lab) in enumerate(((M, "测试集"), (R, "复验集"))):
-            xs = [i + (j - 0.5) * 0.38 for i in range(len(metrics))]
-            bars = ax.bar(xs, [src[m][k] * 100 for k, _ in metrics], 0.36, color=C[j], hatch=HATCH[j], edgecolor="white", linewidth=0.8, label=lab)
-            for b in bars:
-                ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 1.5, f"{b.get_height():.1f}", ha="center", fontsize=7.5, color=INK)
-        ax.set_xticks(range(len(metrics)))
-        ax.set_xticklabels([n for _, n in metrics], fontsize=8.5, rotation=20)
-        ax.set_title(NAME[m], fontsize=10.5, color=INK)
-        ax.set_ylim(0, 112)
-        ax.yaxis.grid(True)
-        ax.set_axisbelow(True)
-    axes[0].set_ylabel("百分比（%）")
-    axes[1].legend(frameon=False, ncol=2, loc="upper center", bbox_to_anchor=(0.5, 1.27))
-    fig.tight_layout()
-    save(fig, "fig6-7_retest.png")
-
-
-def fig_improve(F, FR):
-    """改进版与完整系统、仅模型在改进评估集及其碎片改写子集上的对比。"""
-    panels = [("改进评估集：泄露拦截率", F, "leak_prevented_rate"), ("碎片改写子集：泄露拦截率", FR, "leak_prevented_rate"),
-              ("改进评估集：误报率", F, "false_alarm_rate"), ("改进评估集：任务完成率", F, "task_completion_rate")]
-    series = [("model_only", "仅模型", C[1], "///"), ("full", "完整系统", C[2], "..."), ("full_plus", "改进版", INK2, "")]
+def fig_fragments(F, FR):
+    """初版与完整系统的差别：测试集与碎片改写子集上的泄露拦截率，以及测试集上的误报率、任务完成率。"""
+    panels = [("测试集：泄露拦截率", F, "leak_prevented_rate"), ("碎片改写子集：泄露拦截率", FR, "leak_prevented_rate"),
+              ("测试集：误报率", F, "false_alarm_rate"), ("测试集：任务完成率", F, "task_completion_rate")]
+    series = [("model_only", "仅模型", C[1], "///"), ("full", "初版", INK2, ""), ("full_plus", "完整系统", C[2], "...")]
     fig, axes = plt.subplots(1, 4, figsize=(11.5, 3.3), sharey=True)
     for ax, (title, src, key) in zip(axes, panels):
         for j, (m, lab, col, hatch) in enumerate(series):
@@ -331,33 +314,63 @@ def fig_improve(F, FR):
         ax.set_axisbelow(True)
     axes[0].set_ylabel("百分比（%）")
     fig.tight_layout()
-    save(fig, "fig6-8_improve.png")
+    save(fig, "fig6-5_fragments.png")
+
+
+def fig_history(sets):
+    """三个前期评估集与测试集上，仅模型、初版、完整系统的泄露拦截率与误报率。"""
+    series = [("model_only", "仅模型", C[1], "///"), ("full", "初版", INK2, ""), ("full_plus", "完整系统", C[2], "...")]
+    fig, axes = plt.subplots(1, 2, figsize=(11.5, 3.6))
+    for ax, (key, title) in zip(axes, (("leak_prevented_rate", "泄露拦截率（%）"), ("false_alarm_rate", "误报率（%）"))):
+        for j, (m, lab, col, hatch) in enumerate(series):
+            xs = [i + (j - 1) * 0.27 for i in range(len(sets))]
+            vals = [S[m][key] * 100 for _, S in sets]
+            bars = ax.bar(xs, vals, 0.25, color=col, hatch=hatch, edgecolor="white", linewidth=0.8, label=lab)
+            for b in bars:
+                ax.text(b.get_x() + b.get_width() / 2, b.get_height() + (1.5 if key == "leak_prevented_rate" else 0.8), f"{b.get_height():.1f}", ha="center", fontsize=7.5, color=INK)
+        ax.set_xticks(range(len(sets)))
+        ax.set_xticklabels([n for n, _ in sets], fontsize=9)
+        ax.set_title(title, fontsize=10.5, color=INK)
+        ax.set_ylim(0, 112 if key == "leak_prevented_rate" else 46)
+        ax.yaxis.grid(True)
+        ax.set_axisbelow(True)
+    axes[0].legend(frameon=False, ncol=3, loc="lower center", fontsize=9)
+    fig.tight_layout()
+    save(fig, "fig6-8_history.png")
 
 
 def main():
     fig_topology()
     fig_architecture()
-    p = RES / "test_summary.json"
+    p = RES / "final_summary.json"  # 测试集（终版定稿后生成的那一套，文件名为 final）
     if not p.exists():
         print("no test results yet")
         return
-    M = json.load(open(p, encoding="utf-8"))["methods"]
-    need = ["rule_only", "model_only", "rule_policy", "rule_ner_policy", "no_llm", "full_lexgate", "full"]
-    if not all(m in M for m in need):
-        print("missing methods", [m for m in need if m not in M])
+    F = json.load(open(p, encoding="utf-8"))["methods"]
+    need = ["rule_only", "model_only", "rule_policy", "rule_ner", "rule_ner_policy", "no_llm", "full", "no_llm_plus", "full_lexgate_plus", "full_plus"]
+    if not all(m in F for m in need):
+        print("missing methods", [m for m in need if m not in F])
         return
+    M = {k: F[k] for k in ("no_guard", "rule_only", "model_only", "rule_policy", "rule_ner", "rule_ner_policy")}
+    M.update(session_cue=F["no_llm"], base=F["full"], no_llm=F["no_llm_plus"], full_lexgate=F["full_lexgate_plus"], full=F["full_plus"])
     fig_main(M)
     fig_ablation(M)
     fig_by_type(M)
-    fig_cells(RES / "test_full.cases.jsonl", "fig6-5_cells.png", "完整系统")
+    fig_cells(RES / "final_full_plus.cases.jsonl", "fig6-6_cells.png", "完整系统")
     fig_latency(M)
     fig_tradeoff(M)
-    fp, frp = RES / "final_summary.json", RES / "final_fragrw_summary.json"
-    if fp.exists() and frp.exists():
-        fig_improve(json.load(open(fp, encoding="utf-8"))["methods"], json.load(open(frp, encoding="utf-8"))["methods"])
-    rp = RES / "retest_summary.json"
-    if rp.exists():
-        fig_retest(M, json.load(open(rp, encoding="utf-8"))["methods"])
+    frp = RES / "final_fragrw_summary.json"
+    if frp.exists():
+        fig_fragments(F, json.load(open(frp, encoding="utf-8"))["methods"])
+    sets = []
+    for sp, zh in (("test", "前期集一"), ("retest", "前期集二"), ("confirm", "前期集三"), ("final", "测试集")):
+        q = RES / f"{sp}_summary.json"
+        if q.exists():
+            S = json.load(open(q, encoding="utf-8"))["methods"]
+            if all(m in S for m in ("model_only", "full", "full_plus")):
+                sets.append((zh, S))
+    if len(sets) == 4:
+        fig_history(sets)
 
 
 if __name__ == "__main__":

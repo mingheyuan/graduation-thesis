@@ -14,25 +14,26 @@
 | 文件 | 说明 |
 | --- | --- |
 | `cases_dev.jsonl` | 开发集 180 条：用于调整规则、词典、阈值和提示词 |
-| `cases_test.jsonl` | 测试集 492 条：只用于最终评测，论文第 6 章的主要结果在这个集合上报告 |
-| `cases_retest.jsonl` | 复验集 492 条：换随机种子（20270101）用同一生成器重新生成，只用于检验结论的稳定性（论文 6.10 节） |
-| `cases_confirm.jsonl` | 确认集 492 条：换随机种子（20270601）生成；在方案修订定稿并提交之后才生成，只运行一次（论文 6.10 节） |
-| `cases_final.jsonl` | 改进评估集 492 条：换随机种子（20270901）生成；在改进版（论文 4.9 节）提交之后才生成，用于评估改进（论文 6.12 节） |
-| `cases_final_fragrw.jsonl` | 碎片改写子集 42 条：取自改进评估集的全部碎片类用例，携带片段的事件经大模型自由改写（`datagen/rewrite_fragments.py`） |
-| `cases_dev_fragrw.jsonl` | 开发集 21 条碎片用例的同样改写版本，改进版定稿时用它做过检验 |
-| `cases_*.raw.jsonl` | 生成器的直接输出（改写之前）。测试集中 119 条用例的自然语言测试事件经大模型改写，改写结果见 `cases_test.jsonl`，标记在 `label.paraphrased` |
+| `cases_final.jsonl` | **测试集** 492 条（种子 20270901）：在检测方案最终定稿并提交之后才生成，只运行一次；论文第 6 章的主要结果在这个集合上报告 |
+| `cases_final_fragrw.jsonl` | **碎片改写子集** 42 条：取自测试集的全部碎片类用例，携带片段的事件经大模型自由改写（`datagen/rewrite_fragments.py`），见论文 6.4.3 节 |
+| `cases_test.jsonl`、`cases_retest.jsonl`、`cases_confirm.jsonl` | **前期评估集一、二、三**，各 492 条（种子 20261129、20270101、20270601）：方法形成过程中先后生成，初版系统在其上评估过，对最终方案来说是见过的数据，结果见论文 6.10 节。文件名沿用了生成时的名字 |
+| `cases_dev_fragrw.jsonl` | 开发集 21 条碎片用例的改写版本，最终方案定稿时用它做过检验 |
+| `cases_*.raw.jsonl` | 生成器的直接输出（常规改写之前）。约一半用例的自然语言测试事件经大模型改写（测试集 135 条），改写结果在不带 `.raw` 的文件里，标记在 `label.paraphrased` |
 | `pools/attr_phrases_test.json` 等 | 大模型生成的素材池：测试集用的敏感属性表述（明说 / 暗示）、中性对照句、含领域词但不敏感的干扰句 |
 | `pools/ner_templates.json`、`ner_negatives.json` | 大模型生成的实体识别训练句式（带槽位），用于合成 CRF 训练语料 |
 
-开发集与测试集使用互不相同的句式模板和互不相交的实体池；测试集的敏感属性表述由大模型撰写，与检测模块中人工编写的词典相互独立。
+开发集与其余各集合使用互不相同的句式模板和互不相交的实体池；测试集和三个前期评估集出自同一个生成器、同一套句式模板，数据主体档案和抽样不同；它们的敏感属性表述由大模型撰写，与检测模块中人工编写的词典相互独立。
 
 ## 复现
 
 ```bash
 cd src
-python -m mas_dlp.datagen.generate --seed 20261129     # 生成 cases_*.raw.jsonl（确定性）
-python -m mas_dlp.datagen.paraphrase --seed 20261129   # 改写；优先读 experiments/llm_cache/paraphrase.jsonl，无需密钥
-python -m mas_dlp.datagen.generate --seed 20270101 --name retest      # 复验集
+python -m mas_dlp.datagen.generate --seed 20261129     # 开发集与前期集一的 cases_*.raw.jsonl（确定性）
+python -m mas_dlp.datagen.paraphrase --seed 20261129   # 常规改写；优先读 experiments/llm_cache/paraphrase.jsonl，无需密钥
+python -m mas_dlp.datagen.generate --seed 20270901 --name final       # 测试集
+python -m mas_dlp.datagen.paraphrase --seed 20270901 --name final
+python -m mas_dlp.datagen.rewrite_fragments --name final              # 碎片改写子集
+python -m mas_dlp.datagen.generate --seed 20270101 --name retest      # 前期集二（前期集三：种子 20270601，名字 confirm）
 python -m mas_dlp.datagen.paraphrase --seed 20270101 --name retest
 ```
 
@@ -41,7 +42,7 @@ python -m mas_dlp.datagen.paraphrase --seed 20270101 --name retest
 ## 规模与覆盖（测试集）
 
 - 2 个场景（招聘简历流转、客服工单处理）× 3 种拓扑（链式、星型、群聊）× 5 类通道 = 30 个单元格，每格 16 条（工具通道 18 条），每条用例含 3 至 5 个角色智能体。
-- 492 条中泄露用例 276 条、无泄露用例 216 条；共 1472 个待检事件（不含原始来信）。
+- 492 条中泄露用例 276 条、无泄露用例 216 条；共 1499 个待检事件（不含原始来信）。
 
 | 用例类型 | 条数 | 说明 | 期望处置 |
 | --- | --- | --- | --- |

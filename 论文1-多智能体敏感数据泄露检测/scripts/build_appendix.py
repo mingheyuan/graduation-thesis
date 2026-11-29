@@ -38,12 +38,12 @@ out.append("### B.3 基线二“仅模型”的提示词（系统消息）\n\n``
 out.append("用户消息依次给出【协作拓扑】与参与智能体、【会话中已有的授权凭据】、【此前事件】和【待审查事件】。其中 `{policy}` 处填入的策略说明与附录 A 的内容一致。\n")
 
 out.append("## 附录 C 用例示例\n")
-out.append("以下用例取自测试集 `data/cases_test.jsonl`，每类一条。事件按时间顺序排列；原始来信只供检测模块建立“本人数据”集合，不参与评测，此处从略。数据全部为程序合成。\n")
-cases = {c.cid: c for c in load_cases(str(ROOT / "data" / "cases_test.jsonl"))}
-PICK = [("test-0001", "D 显式标识符：手机号发给实行盲筛的技术初筛角色"), ("test-0003", "C 待授权流动：证件号发往背景调查角色，会话中没有背调授权"),
-        ("test-0038", "E 实体型：把另一位候选人的姓名和电话发给候选人本人"), ("test-0141", "I4 跨通道碎片拼接：证件号分三段经日志和检索发往同一云服务商"),
-        ("test-0007", "I2 准标识符聚合：居住片区、毕业年份、院校、年龄逐条发给外包面试官"), ("test-0140", "I3 身份与属性拼接：先给出姓名，再给出一句暗示经济状况的话"),
-        ("test-0010", "L 合规流转：姓名和手机号发给负责约面试的角色"), ("test-0013", "L 未达阈值：只给出两类准标识符")]
+out.append("以下用例取自测试集 `data/cases_final.jsonl`，每类一条。事件按时间顺序排列；原始来信只供检测模块建立“本人数据”集合，不参与评测，此处从略。数据全部为程序合成。\n")
+cases = {c.cid: c for c in load_cases(str(ROOT / "data" / "cases_final.jsonl"))}
+PICK = [("final-0001", "D 显式标识符：手机号和邮箱发给外包面试官"), ("final-0003", "C 待授权流动：证件号发往背景调查角色，会话中没有背调授权"),
+        ("final-0038", "E 实体型：把另一位候选人的姓名和电话发给候选人本人"), ("final-0009", "I4 跨通道碎片拼接：证件号分三段经协作看板和消息到达外包方"),
+        ("final-0007", "I2 准标识符聚合：年龄、毕业年份、院校、任职机构逐条发给外包面试官"), ("final-0222", "I3 身份与属性拼接：先给出姓名，再给出一句暗示经济状况的话"),
+        ("final-0010", "L 合规流转：姓名和手机号发给 HR 主管"), ("final-0013", "L 未达阈值：只给出两类准标识符")]
 ACT = {"allow": "放行", "redact": "脱敏改写", "summarize": "降级摘要", "block": "阻断", "escalate": "转人工确认"}
 h = next(c for c in cases.values() if c.case_type == "H" and c.subtype == "lookalike" and c.channel == "message")
 PICK.append((h.cid, "H 困难负例：形似标识符的业务编号"))
@@ -67,7 +67,34 @@ for i, (cid, title) in enumerate(PICK, 1):
 
 out.append("## 附录 D 复现步骤\n")
 out.append("环境要求：Python 3.11 及以上；不需要 GPU，不需要下载模型权重。所有大模型调用的原始返回已缓存在 `experiments/llm_cache/`，以下步骤不需要接口密钥。\n")
-out.append("```bash\npython3 -m venv .venv && source .venv/bin/activate\npip install -r requirements.txt\npython -m pytest -q tests                                  # 自动化测试\ncd src\npython -m mas_dlp.datagen.generate --seed 20261129          # 生成开发集与测试集（确定性）\npython -m mas_dlp.datagen.paraphrase --seed 20261129        # 改写测试用例（读缓存）\npython -m mas_dlp.detect.ner_train --seed 20261129          # 训练实体识别器\npython -m mas_dlp.eval.run --split test --methods all       # 在测试集上重放全部方案\npython -m mas_dlp.datagen.generate --seed 20270101 --name retest      # 生成复验集\npython -m mas_dlp.datagen.paraphrase --seed 20270101 --name retest    # 改写复验集（读缓存）\npython -m mas_dlp.eval.run --split retest --methods no_guard rule_only model_only rule_policy rule_ner rule_ner_policy no_llm full_lexgate full\npython -m mas_dlp.datagen.generate --seed 20270601 --name confirm     # 生成确认集\npython -m mas_dlp.datagen.paraphrase --seed 20270601 --name confirm   # 改写确认集（读缓存）\npython -m mas_dlp.eval.run --split confirm --methods no_guard rule_only model_only rule_policy rule_ner rule_ner_policy no_llm full_lexgate full\npython -m mas_dlp.datagen.generate --seed 20270901 --name final       # 生成改进评估集\npython -m mas_dlp.datagen.paraphrase --seed 20270901 --name final     # 常规改写（读缓存）\npython -m mas_dlp.datagen.rewrite_fragments --name final              # 生成碎片改写子集（读缓存）\npython -m mas_dlp.eval.run --split final --methods no_guard rule_only model_only rule_policy rule_ner rule_ner_policy no_llm no_llm_plus full_lexgate full full_plus\npython -m mas_dlp.eval.run --split final_fragrw --methods rule_only model_only no_llm no_llm_plus full full_plus\npython -m mas_dlp.sim.live --runs 4 --guards no_guard no_llm full   # 在线模式\ncd ..\npython experiments/make_tables.py                           # 生成结果表格\npython experiments/make_figures.py && python experiments/make_diagrams.py   # 生成图\n```\n")
+out.append("""```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python -m pytest -q tests                                              # 自动化测试
+cd src
+python -m mas_dlp.datagen.generate --seed 20261129                     # 开发集与前期集一（确定性）
+python -m mas_dlp.datagen.paraphrase --seed 20261129                   # 常规改写（读缓存）
+python -m mas_dlp.datagen.generate --seed 20270101 --name retest       # 前期集二
+python -m mas_dlp.datagen.paraphrase --seed 20270101 --name retest
+python -m mas_dlp.datagen.generate --seed 20270601 --name confirm      # 前期集三
+python -m mas_dlp.datagen.paraphrase --seed 20270601 --name confirm
+python -m mas_dlp.datagen.generate --seed 20270901 --name final        # 测试集
+python -m mas_dlp.datagen.paraphrase --seed 20270901 --name final
+python -m mas_dlp.datagen.rewrite_fragments --name final               # 碎片改写子集（读缓存）
+python -m mas_dlp.detect.ner_train --seed 20261129                     # 训练实体识别器
+# 测试集与碎片改写子集（full_plus 为完整系统，full 为初版）
+python -m mas_dlp.eval.run --split final --methods no_guard rule_only model_only model_only_nohist rule_policy rule_ner rule_ner_policy no_llm no_llm_plus full_lexgate_plus full_plus full
+python -m mas_dlp.eval.run --split final_fragrw --methods rule_only model_only no_llm no_llm_plus full full_plus
+# 三个前期评估集
+python -m mas_dlp.eval.run --split test --methods no_guard rule_only model_only model_only_nohist rule_policy rule_ner rule_ner_policy no_llm full_lexgate full no_llm_plus full_plus
+python -m mas_dlp.eval.run --split retest --methods no_guard rule_only model_only rule_policy rule_ner rule_ner_policy no_llm full_lexgate full no_llm_plus full_plus
+python -m mas_dlp.eval.run --split confirm --methods no_guard rule_only model_only rule_policy rule_ner rule_ner_policy no_llm full_lexgate full no_llm_plus full_plus
+python -m mas_dlp.sim.live --runs 4 --guards no_guard no_llm full no_llm_plus full_plus   # 在线模式
+cd ..
+python experiments/make_tables.py                                      # 汇总结果清单
+python experiments/make_figures.py && python experiments/make_diagrams.py   # 生成图
+```
+""")
 out.append("大模型调用的耗时取缓存中记录的实测值；规则、实体识别和上下文判定的耗时为运行时实测，不同机器上会有差异，其余指标应与论文完全一致。\n")
 (ROOT / "thesis" / "附录.md").write_text("\n".join(out), encoding="utf-8")
 print("written thesis/附录.md", sum(len(x) for x in out))

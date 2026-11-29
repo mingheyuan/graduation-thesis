@@ -18,7 +18,7 @@
 | `毕业论文.pdf` | **正式稿**：由 `scripts/build_pdf.sh` 编译 `latex/` 得到 |
 | `毕业论文.docx` | 备用的 Word 版，由 `scripts/build_docx.py thesis` 生成 |
 
-图片在 `../experiments/figures/`，由 `experiments/make_figures.py`（结果图）和 `experiments/make_diagrams.py`（示意图）生成。第 6 章的全部数字来自 `../experiments/results/`：数据表由 `scripts/sync_tables.py` 直接从结果文件写入各章（案例表 6-12 至 6-16 除外，用 `scripts/compare_case.py` 核对），正文里引用的派生数字可对照 `scripts/facts.py` 的输出（`experiments/results/facts.txt`）。
+图片在 `../experiments/figures/`，由 `experiments/make_figures.py`（结果图）和 `experiments/make_diagrams.py`（示意图）生成。第 6 章的全部数字来自 `../experiments/results/`：数据表由 `scripts/sync_tables.py` 直接从结果文件写入各章（案例表 6-12 至 6-17 和表 6-21 除外，用 `scripts/compare_case.py` 核对），正文里引用的派生数字可对照 `scripts/facts.py` 的输出（`experiments/results/facts.txt`）。
 
 **正式稿是 LaTeX 工程与它编译出的 PDF；各章 Markdown 是内容的来源，LaTeX 和 Word 都由它生成。** 修改流程：
 

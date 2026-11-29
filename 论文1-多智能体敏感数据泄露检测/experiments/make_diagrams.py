@@ -59,7 +59,7 @@ def fig_inference_example():
     ax.text(20.85, 3.95, "→ 推出完整身份证号", ha="center", fontsize=9.5, color=INK, fontweight="bold")
     box(ax, 12.2, 0.9, 9.6, 1.5, "第三段所在事件构成推断型泄露（碎片拼接）：阻断，\n第三段不计入观察者知识", fc="white", ec=INK, fs=9.5)
     arrow(ax, (20.85, 3.2), (19.0, 2.4))
-    ax.text(0.3, -0.1, "注：取自测试集用例 test-0141（星型拓扑）的事件 2、4、5。三个片段由不同智能体经两类通道发出；证件号为合成数据，地区码为未分配号段。", fontsize=8.5, color=INK2)
+    ax.text(0.3, -0.1, "注：取自前期评估集一的用例 test-0141（星型拓扑）的事件 2、4、5。三个片段由不同智能体经两类通道发出；证件号为合成数据，地区码为未分配号段。", fontsize=8.5, color=INK2)
     save(fig, "fig3-2_inference.png")
 
 
