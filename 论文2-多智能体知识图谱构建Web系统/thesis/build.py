@@ -7,6 +7,7 @@
 4. 检查图片链接是否存在，统计各章字数。
 
 用法: python thesis/build.py
+排版后的 Word 文档由 thesis/make_docx.py 生成。
 """
 from __future__ import annotations
 
@@ -155,27 +156,6 @@ def build_proposal() -> None:
     print(f"开题报告：参考文献 {len(order)} 篇，约 {count_chars(text)} 字")
 
 
-def export_docx() -> None:
-    """可选：用 pandoc 把全稿导出为 Word 文档（需要 `pip install pypandoc-binary`）。
-
-    导出的文档只是内容底稿，便于往学校的 Word 模板里搬运；版式需按学校要求重新排。
-    """
-    import pypandoc
-
-    # 图片下方已有单独的图题行，导出时去掉图片的替代文字，避免 Word 中出现两个图题
-    text = re.sub(r"!\[[^\]]*\]\(", "![](", (HERE / "论文全稿.md").read_text(encoding="utf-8"))
-    pypandoc.convert_text(
-        text, "docx", outputfile=str(HERE / "论文全稿.docx"),
-        format="markdown+tex_math_dollars+pipe_tables-implicit_figures",
-        extra_args=[f"--resource-path={HERE}", "--toc", "--toc-depth=3"],
-    )
-    print("已导出", HERE / "论文全稿.docx")
-
-
 if __name__ == "__main__":
-    import sys
-
     main()
     build_proposal()
-    if "--docx" in sys.argv:
-        export_docx()

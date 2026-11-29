@@ -17,11 +17,11 @@
 
 | 内容 | 位置 |
 | --- | --- |
-| 论文全稿（每章一个 Markdown 文件） | [`thesis/`](thesis)（全稿见 `thesis/论文全稿.md`，另有 Word 底稿 `论文全稿.docx`） |
+| 论文全稿（每章一个 Markdown 文件） | [`thesis/`](thesis)（排版后的 Word 成品为 `thesis/毕业论文.docx`，Markdown 全稿为 `thesis/论文全稿.md`） |
 | 可运行的 Web 系统（FastAPI 后端 + Vue 3 前端） | [`src/`](src) |
 | 对比实验脚本、原始输出、图表 | [`experiments/`](experiments) |
 | 文献清单与笔记（逐篇核实） | [`literature/`](literature) |
-| 需求分析、技术选型、总体设计、进度日志 | [`docs/`](docs) |
+| 开题报告（`docs/开题报告.docx`）、需求分析、技术选型、总体设计、进度日志 | [`docs/`](docs) |
 | 数据集下载脚本、Schema、演示文本 | [`data/`](data) |
 
 技术栈：FastAPI、Neo4j 5、SQLite、Vue 3 + Element Plus、Cytoscape.js、ECharts；大模型通过 OpenAI 兼容接口调用（默认 DeepSeek `deepseek-flash`）。选型理由见 [`docs/技术选型.md`](docs/技术选型.md)。

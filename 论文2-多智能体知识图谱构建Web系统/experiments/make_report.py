@@ -275,6 +275,30 @@ def fig_fusion(doc: dict) -> None:
     plt.close(fig)
 
 
+def fig_document(sub: dict) -> None:
+    """文档级各配置的关系事实 F1（横向柱状图，误差线为 95% 置信区间）。"""
+    keys = [k for k, _ in DOC_CONFIGS if k in sub["metrics"]]
+    labels = dict(DOC_CONFIGS)
+    f1 = [100 * sub["metrics"][k]["relation_fact"]["f1"] for k in keys]
+    lo = [100 * sub["metrics"][k]["relation_fact"]["ci95"]["f1"][0] for k in keys]
+    hi = [100 * sub["metrics"][k]["relation_fact"]["ci95"]["f1"][1] for k in keys]
+    fig, ax = plt.subplots(figsize=(8.6, 4.2))
+    ys = list(range(len(keys)))[::-1]
+    ax.barh(ys, f1, height=0.5, color=BLUE, zorder=2)
+    ax.errorbar(f1, ys, xerr=[[f - l for f, l in zip(f1, lo)], [h - f for f, h in zip(f1, hi)]],
+                fmt="none", ecolor=INK, elinewidth=1, capsize=3, zorder=3)
+    for y, f, h, k in zip(ys, f1, hi, keys):
+        p, r = sub["metrics"][k]["relation_fact"]["p"], sub["metrics"][k]["relation_fact"]["r"]
+        ax.text(h + 0.4, y, f"{f:.1f}   （P {100 * p:.1f} / R {100 * r:.1f}）", va="center", fontsize=9.5, color=INK)
+    ax.set_yticks(ys, [labels[k] for k in keys], fontsize=10)
+    ax.set_xlim(30, max(hi) + 11)
+    ax.set_xlabel("关系事实 F1（%）")
+    ax.set_title(f"Re-DocRED 子集（{sub['n']} 篇）", loc="left")
+    style(ax, "x")
+    fig.savefig(FIG / "fig_document.png")
+    plt.close(fig)
+
+
 def fig_cost(conll: dict, duie: dict) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(10.4, 3.7))
     keys = [k for k, _ in SENT_CONFIGS if k not in ("ma_audit_rule", "single_selfcheck")]
@@ -371,7 +395,8 @@ def main() -> None:
     fig_per_relation(conll)
     fig_fusion(doc)
     fig_cost(conll, duie)
-    print("已生成 results/summary.md 和 figures/ 下 5 张图")
+    fig_document(sub)
+    print("已生成 results/summary.md 和 figures/ 下 6 张图")
 
 
 if __name__ == "__main__":

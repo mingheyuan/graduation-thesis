@@ -18,21 +18,37 @@
 | `09-参考文献.md` | 61 篇参考文献（中文 11 篇、外文 50 篇），GB/T 7714 著录格式 |
 | `10-致谢.md` | 致谢草稿（需本人改写） |
 | `论文全稿.md` | 以上各部分合并的全稿 |
+| `毕业论文.docx` | **排版后的 Word 成品**：封面、声明、摘要、目录、正文、参考文献、致谢 |
 | `figures/` | 架构图、流程图的 Mermaid 源文件（`.mmd`）与渲染出的 PNG |
 | `src/` | 各章的源文件，文献用 `[@文献键]` 引用 |
-| `build.py` | 由 `src/` 生成上述成品文件 |
+| `build.py` | 由 `src/` 生成各章成品、参考文献、全稿和开题报告 |
+| `make_docx.py` | 把全稿和开题报告排版为 Word 文档 |
+
+## 提交用哪个文件
+
+Markdown 是写作和版本管理用的源文件，**提交给学校的是 Word（或由它导出的 PDF）**。`毕业论文.docx` 已按本科毕业论文的通用规范排版：
+
+- A4，页边距上下 2.5 cm、左 3 cm、右 2.5 cm；
+- 章标题黑体三号居中并另起一页，节标题黑体四号，小节标题黑体小四；
+- 正文宋体小四（西文 Times New Roman），首行缩进 2 字符，1.5 倍行距；
+- 图题、表题、表内文字五号；表格为三线表；参考文献五号、悬挂缩进；
+- 封面和声明页不编页码，摘要和目录用罗马数字页码，正文用阿拉伯数字页码并带页眉。
+
+各学校的模板细则不同（封面样式、声明的固定文字、页眉内容、标题字号等），拿到学校模板后有两种做法：把 `make_docx.py` 开头的样式参数按模板改掉后重新生成；或者把 `毕业论文.docx` 的内容粘贴进学校模板并套用模板的样式。
+
+第一次用 Word 打开 `毕业论文.docx` 时，会提示是否更新域，选"是"即可让目录带上页码（也可以在目录上右键选择"更新域"）。封面上的学院、姓名、学号等需要自己填写，致谢需要自己改写。
 
 ## 修改方法
 
 章节成品文件是生成的，**请修改 `src/` 下的源文件**，然后运行：
 
 ```bash
-python thesis/build.py            # 重新编号引用，生成各章、参考文献和全稿
-python thesis/build.py --docx     # 另外导出 Word 底稿（需先 pip install pypandoc-binary）
-python thesis/figures/render_mermaid.py   # 修改了 .mmd 后重新渲染图片
+python thesis/build.py                     # 重新编号引用，生成各章、参考文献、全稿和开题报告
+python thesis/make_docx.py                 # 生成 thesis/毕业论文.docx 和 docs/开题报告.docx
+python thesis/figures/render_mermaid.py    # 修改了 .mmd 后重新渲染图片
 ```
 
-文献键对应 `literature/verified_refs.json` 中的 `key` 字段。脚本按首次引用的顺序编号，没有被引用的文献不会出现在参考文献表中。
+`make_docx.py` 依赖 `pypandoc-binary` 和 `python-docx`（`pip install pypandoc-binary python-docx`）。文献键对应 `literature/verified_refs.json` 中的 `key` 字段。脚本按首次引用的顺序编号，没有被引用的文献不会出现在参考文献表中。
 
 ## 数据来源
 
@@ -42,4 +58,4 @@ python thesis/figures/render_mermaid.py   # 修改了 .mmd 后重新渲染图片
 
 ## 篇幅
 
-正文（摘要至第 8 章）约 3.4 万字（汉字、英文单词和数字合计，不含代码块）。
+正文（摘要至第 8 章）约 4.1 万字（汉字、英文单词和数字合计，不含代码块）。
