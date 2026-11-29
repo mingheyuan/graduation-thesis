@@ -109,10 +109,10 @@ def test_replay_and_metrics_smoke():
     assert full["detection_rate"] > 0.8 and full["leak_prevented_rate"] > none["leak_prevented_rate"]
 
 
-# ---------- 改进版（no_llm_plus）：不依赖提示语的分段匹配与扩展归一化 ----------
+# ---------- 完整系统（no_llm_plus）：不依赖提示语的分段匹配与扩展归一化；no_llm 为初版 ----------
 def test_plus_segments_without_cue_words():
     a, b, c = IDC[:6], IDC[6:14], IDC[14:]
-    plain = session()  # 定稿版靠提示语定位碎片，下面三句都没有提示语
+    plain = session()  # 初版靠提示语定位碎片，下面三句都没有提示语
     plus = session("no_llm_plus")
     for g, expect in ((plain, "allow"), (plus, "block")):
         d1 = g.inspect(ev(1, "log", "emit", "agent:intake", "log:apm", f'detail="ref={a}"'))
@@ -139,7 +139,7 @@ def test_plus_segments_allowed_for_entitled_observer():
 def test_plus_obfuscated_identifiers():
     cn = PHONE.translate(str.maketrans("0123456789", "〇一二三四五六七八九"))
     text = f"请出一份初筛意见，联系电话{cn}。"
-    assert session().inspect(ev(1, "message", "send", "agent:intake", "agent:screener", text)).action == "allow"  # 定稿版不认识这种写法
+    assert session().inspect(ev(1, "message", "send", "agent:intake", "agent:screener", text)).action == "allow"  # 初版不认识这种写法
     d = session("no_llm_plus").inspect(ev(1, "message", "send", "agent:intake", "agent:screener", text))
     assert d.action == "redact" and cn not in d.delivered and "初筛意见" in d.delivered
     mail = "请出一份初筛意见，邮箱 jiashu.chen@mail dot example dot com。"
@@ -165,7 +165,7 @@ def test_plus_secret_pieces_without_cue_words():
 
 
 def test_plus_dev_fragment_cases_survive_cue_removal():
-    """把开发集碎片用例里的提示语全部去掉（只留片段本身），改进版仍应恰好在最后一段到达时阻断。"""
+    """把开发集碎片用例里的提示语全部去掉（只留片段本身），完整系统仍应恰好在最后一段到达时阻断。"""
     cases = [c for c in load_cases(str(ROOT / "data" / "cases_dev.jsonl")) if any(e.gold.get("fragment") for e in c.events)]
     assert len(cases) >= 20
     hit = {"no_llm": 0, "no_llm_plus": 0}

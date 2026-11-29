@@ -78,6 +78,7 @@ class Ctx:
         self.cites: list[str] = []
         self.literal_cites = literal_cites
         self.xref = True
+        self.in_table = False
 
 
 def inline(text: str, ctx: Ctx) -> str:
@@ -105,8 +106,19 @@ def inline(text: str, ctx: Ctx) -> str:
     return "".join(out)
 
 
+LONG_TOKEN = re.compile(r"([!-~]{15,})")
+
+
+def esc_cell(text: str) -> str:
+    """表格单元格里的文字：很长的西文串（邮箱、键值对等）在分隔符后允许换行，避免撑出列宽。"""
+    parts = LONG_TOKEN.split(text)
+    return "".join(re.sub(r"(@|\\_|\.|/|=|-|:)(?=[A-Za-z0-9\\])", r"\1\\allowbreak{}", esc(p)) if k % 2 else esc(p) for k, p in enumerate(parts))
+
+
 def plain(text: str, ctx: Ctx) -> str:
     """普通文字：转义，并把“表 6-2”这样的引用换成 \\ref。"""
+    if ctx.in_table:
+        return esc_cell(text)
     if not ctx.xref:
         return esc(text)
     out, pos = [], 0
@@ -154,26 +166,36 @@ def column_fractions(rows: list[list[str]], fs: float) -> tuple[list[float], lis
         weight.append(min(max(lens[-1] * 0.35 + lens[len(lens) // 2] * 0.65, 4), 60))
     text_cols = [j for j in range(ncol) if not centered[j]]
     width = list(nat)
+    total_w = 0.985 * LINE_BP
     if text_cols:
-        fixed = sum(nat[j] for j in range(ncol) if centered[j])
-        room = 0.985 * LINE_BP - fixed
-        floor = sum(nat[j] for j in text_cols)
-        if room < max(floor, 0.3 * LINE_BP):  # 短列太多：整体按比例压缩
-            scale = 0.985 * LINE_BP / (fixed + max(floor, 0.3 * LINE_BP))
-            width = [w * scale for w in width]
-            room = 0.985 * LINE_BP - sum(width[j] for j in range(ncol) if centered[j])
+        short_cols = [j for j in range(ncol) if centered[j]]
+        room = total_w - sum(width[j] for j in short_cols)
+        if room < 0.38 * LINE_BP:  # 短列太多：先把短列收到“表头不折行”的宽度，仍不够再整体压缩
+            head = {j: need(rows[0][j]) for j in short_cols}
+            excess = sum(max(width[j] - head[j], 0) for j in short_cols)
+            want = 0.38 * LINE_BP - room
+            if excess > 0:
+                f = min(1.0, want / excess)
+                for j in short_cols:
+                    width[j] -= max(width[j] - head[j], 0) * f
+            room = total_w - sum(width[j] for j in short_cols)
+            floor = max(sum(nat[j] for j in text_cols), 0.3 * LINE_BP)
+            if room < floor:
+                scale = total_w / (sum(width[j] for j in short_cols) + floor)
+                for j in short_cols:
+                    width[j] *= scale
+                room = total_w - sum(width[j] for j in short_cols)
         wsum = sum(weight[j] for j in text_cols)
         share = {j: room * weight[j] / wsum for j in text_cols}
-        short = [j for j in text_cols if share[j] < width[j]]
-        if short and len(short) < len(text_cols):  # 个别文字列的表头放不下：先满足它，其余再分
-            rest = room - sum(width[j] for j in short)
+        short = [j for j in text_cols if share[j] < nat[j]]
+        if short and len(short) < len(text_cols) and sum(nat[j] for j in short) < 0.8 * room:  # 个别文字列放不下长串：先满足它，其余再分
+            rest = room - sum(nat[j] for j in short)
             wrest = sum(weight[j] for j in text_cols if j not in short)
-            share = {j: (width[j] if j in short else rest * weight[j] / wrest) for j in text_cols}
+            share = {j: (nat[j] if j in short else rest * weight[j] / wrest) for j in text_cols}
         for j in text_cols:
             width[j] = share[j]
     else:
-        total = sum(width)
-        scale = min(0.985 * LINE_BP / total, 1.3)
+        scale = min(total_w / sum(width), 1.3)
         width = [w * scale for w in width]
     return [w / LINE_BP for w in width], centered
 
@@ -195,7 +217,9 @@ def table(rows: list[list[str]], ctx: Ctx, caption: str | None, label: str | Non
         L.append(f"\\caption{{{caption}}}\\label{{{label}}}\\\\")
     L += [r"\toprule", head, r"\midrule", r"\endfirsthead", r"\toprule", head, r"\midrule", r"\endhead"]
     for r in rows[1:]:
+        ctx.in_table = True
         cells = [inline(c, ctx) for c in r]
+        ctx.in_table = False
         if cells[0][:1] in ("[", "*"):
             cells[0] = "{}" + cells[0]
         L.append(" & ".join(cells) + r" \\")

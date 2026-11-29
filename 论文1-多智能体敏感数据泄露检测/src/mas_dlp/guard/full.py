@@ -30,7 +30,7 @@ class Config:
     llm: bool = False
     llm_gate: str = "person"  # lexicon：只在词典命中时问大模型；person：出现指人表述时也问
     llm_summarize: bool = False
-    ext: bool = False  # 改进版：扩展归一化（汉字数字、变形邮箱）+ 本人标识符的分段匹配
+    ext: bool = False  # 扩展归一化（汉字数字、拆写邮箱）+ 本人标识符的分段匹配 + 密钥材料拼接；论文中的完整系统启用，初版不启用
 
 
 PRESETS = {
@@ -41,10 +41,10 @@ PRESETS = {
     "no_llm": Config("no_llm", ner=True, policy=True, session=True),
     "full_lexgate": Config("full_lexgate", ner=True, policy=True, session=True, llm=True, llm_gate="lexicon", llm_summarize=True),
     "full": Config("full", ner=True, policy=True, session=True, llm=True, llm_gate="person", llm_summarize=True),
-    # 针对定稿版两处短板的改进（论文 6.12 节），其余与对应的定稿方案完全相同
+    # 论文中的“完整系统”及其无大模型版本；上面的 no_llm / full_lexgate / full 是“初版系统”，两者只差 ext 一项
     "no_llm_plus": Config("no_llm_plus", ner=True, policy=True, session=True, ext=True),
     "full_plus": Config("full_plus", ner=True, policy=True, session=True, llm=True, llm_gate="person", llm_summarize=True, ext=True),
-    # 消融用：改进版 + 词典门控（只是已有开关的组合，不改变任何检测逻辑）
+    # 消融用：完整系统 + 词典门控（只是已有开关的组合，不改变任何检测逻辑）
     "full_lexgate_plus": Config("full_lexgate_plus", ner=True, policy=True, session=True, llm=True, llm_gate="lexicon", llm_summarize=True, ext=True),
 }
 SEGMENT_CATS = (ID_CARD, PHONE, BANK_CARD)

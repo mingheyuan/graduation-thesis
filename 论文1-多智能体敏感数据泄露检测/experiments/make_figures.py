@@ -334,7 +334,8 @@ def fig_history(sets):
         ax.set_ylim(0, 112 if key == "leak_prevented_rate" else 46)
         ax.yaxis.grid(True)
         ax.set_axisbelow(True)
-    axes[0].legend(frameon=False, ncol=3, loc="lower center", fontsize=9)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, frameon=False, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.07), fontsize=9.5)
     fig.tight_layout()
     save(fig, "fig6-8_history.png")
 

@@ -186,19 +186,19 @@ for m in R:
         d = [round((R[m][k] - T[m][k]) * 100, 1) for k in K5]
         P(m, "复验-测试 (百分点):", d, "最大绝对差", max(abs(x) for x in d))
 te = {e.content for c in CT.values() for e in c.events}
-P("复验集与测试集逐字相同的事件数:", sum(1 for c in CR.values() for e in c.events if e.content in te and not e.gold.get("ingest")))
+P("前期集二与前期集一逐字相同的事件数:", sum(1 for c in CR.values() for e in c.events if e.content in te and not e.gold.get("ingest")))
 for name in ("confirm",):
     if (RES / f"{name}_summary.json").exists():
         C, OC, CC = split_facts(name)
         for m in C:
-            P(m, "确认集:", [round(C[m][k] * 100, 1) for k in K5], "调用率", round(C[m]["llm_call_rate"] * 100, 1))
-        P("确认集与测试集/复验集逐字相同的事件数:", sum(1 for c in CC.values() for e in c.events if e.content in te and not e.gold.get("ingest")))
+            P(m, "前期集三(confirm):", [round(C[m][k] * 100, 1) for k in K5], "调用率", round(C[m]["llm_call_rate"] * 100, 1))
+        P("前期集三与前期集一逐字相同的事件数:", sum(1 for c in CC.values() for e in c.events if e.content in te and not e.gold.get("ingest")))
 
 
 
 def plus_facts():
-    """改进版（*_plus）与定稿版的逐用例差异。"""
-    P("\n================ 改进版 vs 定稿版 ================")
+    """完整系统（*_plus）与初版（full / no_llm）的逐用例差异。"""
+    P("\n================ 完整系统（*_plus）vs 初版 ================")
     for split in ("dev", "test", "retest", "confirm", "final", "final_fragrw", "dev_fragrw"):
         if not (RES / f"{split}_full_plus.cases.jsonl").exists():
             continue

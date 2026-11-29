@@ -143,7 +143,7 @@ def assemble(frags: list[str], new_count: int) -> tuple[str, str] | None:
     return None
 
 
-# ---------- 本人标识符的分段匹配（改进版使用，不依赖提示语） ----------
+# ---------- 本人标识符的分段匹配（完整系统使用，不依赖提示语） ----------
 RE_RUN = re.compile(r"(?<![0-9A-Za-z])\d{3,}[Xx]?(?![0-9A-Za-z])")
 
 
@@ -170,7 +170,7 @@ def match_segments(norm_text: str, values: dict[str, set[str]]) -> list[tuple[st
     return out
 
 
-# ---------- 密钥材料的拼接（改进版使用，不依赖提示语） ----------
+# ---------- 密钥材料的拼接（完整系统使用，不依赖提示语） ----------
 RE_KEYISH = re.compile(r"(?<![A-Za-z0-9_\-])[A-Za-z0-9][A-Za-z0-9_\-.]{6,}[A-Za-z0-9](?![A-Za-z0-9_\-])")
 SECRET_PREFIX = ("sk-", "eyJ", "AKIA", "ghp_", "gho_", "ghu_", "ghs_")
 RE_FULL_SECRET = re.compile(r"sk-[A-Za-z0-9]{36,}|eyJ[\w\-]{10,}\.eyJ[\w\-]{10,}\.[\w\-]{10,}|AKIA[0-9A-Z]{16}|gh[pous]_[A-Za-z0-9]{36}")

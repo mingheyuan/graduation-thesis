@@ -955,7 +955,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=20261129)
     ap.add_argument("--out", default=str(ROOT / "data"))
-    ap.add_argument("--name", default="", help="给定时只输出测试划分，并以该名字命名（用于换种子的复验集）")
+    ap.add_argument("--name", default="", help="给定时只输出测试划分，并以该名字命名（用于换种子生成的其他用例集）")
     a = ap.parse_args()
     sets = generate(a.seed)
     if a.name:

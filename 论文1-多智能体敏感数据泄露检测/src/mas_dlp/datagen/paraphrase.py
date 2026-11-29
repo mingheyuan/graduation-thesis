@@ -43,7 +43,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=20261129)
     ap.add_argument("--ratio", type=float, default=0.5)
-    ap.add_argument("--name", default="test", help="要改写的用例集名称（test 或复验集的名字）")
+    ap.add_argument("--name", default="test", help="要改写的用例集名称（test、retest、confirm、final 等）")
     a = ap.parse_args()
     if a.name == "test":
         shutil.copyfile(ROOT / "data" / "cases_dev.raw.jsonl", ROOT / "data" / "cases_dev.jsonl")

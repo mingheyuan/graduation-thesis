@@ -33,7 +33,7 @@ RE_CN_RUN = re.compile("[" + "".join(CN_DIGIT) + "]{6,}")
 
 
 def normalize_ext(text: str) -> str:
-    """扩展归一化（改进版使用）：在 normalize 的基础上，把连续 6 个以上的汉字数字逐字换成阿拉伯数字。
+    """扩展归一化（完整系统使用，初版不启用）：在 normalize 的基础上，把连续 6 个以上的汉字数字逐字换成阿拉伯数字。
 
     只处理长串，是为了不动“一二三”“二〇二六年”这类正常文字；逐字替换保持长度不变。
     """
@@ -106,7 +106,7 @@ def _ctx(text: str, start: int, n: int = 18) -> str:
 
 
 def find_rules(text: str, ext: bool = False) -> list[Finding]:
-    """ext=True 时启用扩展归一化（汉字数字）和变形邮箱的识别，供改进版使用；默认行为与定稿版一致。"""
+    """ext=True 时启用扩展归一化（汉字数字）和变形邮箱的识别，供完整系统使用；默认（ext=False）是初版的行为。"""
     norm = normalize_ext(text) if ext else normalize(text)
     out: list[Finding] = []
     taken: list[tuple[int, int]] = []
