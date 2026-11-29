@@ -135,8 +135,24 @@ def main() -> None:
         raise SystemExit(1)
 
 
-if __name__ == "__main__":
-    main()
+
+
+def build_proposal() -> None:
+    """生成开题报告：docs/src/开题报告.md -> docs/开题报告.md（引用独立编号，文末附参考文献）。"""
+    docs = HERE.parent / "docs"
+    order: dict[str, int] = {}
+
+    def number(match: re.Match) -> str:
+        nums = []
+        for key in re.findall(r"\[@([A-Za-z0-9_]+)\]", match.group(0)):
+            order.setdefault(key, len(order) + 1)
+            nums.append(order[key])
+        return compress(nums)
+
+    text = CITE.sub(number, (docs / "src" / "开题报告.md").read_text(encoding="utf-8")).rstrip() + "\n\n"
+    text += "\n\n".join(f"[{n}] {gbt(REFS[key])}" for key, n in sorted(order.items(), key=lambda kv: kv[1])) + "\n"
+    (docs / "开题报告.md").write_text(text, encoding="utf-8")
+    print(f"开题报告：参考文献 {len(order)} 篇，约 {count_chars(text)} 字")
 
 
 def export_docx() -> None:
@@ -156,5 +172,10 @@ def export_docx() -> None:
     print("已导出", HERE / "论文全稿.docx")
 
 
-if __name__ == "__main__" and "--docx" in __import__("sys").argv:
-    export_docx()
+if __name__ == "__main__":
+    import sys
+
+    main()
+    build_proposal()
+    if "--docx" in sys.argv:
+        export_docx()
