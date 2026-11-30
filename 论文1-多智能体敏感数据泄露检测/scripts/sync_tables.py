@@ -41,7 +41,7 @@ KEYS5 = ("detection_rate", "false_alarm_rate", "leak_prevented_rate", "task_comp
 def ci(vals, rng, B=2000):
     n = len(vals)
     st = sorted(sum(vals[rng.randrange(n)] for _ in range(n)) / n for _ in range(B))
-    return f"{sum(vals) / n * 100:.1f} [{st[int(B * 0.025)] * 100:.1f}, {st[int(B * 0.975)] * 100:.1f}]"
+    return f"{sum(vals) / n * 100:.1f}<br>[{st[int(B * 0.025)] * 100:.1f}, {st[int(B * 0.975)] * 100:.1f}]"  # <br>：单元格内换行，区间另起一行
 
 
 def ci_rows(outs_by_method, names):
@@ -229,7 +229,7 @@ for f in sorted((ROOT / "thesis").glob("0[56]-*.md")):
     while i < len(lines):
         line = lines[i]
         out.append(line)
-        m = re.match(r"^\*\*表 \d+-\d+ (.*)\*\*$", line)
+        m = re.match(r"^\*\*表 \d+\.\d+ (.*)\*\*$", line)
         key = next((k for k in tables if m and tables[k] is not None and k in m.group(1)), None)
         if key:
             j = i + 1

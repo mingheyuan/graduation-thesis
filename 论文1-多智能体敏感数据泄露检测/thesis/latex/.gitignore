@@ -4,8 +4,13 @@
 *.toc
 *.out
 *.loa
+*.lof
+*.lot
+*.equ
+*.thm
 *.fls
 *.fdb_latexmk
 *.xdv
 *.pdf
+!figures/CQUbadge.pdf
 _prev/

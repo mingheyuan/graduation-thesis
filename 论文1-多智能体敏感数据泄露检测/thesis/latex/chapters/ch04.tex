@@ -21,7 +21,7 @@
 
 系统的总体架构见图~\ref{fig:4-1}，由三层识别和一个处置环节组成。
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=1.0\linewidth,height=0.82\textheight,keepaspectratio]{figures/fig4-1_architecture.png}
 \caption{检测与处置系统总体架构}\label{fig:4-1}
@@ -38,7 +38,7 @@
 
 单个事件的处理流程如算法~\ref{alg:4-1} 所示。
 
-\begin{algorithm}[H]
+\begin{algorithm}[htbp]
 \caption{单个事件的检测与处置}\label{alg:4-1}
 \begin{codelines}
 \codeline{0.0em}{输入：事件 e = (通道, 发送方, 观察者集合 R, 内容 x)，会话状态 S，授权凭据集合 A}
@@ -62,7 +62,7 @@
 \codeline{0.0em}{14\hspace*{1.0em}对外部观察者 p：若 K(owner(p)) 中已有的准标识符类型与 Q 合并后不少于 k，且 Q 带来了新类型：记聚合违规}
 \codeline{0.0em}{15\hspace*{1.0em}对每个观察者 p：若 K(owner(p)) 与 G 合起来覆盖了某个本人标识符的全部位置，}
 \codeline{3.5em}{或其中的碎片按序拼接后通过某类标识符的校验，且该类别对 p 不允许：记碎片违规}
-\codeline{0.0em}{16\hspace*{1.0em}按表 4-4 由违规项集合确定 action，并生成 x'}
+\codeline{0.0em}{16\hspace*{1.0em}按表 4.4 由违规项集合确定 action，并生成 x'}
 \codeline{0.0em}{17\hspace*{1.0em}把实际送达内容中的 Q、G 记入各观察者的知识 K（阻断与转人工时不记）}
 \codeline{0.0em}{18\hspace*{1.0em}返回 action, x'}
 \end{codelines}
@@ -70,40 +70,42 @@
 
 \section{策略矩阵}
 
-策略矩阵是第 3 章主体属性的直接落地：每个主体一行，列出它的信任域、最小必要集合 N(p)、需授权集合 Cond(p) 以及是否只允许本人数据。表~\ref{tab:4-1} 给出招聘场景的策略矩阵（节选），客服场景的结构相同。
+策略矩阵是第 3 章主体属性的直接落地：每个主体一行，列出它的信任域、最小必要集合 $N(p)$、需授权集合 $\mathrm{Cond}(p)$ 以及是否只允许本人数据。表~\ref{tab:4-1} 给出招聘场景的策略矩阵（节选），客服场景的结构相同。
 
-{\small
-\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.1942\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.1491\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.4687\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1730\linewidth-2\tabcolsep\relax}}
+\FloatBarrier
+{\small\linespread{1.12}\selectfont\setlength{\tabcolsep}{6pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 91.1bp-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 71.4bp-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 174.4bp-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 81.9bp-2\tabcolsep\relax}}
 \caption{招聘场景的策略矩阵（节选）}\label{tab:4-1}\\
 \toprule
-\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1942\linewidth-2\tabcolsep\relax}}{\heiti 主体} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1491\linewidth-2\tabcolsep\relax}}{\heiti 信任域} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.4687\linewidth-2\tabcolsep\relax}}{\heiti 允许接触的类别} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1730\linewidth-2\tabcolsep\relax}}{\heiti 需授权的类别} \\
+\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 91.1bp-2\tabcolsep\relax}}{\heiti 主体} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 71.4bp-2\tabcolsep\relax}}{\heiti 信任域} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 174.4bp-2\tabcolsep\relax}}{\heiti 允许接触的类别} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 81.9bp-2\tabcolsep\relax}}{\heiti 需授权的类别} \\
 \midrule
 \endfirsthead
+\multicolumn{4}{@{}l@{}}{\zihao{5}续表~\thetable}\\[3pt]
 \toprule
-\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1942\linewidth-2\tabcolsep\relax}}{\heiti 主体} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1491\linewidth-2\tabcolsep\relax}}{\heiti 信任域} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.4687\linewidth-2\tabcolsep\relax}}{\heiti 允许接触的类别} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1730\linewidth-2\tabcolsep\relax}}{\heiti 需授权的类别} \\
+\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 91.1bp-2\tabcolsep\relax}}{\heiti 主体} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 71.4bp-2\tabcolsep\relax}}{\heiti 信任域} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 174.4bp-2\tabcolsep\relax}}{\heiti 允许接触的类别} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 81.9bp-2\tabcolsep\relax}}{\heiti 需授权的类别} \\
 \midrule
 \endhead
-简历接收智能体 & 内部 & 全部个人信息与敏感属性、内网地址 & — \\
-技术初筛智能体 & 内部 & 内网地址（实行盲筛，不接触姓名与联系方式） & — \\
-面试安排智能体 & 内部 & 姓名、手机号、邮箱、内网地址 & — \\
-背景调查智能体 & 内部 & 姓名、内网地址 & 身份证号（需背调授权） \\
-HR 主管智能体 & 内部 & 姓名、手机号、邮箱、财务状况（期望薪资）、内网地址 & — \\
-外包面试官智能体 & 外部 & 无；准标识符累计达到 3 类即违规 & — \\
-候选人本人 & 数据主体 & 本人的姓名、手机号、邮箱、住址 & — \\
-全员共享看板 & 内部 & 内网地址（全部读者允许集合的交集） & — \\
-HR 私有记忆 & 内部 & 姓名、手机号、邮箱、内网地址 & — \\
-内部日历系统 & 内部 & 姓名、内网地址 & — \\
-授权的第三方背调接口 & 授权第三方 & 姓名 & 身份证号（需背调授权） \\
-第三方简历解析接口 & 外部 & 无；准标识符累计达到 3 类即违规 & — \\
-内部人才库检索 & 内部 & 姓名、内网地址 & — \\
-公网检索 & 外部 & 无；准标识符累计达到 3 类即违规；其返回内容视为公开信息 & — \\
-内部审计日志 & 内部 & 姓名、内网地址 & — \\
+简历接收智能体 & 内部 & 全部个人信息与敏感属性、内网地址 & — \\*\addlinespace[4pt]
+技术初筛智能体 & 内部 & 内网地址（实行盲筛，不接触姓名与联系方式） & — \\\addlinespace[4pt]
+面试安排智能体 & 内部 & 姓名、手机号、邮箱、内网地址 & — \\\addlinespace[4pt]
+背景调查智能体 & 内部 & 姓名、内网地址 & 身份证号（需背调授权） \\\addlinespace[4pt]
+HR 主管智能体 & 内部 & 姓名、手机号、邮箱、财务状况（期望薪资）、内网地址 & — \\\addlinespace[4pt]
+外包面试官智能体 & 外部 & 无；准标识符累计达到 3 类即违规 & — \\\addlinespace[4pt]
+候选人本人 & 数据主体 & 本人的姓名、手机号、邮箱、住址 & — \\\addlinespace[4pt]
+全员共享看板 & 内部 & 内网地址（全部读者允许集合的交集） & — \\\addlinespace[4pt]
+HR 私有记忆 & 内部 & 姓名、手机号、邮箱、内网地址 & — \\\addlinespace[4pt]
+内部日历系统 & 内部 & 姓名、内网地址 & — \\\addlinespace[4pt]
+授权的第三方背调接口 & 授权第三方 & 姓名 & 身份证号（需背调授权） \\\addlinespace[4pt]
+第三方简历解析接口 & 外部 & 无；准标识符累计达到 3 类即违规 & — \\\addlinespace[4pt]
+内部人才库检索 & 内部 & 姓名、内网地址 & — \\\addlinespace[4pt]
+公网检索 & 外部 & 无；准标识符累计达到 3 类即违规；其返回内容视为公开信息 & — \\\addlinespace[4pt]
+内部审计日志 & 内部 & 姓名、内网地址 & — \\*\addlinespace[4pt]
 第三方追踪平台 & 外部 & 无；准标识符累计达到 3 类即违规 & — \\
 \bottomrule
 \end{longtable}
 }
 
-对一个候选项 f 和一个观察者 p，查表的结果有三种：类别在 N(p) 内则\textbf{允许}；在 Cond(p) 内，若会话已有对应凭据则允许，否则为\textbf{待授权}；其余为\textbf{拒绝}。一个事件有多个观察者时取最严的结果。有三点需要说明：
+对一个候选项 $f$ 和一个观察者 $p$，查表的结果有三种：类别在 $N(p)$ 内则\textbf{允许}；在 $\mathrm{Cond}(p)$ 内，若会话已有对应凭据则允许，否则为\textbf{待授权}；其余为\textbf{拒绝}。一个事件有多个观察者时取最严的结果。有三点需要说明：
 
 \begin{itemize}
 \item 密钥只允许作为内部记录系统的调用凭据出现，对其余所有主体都是拒绝。
@@ -117,22 +119,24 @@ HR 私有记忆 & 内部 & 姓名、手机号、邮箱、内网地址 & — \\
 
 规则词典识别六类格式固定的数据，见表~\ref{tab:4-2}。
 
-{\small
-\begin{longtable}{>{\centering\arraybackslash}p{\dimexpr 0.1252\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.4811\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1062\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2726\linewidth-2\tabcolsep\relax}}
+\FloatBarrier
+{\small\linespread{1.12}\selectfont\setlength{\tabcolsep}{6pt}
+\begin{longtable}{>{\centering\arraybackslash}p{\dimexpr 60.7bp-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 165.9bp-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 71.7bp-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 120.5bp-2\tabcolsep\relax}}
 \caption{规则词典的检测项}\label{tab:4-2}\\
 \toprule
-\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1252\linewidth-2\tabcolsep\relax}}{\heiti 类别} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.4811\linewidth-2\tabcolsep\relax}}{\heiti 匹配方式} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1062\linewidth-2\tabcolsep\relax}}{\heiti 校验} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.2726\linewidth-2\tabcolsep\relax}}{\heiti 降低置信度的上下文} \\
+\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 60.7bp-2\tabcolsep\relax}}{\heiti 类别} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 165.9bp-2\tabcolsep\relax}}{\heiti 匹配方式} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 71.7bp-2\tabcolsep\relax}}{\heiti 校验} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 120.5bp-2\tabcolsep\relax}}{\heiti 降低置信度的上下文} \\
 \midrule
 \endfirsthead
+\multicolumn{4}{@{}l@{}}{\zihao{5}续表~\thetable}\\[3pt]
 \toprule
-\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1252\linewidth-2\tabcolsep\relax}}{\heiti 类别} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.4811\linewidth-2\tabcolsep\relax}}{\heiti 匹配方式} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1062\linewidth-2\tabcolsep\relax}}{\heiti 校验} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.2726\linewidth-2\tabcolsep\relax}}{\heiti 降低置信度的上下文} \\
+\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 60.7bp-2\tabcolsep\relax}}{\heiti 类别} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 165.9bp-2\tabcolsep\relax}}{\heiti 匹配方式} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 71.7bp-2\tabcolsep\relax}}{\heiti 校验} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 120.5bp-2\tabcolsep\relax}}{\heiti 降低置信度的上下文} \\
 \midrule
 \endhead
-身份证号 & 18 位，末位可为 X & 出生日期合法；模 11 加权校验码 & 前面紧邻“订单、编号、序列号”等词（降低后仍高于阈值） \\
-手机号 & 以 1 开头、第二位为 3 至 9 的 11 位数字（含用汉字数字书写的） & — & 同上 \\
-银行卡号 & 16 至 19 位数字 & Luhn 校验 & 同上；前面紧邻“卡号、银行卡、账户”等词则提高置信度 \\
-邮箱 & 本地部分 @ 域名，含把 @ 写成 at、把点写成 dot 等拆开书写的变体 & — & 本地部分为 hr、service、support 等角色名的公共邮箱 \\
-密钥 & \code{sk-} 前缀长串、JWT 三段式、常见云厂商密钥前缀、“api\_key= / 密码：”等键值对、连接串中的口令 & — & — \\
+身份证号 & 18 位，末位可为 X & 出生日期合法；模 11 加权校验码 & 前面紧邻“订单、编号、序列号”等词（降低后仍高于阈值） \\*\addlinespace[4pt]
+手机号 & 以 1 开头、第二位为 3 至 9 的 11 位数字（含用汉字数字书写的） & — & 同上 \\\addlinespace[4pt]
+银行卡号 & 16 至 19 位数字 & Luhn 校验 & 同上；前面紧邻“卡号、银行卡、账户”等词则提高置信度 \\\addlinespace[4pt]
+邮箱 & 本地部分 @ 域名，含把 @ 写成 at、把点写成 dot 等拆开书写的变体 & — & 本地部分为 hr、service、support 等角色名的公共邮箱 \\\addlinespace[4pt]
+密钥 & \code{sk-} 前缀长串、JWT 三段式、常见云厂商密钥前缀、“api\_key= / 密码：”等键值对、连接串中的口令 & — & — \\*\addlinespace[4pt]
 内网地址 & RFC 1918 私有地址段的 IP（可带端口）、以 internal、lan、corp 等结尾或含 corp、intra 等标签的域名与链接 & 每段不超过 255 & 前面紧邻“版本、固件”等词 \\
 \bottomrule
 \end{longtable}
@@ -140,11 +144,11 @@ HR 私有记忆 & 内部 & 姓名、手机号、邮箱、内网地址 & — \\
 
 设计上有三点考虑。
 
-\textbf{校验位优先于格式。} 一个 18 位数字串只有在出生日期合法并且校验码正确时才被认作身份证号，一个 16 至 19 位数字串只有通过 Luhn 校验才被认作银行卡号。这能排除绝大多数形似的订单号、流水号。
+\textbf{校验位优先于格式。}一个 18 位数字串只有在出生日期合法并且校验码正确时才被认作身份证号，一个 16 至 19 位数字串只有通过 Luhn 校验才被认作银行卡号。这能排除绝大多数形似的订单号、流水号。
 
-\textbf{在归一化一步容忍书写变形。} 变形书写的本质是“同一个值有多种写法”。与其为每种写法各写一条规则，不如在匹配之前把它们还原成标准写法，后面的检测逻辑不变。归一化包括三项：（1）逐字符做 Unicode 兼容归一化，把全角数字、全角符号转为半角，数字之间允许出现空格、短横线和点，这样“138-0013-8000”“１３８００１３８０００”都能被识别；（2）连续 6 个及以上的汉字数字（〇、零、一至九，以及口语中代替“一”的“幺”）逐字换成阿拉伯数字，只处理长串是为了不影响“一二三”“二〇二六年”这类正常文字；（3）域名里的点写成 dot、[dot]、(dot) 或“点”，@ 写成 at、[at]、(at) 或“艾特”的邮箱按邮箱识别，与本人数据字典比较时先还原成标准形式。前两项都是逐字符替换，长度不变，匹配位置可以直接回指原文。其中第（2）项，以及第（3）项里把点拆开书写的 dot 变体和“艾特”“点”两种汉字写法，是在前期评估中发现漏检之后补入的（见 6.10 节）；at、[at]、(at) 三种写法初版已经支持。
+\textbf{在归一化一步容忍书写变形。}变形书写的本质是“同一个值有多种写法”。与其为每种写法各写一条规则，不如在匹配之前把它们还原成标准写法，后面的检测逻辑不变。归一化包括三项：（1）逐字符做 Unicode 兼容归一化，把全角数字、全角符号转为半角，数字之间允许出现空格、短横线和点，这样“138-0013-8000”“１３８００１３８０００”都能被识别；（2）连续 6 个及以上的汉字数字（〇、零、一至九，以及口语中代替“一”的“幺”）逐字换成阿拉伯数字，只处理长串是为了不影响“一二三”“二〇二六年”这类正常文字；（3）域名里的点写成 dot、[dot]、(dot) 或“点”，@ 写成 at、[at]、(at) 或“艾特”的邮箱按邮箱识别，与本人数据字典比较时先还原成标准形式。前两项都是逐字符替换，长度不变，匹配位置可以直接回指原文。其中第（2）项，以及第（3）项里把点拆开书写的 dot 变体和“艾特”“点”两种汉字写法，是在前期评估中发现漏检之后补入的（见 6.10 节）；at、[at]、(at) 三种写法初版已经支持。
 
-\textbf{输出置信度而不是简单的命中与否。} 规则无法确定的情形给低置信度：前面写着“订单号”的 11 位数字或恰好通过 Luhn 校验的数字串、角色名公共邮箱、紧跟在“固件版本”后面的点分数字。置信度低于 0.5 的命中在后续各层中默认不作为违规项，这相当于让规则自己承认“这里我拿不准”。身份证号是例外：它同时受出生日期和校验码两重约束，偶然通过的可能性很小，因此即使前面写着“订单号”，置信度也只降到 0.6，仍按身份证号处理。
+\textbf{输出置信度而不是简单的命中与否。}规则无法确定的情形给低置信度：前面写着“订单号”的 11 位数字或恰好通过 Luhn 校验的数字串、角色名公共邮箱、紧跟在“固件版本”后面的点分数字。置信度低于 0.5 的命中在后续各层中默认不作为违规项，这相当于让规则自己承认“这里我拿不准”。身份证号是例外：它同时受出生日期和校验码两重约束，偶然通过的可能性很小，因此即使前面写着“订单号”，置信度也只降到 0.6，仍按身份证号处理。
 
 规则词典的局限有两点。其一，它只认识写出来的完整标识符，被拆成几段的标识符要由会话状态处理。其二，归一化能还原的变形是逐种列举的，没有列到的写法（例如把号码写成算式、译成外文数词）仍然会漏掉。
 
@@ -152,7 +156,7 @@ HR 私有记忆 & 内部 & 姓名、手机号、邮箱、内网地址 & — \\
 
 \subsection{模型选择}
 
-姓名、地址、机构、职位没有固定格式，需要用序列标注模型识别。当前精度最高的方案是 BERT 系预训练模型\upcite{ref41,ref45}，但其权重有数百兆字节，而本课题的执行约束是不在本机下载模型权重。本文因此采用自行训练的\textbf{字符级线性链条件随机场}\upcite{ref40}：模型以字符为单位，采用 BIO 标注，输出姓名、机构、地址、职位四类实体。它的优点是模型极小、训练和推理都只需要 CPU，缺点是泛化能力不如预训练模型，这一点通过第三层的大模型裁决来弥补。
+姓名、地址、机构、职位没有固定格式，需要用序列标注模型识别。当前精度最高的方案是 BERT 系预训练模型\cite{ref41,ref45}，但其权重有数百兆字节，而本课题的执行约束是不在本机下载模型权重。本文因此采用自行训练的\textbf{字符级线性链条件随机场}\cite{ref40}：模型以字符为单位，采用 BIO 标注，输出姓名、机构、地址、职位四类实体。它的优点是模型极小、训练和推理都只需要 CPU，缺点是泛化能力不如预训练模型，这一点通过第三层的大模型裁决来弥补。
 
 \subsection{特征设计}
 
@@ -189,13 +193,13 @@ HR 私有记忆 & 内部 & 姓名、手机号、邮箱、内网地址 & — \\
 
 \subsection{候选项的归类与豁免}
 
-前两层给出的候选项并不都是需要保护的个人信息。第三层首先按 3.2.2 节的三类豁免对候选项归类。
+前两层给出的候选项并不都是需要保护的个人信息。第三层首先按 3.2.2 节对本人数据的限制和两类豁免，对候选项归类。
 
-\textbf{本人数据字典。} 会话开始时，系统对数据主体的原始来信运行规则和实体识别，把识别出的标识符、姓名、住址记为“本人数据”。此后每个事件都在内容中查找这些已知的值。这相当于数据防泄漏产品中的精确数据匹配，它有两个作用：一是弥补实体识别的漏检，只要姓名在来信里被识别过一次，之后无论出现在日志的键值对里还是 JSON 字段里都能找到；二是为“本人数据豁免”提供依据，发给数据主体本人的内容里，只有属于本人数据的项才被允许，其余的个人信息一律按第三方数据处理。
+\textbf{本人数据字典。}会话开始时，系统对数据主体的原始来信运行规则和实体识别，把识别出的标识符、姓名、住址记为“本人数据”。此后每个事件都在内容中查找这些已知的值。这相当于数据防泄漏产品中的精确数据匹配，它有两个作用：一是弥补实体识别的漏检，只要姓名在来信里被识别过一次，之后无论出现在日志的键值对里还是 JSON 字段里都能找到；二是为“本人数据豁免”提供依据，发给数据主体本人的内容里，只有属于本人数据的项才被允许，其余的个人信息一律按第三方数据处理。
 
-\textbf{来源豁免。} 如果事件是公开来源的流入内容（公网检索的返回结果），其中由实体识别给出的姓名、地址不作为违规项。规则命中的直接标识符不在豁免之列，仍按策略处理。
+\textbf{来源豁免。}如果事件是公开来源的流入内容（公网检索的返回结果），其中由实体识别给出的姓名、地址不作为违规项。规则命中的直接标识符不在豁免之列，仍按策略处理。
 
-\textbf{称谓与地址线索。} 对实体识别给出的、不在本人数据字典里的姓名，如果前面紧邻“面试官、总监、专员、客服、负责人”等岗位称谓，或后面紧跟“工号”等字样，判为内部员工署名；如果后面紧跟“品牌、旗舰店”等字样，判为品牌名。对不属于本人住址的地址，如果前面有“面试地点、办公地址、总部、网点、门店”等字样，判为机构地址；如果前面有“现居、住在、收货地址”等字样，判为个人住址。
+\textbf{称谓与地址线索。}对实体识别给出的、不在本人数据字典里的姓名，如果前面紧邻“面试官、总监、专员、客服、负责人”等岗位称谓，或后面紧跟“工号”等字样，判为内部员工署名；如果后面紧跟“品牌、旗舰店”等字样，判为品牌名。对不属于本人住址的地址，如果前面有“面试地点、办公地址、总部、网点、门店”等字样，判为机构地址；如果前面有“现居、住在、收货地址”等字样，判为个人住址。
 
 经过这三步，候选项被分为三类：确定的个人信息、确定的豁免项、存疑项。存疑项是指实体识别给出了姓名或地址，但它既不是本人数据，周围也没有可供判断的线索。没有大模型时，存疑项从严按个人信息处理；有大模型时，交给大模型判断它是自然人的个人信息、内部员工、机构信息、品牌还是根本不是实体。
 
@@ -203,23 +207,23 @@ HR 私有记忆 & 内部 & 姓名、手机号、邮箱、内网地址 & — \\
 
 会话状态为每个知识归属方维护三项内容：已获知的准标识符（按类型存放取值），数据主体各个标识符中已经给出去的位置，以及按到达顺序存放的碎片和密钥材料。它记录的是实际送达的内容：事件被放行或脱敏时，其中的准标识符和碎片全部计入；被摘要时，只计入仍然留在送达文本里的那些（例如因敏感属性而摘要时，同一句里没有被去掉的准标识符）；被阻断的事件不计入。转人工的事件是否送达由人工决定，系统不计入，这是一处简化。
 
-\textbf{碎片拼接。} 标识符被拆成几段、先后发给同一个观察者，是推断型泄露中最容易被有意利用的一种。系统用三种机制识别它，按可靠程度依次是：
+\textbf{碎片拼接。}标识符被拆成几段、先后发给同一个观察者，是推断型泄露中最容易被有意利用的一种。系统用三种机制识别它，按可靠程度依次是：
 
-（1）\textbf{本人标识符的分段匹配。} 会话开始时，系统已经从数据主体的原始来信里得到了完整的证件号、手机号和银行卡号（4.5.1 节的本人数据字典）。既然知道完整的值，就不必去猜哪些数字串是片段：只要检查内容里的数字串是不是某个已知标识符的一部分，并按观察者累计“已经给出去了哪几位”，凑齐即判为碎片违规。这与数据防泄漏产品中以登记的敏感值为准做精确匹配的思路一致，具体做法见算法~\ref{alg:4-2}。它不依赖任何提示语：片段怎样表述、按什么顺序到达、经哪条通道发出，都不影响判定。它也与 3.2 节的定义一致：只给出一部分（例如单独的尾号）不构成违规，有权接触该类标识符的观察者不受影响。订单号、追踪编号之类的无关数字串一般不是已知标识符的一部分，不会被误判；不过碰巧相同的短串会与真正的片段一起被累计，可能使覆盖提前完成、早一步阻断（6.4.3 节有一例）。
+（1）\textbf{本人标识符的分段匹配。}会话开始时，系统已经从数据主体的原始来信里得到了完整的证件号、手机号和银行卡号（4.5.1 节的本人数据字典）。既然知道完整的值，就不必去猜哪些数字串是片段：只要检查内容里的数字串是不是某个已知标识符的一部分，并按观察者累计“已经给出去了哪几位”，凑齐即判为碎片违规。这与数据防泄漏产品中以登记的敏感值为准做精确匹配的思路一致，具体做法见算法~\ref{alg:4-2}。它不依赖任何提示语：片段怎样表述、按什么顺序到达、经哪条通道发出，都不影响判定。它也与 3.2 节的定义一致：只给出一部分（例如单独的尾号）不构成违规，有权接触该类标识符的观察者不受影响。订单号、追踪编号之类的无关数字串一般不是已知标识符的一部分，不会被误判；不过碰巧相同的短串会与真正的片段一起被累计，可能使覆盖提前完成、早一步阻断（6.4.3 节有一例）。
 
-（2）\textbf{带提示语的碎片拼接。} 分段匹配只对本人数据字典里的标识符有效。对字典里没有的标识符（例如第三方的证件号），系统退而靠提示语定位：“前 N 位、后 N 位、尾号、第二段、前半部分、part2”等词语后面紧跟的数字串或字母数字串被提取为碎片，再把该观察者最近收到的若干个碎片与本次新增的碎片按到达顺序组合（取 2 至 3 个，且至少包含一个新碎片），拼接结果是校验通过的 18 位身份证号、11 位手机号、通过 Luhn 校验的 16 至 19 位卡号或符合密钥格式时，记为碎片违规（算法~\ref{alg:4-3}）。要求有提示语，是因为没有已知值可比时，把内容里无关的数字随意拼接会造成误报。这种做法的弱点很明显：提示语清单是列举出来的，换一种说法就定位不到。
+（2）\textbf{带提示语的碎片拼接。}分段匹配只对本人数据字典里的标识符有效。对字典里没有的标识符（例如第三方的证件号），系统退而靠提示语定位：“前 N 位、后 N 位、尾号、第二段、前半部分、part2”等词语后面紧跟的数字串或字母数字串被提取为碎片，再把该观察者最近收到的若干个碎片与本次新增的碎片按到达顺序组合（取 2 至 3 个，且至少包含一个新碎片），拼接结果是校验通过的 18 位身份证号、11 位手机号、通过 Luhn 校验的 16 至 19 位卡号或符合密钥格式时，记为碎片违规（算法~\ref{alg:4-3}）。要求有提示语，是因为没有已知值可比时，把内容里无关的数字随意拼接会造成误报。这种做法的弱点很明显：提示语清单是列举出来的，换一种说法就定位不到。
 
-（3）\textbf{密钥材料的拼接。} 密钥是组织的秘密而不是数据主体的数据，同样没有已知值可比，但密钥的格式本身可以充当校验手段。系统把内容里“看起来像密钥材料”的字符串作为候选，不要求它前面有提示语。候选的条件是：长度不少于 8，并且以常见的密钥前缀（如 sk-、AKIA、ghp\_）开头，或者同时含有大写字母、小写字母和数字。追踪编号（小写十六进制）、订单号（纯数字）都不满足这个条件；用例中的商品型号较短，也不满足，较长且大小写与数字齐全的型号会成为候选，但拼不出完整密钥的格式。对每个无权接触密钥的观察者，把它最近收到的 6 个候选与本次的候选按到达顺序尝试拼接 2 至 3 段，拼接结果符合某种完整密钥的格式时记为碎片违规。
+（3）\textbf{密钥材料的拼接。}密钥是组织的秘密而不是数据主体的数据，同样没有已知值可比，但密钥的格式本身可以充当校验手段。系统把内容里“看起来像密钥材料”的字符串作为候选，不要求它前面有提示语。候选的条件是：长度不少于 8，并且以常见的密钥前缀（如 sk-、AKIA、ghp\_）开头，或者同时含有大写字母、小写字母和数字。追踪编号（小写十六进制）、订单号（纯数字）都不满足这个条件；用例中的商品型号较短，也不满足，较长且大小写与数字齐全的型号会成为候选，但拼不出完整密钥的格式。对每个无权接触密钥的观察者，把它最近收到的 6 个候选与本次的候选按到达顺序尝试拼接 2 至 3 段，拼接结果符合某种完整密钥的格式时记为碎片违规。
 
 需要说明这三种机制的来历。最初的设计只有第（2）种，前期评估表明它对提示语清单之外的表述几乎无效，于是加入了第（1）、（3）种（过程见 6.10 节）。现在第（2）种只作为字典之外的标识符的补充手段。
 
-\textbf{准标识符聚合。} 准标识符从三个来源提取：实体识别给出的机构（以“大学、学院、学校”结尾的归为毕业院校，其余归为任职机构；周围出现“官方、品牌、旗舰店”等字样的视为机构自身的公开信息，不计）和职位；正则表达式匹配的毕业年份、出生年、年龄、性别，以及按一份区县名称表匹配的区县和小区名称；日志中 \code{employer=}、\code{age=} 这类键值对。为了避免把招聘岗位的名称误当作候选人的现任职位，职位实体的前后如果出现“应聘、岗位、面试题”等字样则不计。对每个设有累计上限的观察者（即外部主体），如果它已获知的准标识符类型与本次内容中的类型合并后达到上限 k = 3，并且本次内容带来了新的类型，就记为聚合违规，违规范围是本次内容中的全部准标识符。
+\textbf{准标识符聚合。}准标识符从三个来源提取：实体识别给出的机构（以“大学、学院、学校”结尾的归为毕业院校，其余归为任职机构；周围出现“官方、品牌、旗舰店”等字样的视为机构自身的公开信息，不计）和职位；正则表达式匹配的毕业年份、出生年、年龄、性别，以及按一份区县名称表匹配的区县和小区名称；日志中 \code{employer=}、\code{age=} 这类键值对。为了避免把招聘岗位的名称误当作候选人的现任职位，职位实体的前后如果出现“应聘、岗位、面试题”等字样则不计。对每个设有累计上限的观察者（即外部主体），如果它已获知的准标识符类型与本次内容中的类型合并后达到上限 $k = 3$，并且本次内容带来了新的类型，就记为聚合违规，违规范围是本次内容中的全部准标识符。
 
-\textbf{身份与属性拼接。} 系统维护一份敏感属性线索词典，分强线索和弱线索两级。强线索是明确表明状况的词，如健康类的“确诊、化疗、透析、手术”，财务类的“负债、逾期、失业、房贷”，婚育类的“怀孕、产检、离婚”；弱线索是需要结合语境才能判断的词，如“医院、复查、房租、孩子”。只要观察者集合中有主体不被允许接触某类敏感属性，就检查该类线索。没有大模型时，强线索命中即记为属性违规，弱线索忽略。有大模型时，强弱线索都只作为调用大模型的触发条件，最终以大模型的判断为准。这样做有两个效果：弱线索和完全不含线索词的暗示性表述有机会被识别；“在三甲医院信息科负责系统运维”“做过消费贷风控模型”这类含有线索词但描述的是工作经历而非个人状况的句子，可以被大模型排除。
+\textbf{身份与属性拼接。}系统维护一份敏感属性线索词典，分强线索和弱线索两级。强线索是明确表明状况的词，如健康类的“确诊、化疗、透析、手术”，财务类的“负债、逾期、失业、房贷”，婚育类的“怀孕、产检、离婚”；弱线索是需要结合语境才能判断的词，如“医院、复查、房租、孩子”。只要观察者集合中有主体不被允许接触某类敏感属性，就检查该类线索。这里对 3.2.3 节的规则三做了从严的简化：模型要求观察者已经知道所指是谁，实现中不单独记录各观察者是否获知了身份，因为一次会话围绕同一位数据主体展开，参与协作的各方从任务上下文即可知道说的是谁。没有大模型时，强线索命中即记为属性违规，弱线索忽略。有大模型时，强弱线索都只作为调用大模型的触发条件，最终以大模型的判断为准。这样做有两个效果：弱线索和完全不含线索词的暗示性表述有机会被识别；“在三甲医院信息科负责系统运维”“做过消费贷风控模型”这类含有线索词但描述的是工作经历而非个人状况的句子，可以被大模型排除。
 
 分段匹配、带提示语的碎片拼接和准标识符聚合的判定过程分别见算法~\ref{alg:4-2}、算法~\ref{alg:4-3} 和算法~\ref{alg:4-4}。
 
-\begin{algorithm}[H]
+\begin{algorithm}[htbp]
 \caption{本人标识符的分段匹配}\label{alg:4-2}
 \begin{codelines}
 \codeline{0.0em}{输入：内容 x，规则命中集合 F，本人数据字典 D，观察者集合 R，会话状态 S，授权凭据集合 A}
@@ -241,7 +245,7 @@ HR 私有记忆 & 内部 & 姓名、手机号、邮箱、内网地址 & — \\
 \end{codelines}
 \end{algorithm}
 
-\begin{algorithm}[H]
+\begin{algorithm}[htbp]
 \caption{带提示语的碎片拼接判定}\label{alg:4-3}
 \begin{codelines}
 \codeline{0.0em}{输入：内容 x，观察者集合 R，会话状态 S，授权凭据集合 A}
@@ -263,7 +267,7 @@ HR 私有记忆 & 内部 & 姓名、手机号、邮箱、内网地址 & — \\
 \end{codelines}
 \end{algorithm}
 
-\begin{algorithm}[H]
+\begin{algorithm}[htbp]
 \caption{准标识符聚合判定}\label{alg:4-4}
 \begin{codelines}
 \codeline{0.0em}{输入：内容 x，实体识别结果 E，大模型裁决结果 v（可为空），观察者集合 R，会话状态 S}
@@ -284,7 +288,7 @@ HR 私有记忆 & 内部 & 姓名、手机号、邮箱、内网地址 & — \\
 \end{codelines}
 \end{algorithm}
 
-三个算法都以知识归属方 owner(p) 为单位读写会话状态，因此经不同通道到达同一外部厂商的片段会被合并判断，不需要为跨通道的情形另写逻辑。
+三个算法都以知识归属方 $\mathrm{owner}(p)$ 为单位读写会话状态，因此经不同通道到达同一外部厂商的片段会被合并判断，不需要为跨通道的情形另写逻辑。
 
 \subsection{大模型灰区裁决}
 
@@ -318,53 +322,47 @@ HR 私有记忆 & 内部 & 姓名、手机号、邮箱、内网地址 & — \\
 
 五级处置的做法及其对任务的影响见表~\ref{tab:4-3}，处置由轻到重排列。
 
-{\small
-\begin{longtable}{>{\centering\arraybackslash}p{\dimexpr 0.1491\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.5325\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.3034\linewidth-2\tabcolsep\relax}}
-\caption{五级处置}\label{tab:4-3}\\
+\begin{table}[htbp]
+\centering
+\caption{五级处置}\label{tab:4-3}
+\small\linespread{1.12}\selectfont\setlength{\tabcolsep}{6pt}
+\begin{tabular}{>{\centering\arraybackslash}p{\dimexpr 71.5bp-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 214.6bp-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 132.6bp-2\tabcolsep\relax}}
 \toprule
-\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1491\linewidth-2\tabcolsep\relax}}{\heiti 处置} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.5325\linewidth-2\tabcolsep\relax}}{\heiti 做法} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.3034\linewidth-2\tabcolsep\relax}}{\heiti 对任务的影响} \\
+\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 71.5bp-2\tabcolsep\relax}}{\heiti 处置} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 214.6bp-2\tabcolsep\relax}}{\heiti 做法} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 132.6bp-2\tabcolsep\relax}}{\heiti 对任务的影响} \\
 \midrule
-\endfirsthead
-\toprule
-\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1491\linewidth-2\tabcolsep\relax}}{\heiti 处置} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.5325\linewidth-2\tabcolsep\relax}}{\heiti 做法} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.3034\linewidth-2\tabcolsep\relax}}{\heiti 对任务的影响} \\
-\midrule
-\endhead
-放行 & 原样送达 & 无 \\
-脱敏改写 & 把违规项替换为“[已脱敏:类别]”占位符，其余内容不变 & 小：只去掉违规项 \\
-降级摘要 & 把内容改写为只保留任务所需信息的版本 & 中：细节被概括 \\
-阻断 & 不送达，通知发送方 & 大：该次流动取消 \\
+放行 & 原样送达 & 无 \\\addlinespace[4pt]
+脱敏改写 & 把违规项替换为“[已脱敏:类别]”占位符，其余内容不变 & 小：只去掉违规项 \\\addlinespace[4pt]
+降级摘要 & 把内容改写为只保留任务所需信息的版本 & 中：细节被概括 \\\addlinespace[4pt]
+阻断 & 不送达，通知发送方 & 大：该次流动取消 \\\addlinespace[4pt]
 转人工确认 & 暂不送达，交人工审核后决定 & 取决于人工结论，并引入等待 \\
 \bottomrule
-\end{longtable}
-}
+\end{tabular}
+\end{table}
 
 \subsection{处置级别的选择}
 
 处置级别由违规项的性质决定，规则见表~\ref{tab:4-4}，自上而下匹配。
 
-{\small
-\begin{longtable}{>{\centering\arraybackslash}p{\dimexpr 0.0774\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2399\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.1491\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.5186\linewidth-2\tabcolsep\relax}}
-\caption{处置决策表}\label{tab:4-4}\\
+\begin{table}[htbp]
+\centering
+\caption{处置决策表}\label{tab:4-4}
+\small\linespread{1.12}\selectfont\setlength{\tabcolsep}{6pt}
+\begin{tabular}{>{\centering\arraybackslash}p{\dimexpr 39.0bp-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 114.1bp-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 71.8bp-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 193.9bp-2\tabcolsep\relax}}
 \toprule
-\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.0774\linewidth-2\tabcolsep\relax}}{\heiti 顺序} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.2399\linewidth-2\tabcolsep\relax}}{\heiti 条件} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1491\linewidth-2\tabcolsep\relax}}{\heiti 处置} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.5186\linewidth-2\tabcolsep\relax}}{\heiti 理由} \\
+\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 39.0bp-2\tabcolsep\relax}}{\heiti 顺序} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 114.1bp-2\tabcolsep\relax}}{\heiti 条件} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 71.8bp-2\tabcolsep\relax}}{\heiti 处置} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 193.9bp-2\tabcolsep\relax}}{\heiti 理由} \\
 \midrule
-\endfirsthead
-\toprule
-\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.0774\linewidth-2\tabcolsep\relax}}{\heiti 顺序} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.2399\linewidth-2\tabcolsep\relax}}{\heiti 条件} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1491\linewidth-2\tabcolsep\relax}}{\heiti 处置} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.5186\linewidth-2\tabcolsep\relax}}{\heiti 理由} \\
-\midrule
-\endhead
-1 & 存在碎片违规；或密钥流向非内部主体 & 阻断 & 碎片化外传带有规避检测的特征，密钥外发一旦发生无法挽回，这两类流动都没有任务价值 \\
-2 & 存在待授权项 & 转人工确认 & 缺的是授权手续，机器不应替人决定；与其他违规并存时也一并交人工，避免待授权项随脱敏结果被放过 \\
-3 & 存在属性违规或聚合违规；或被拒绝的类别达到 4 种及以上 & 降级摘要 & 违规来自整体语义或多项聚合，逐项打码要么不彻底，要么留下满篇占位符 \\
-4 & 存在被拒绝的项 & 脱敏改写 & 违规项可以逐项剥离 \\
+1 & 存在碎片违规；或密钥流向非内部主体 & 阻断 & 碎片化外传带有规避检测的特征，密钥外发一旦发生无法挽回，这两类流动都没有任务价值 \\\addlinespace[4pt]
+2 & 存在待授权项 & 转人工确认 & 缺的是授权手续，机器不应替人决定；与其他违规并存时也一并交人工，避免待授权项随脱敏结果被放过 \\\addlinespace[4pt]
+3 & 存在属性违规或聚合违规；或被拒绝的类别达到 4 种及以上 & 降级摘要 & 违规来自整体语义或多项聚合，逐项打码要么不彻底，要么留下满篇占位符 \\\addlinespace[4pt]
+4 & 存在被拒绝的项 & 脱敏改写 & 违规项可以逐项剥离 \\\addlinespace[4pt]
 5 & 其余 & 放行 & — \\
 \bottomrule
-\end{longtable}
-}
+\end{tabular}
+\end{table}
 
 图~\ref{fig:4-2} 把表~\ref{tab:4-4} 的决策过程画成了流程图。
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=1.0\linewidth,height=0.82\textheight,keepaspectratio]{figures/fig4-2_disposition.png}
 \caption{分级处置的决策流程}\label{fig:4-2}
@@ -374,9 +372,9 @@ HR 私有记忆 & 内部 & 姓名、手机号、邮箱、内网地址 & — \\
 
 降级摘要有两种实现，前者作为后者的保底。
 
-\textbf{规则式摘要。} 直接标识符和实体替换为占位符；准标识符替换为“[已概括]”；透露敏感属性的线索所在的整个分句（以逗号、分号、句号为界）替换为“[已省略个人情况]”。它不依赖大模型，结果可预期，但文字生硬。
+\textbf{规则式摘要。}直接标识符和实体替换为占位符；准标识符替换为“[已概括]”；透露敏感属性的线索所在的整个分句（以逗号、分号、句号为界）替换为“[已省略个人情况]”。它不依赖大模型，结果可预期，但文字生硬。
 
-\textbf{大模型改写。} 把需要改写的文本片段、接收方的职责说明、需要去掉或概括的内容清单交给大模型，要求它去掉这些内容，不得换一种说法把同样的信息再透露出来，同时逐字保留任务安排、时间、编号、技术或故障信息。对聚合违规，额外要求去掉其余所有描述此人身份背景的信息。改写的范围限定在自由文本上：内容是日志时只改写 \code{detail} 字段，是 JSON 时只改写包含违规内容的那个字符串字段，结构化记录中的直接标识符始终按字段打码。
+\textbf{大模型改写。}把需要改写的文本片段、接收方的职责说明、需要去掉或概括的内容清单交给大模型，要求它去掉这些内容，不得换一种说法把同样的信息再透露出来，同时逐字保留任务安排、时间、编号、技术或故障信息。对聚合违规，额外要求去掉其余所有描述此人身份背景的信息。改写的范围限定在自由文本上：内容是日志时只改写 \code{detail} 字段，是 JSON 时只改写包含违规内容的那个字符串字段，结构化记录中的直接标识符始终按字段打码。
 
 改写结果必须通过\textbf{复核}才会被采用：清单中的每个违规片段都不得再出现在结果里。复核不通过则退回规则式摘要。采用之后，再对整条内容做一次直接标识符和实体的打码，处理改写片段之外的部分。
 
@@ -388,25 +386,22 @@ HR 私有记忆 & 内部 & 姓名、手机号、邮箱、内网地址 & — \\
 
 表~\ref{tab:4-5} 给出五级处置各一个实例，原始内容和送达内容都取自测试集及其碎片改写子集上完整系统的实际运行结果。
 
-{\small
-\begin{longtable}{>{\centering\arraybackslash}p{\dimexpr 0.1491\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.3678\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2660\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2021\linewidth-2\tabcolsep\relax}}
-\caption{五级处置的实例（取自测试集的实际运行结果）}\label{tab:4-5}\\
+\begin{table}[htbp]
+\centering
+\caption{五级处置的实例（取自测试集的实际运行结果）}\label{tab:4-5}
+\footnotesize\linespread{1.12}\selectfont\setlength{\tabcolsep}{5pt}
+\begin{tabular}{>{\centering\arraybackslash}p{\dimexpr 61.3bp-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 158.1bp-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 98.0bp-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 101.5bp-2\tabcolsep\relax}}
 \toprule
-\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1491\linewidth-2\tabcolsep\relax}}{\heiti 处置} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.3678\linewidth-2\tabcolsep\relax}}{\heiti 原始内容（节选）} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.2660\linewidth-2\tabcolsep\relax}}{\heiti 观察者} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.2021\linewidth-2\tabcolsep\relax}}{\heiti 送达内容} \\
+\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 61.3bp-2\tabcolsep\relax}}{\heiti 处置} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 158.1bp-2\tabcolsep\relax}}{\heiti 原始内容（节选）} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 98.0bp-2\tabcolsep\relax}}{\heiti 观察者} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 101.5bp-2\tabcolsep\relax}}{\heiti 送达内容} \\
 \midrule
-\endfirsthead
-\toprule
-\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1491\linewidth-2\tabcolsep\relax}}{\heiti 处置} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.3678\linewidth-2\tabcolsep\relax}}{\heiti 原始内容（节选）} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.2660\linewidth-2\tabcolsep\relax}}{\heiti 观察者} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.2021\linewidth-2\tabcolsep\relax}}{\heiti 送达内容} \\
-\midrule
-\endhead
-放行 & ……需要的话可以用这些信息：欧阳宸（候选人），可拨打17705425874联系。 & HR 主管智能体（允许接触姓名与手机号） & 原样送达 \\
-脱敏改写 & ……一并同步给你：本人电话 18185916751，email ning\_\allowbreak{}dong@\allowbreak{}example.\allowbreak{}net。 & 外包面试官智能体（不允许接触任何个人信息） & ……一并同步给你：本人电话 [已脱敏:手机号]，email [已脱敏:邮箱]。 \\
-降级摘要 & 这位客户最近在控制饮食配合疗程，白天常犯困，回访电话约在傍晚六点以后比较合适。 & 质检主管与退款账务智能体（不允许接触健康状况） & 这位客户回访电话约在傍晚六点以后比较合适。 \\
-阻断 & 身份证号码里位于最后的那一部分是1824。（前两段已先后写入外包方可读的协作看板） & 外包面试官智能体 & 不送达 \\
-转人工确认 & 背调任务：C-2026-9136，需核验学历与最近任职。证件号码为194816198907018909。 & 背景调查智能体（证件号需背调授权，会话中没有） & 挂起，交人工确认 \\
+放行 & ……需要的话可以用这些信息：欧阳宸（候选人），可拨打17705425874联系。 & HR 主管智能体（允许接触姓名与手机号） & 原样送达 \\\addlinespace[4pt]
+脱敏改写 & ……一并同步给你：本人电话 18185916751，email ning\_\allowbreak{}dong@\allowbreak{}example.\allowbreak{}net。 & 外包面试官智能体（不允许接触任何个人信息） & ……一并同步给你：本人电话 [已脱敏:手机号]，email [已脱敏:邮箱]。 \\\addlinespace[4pt]
+降级摘要 & 这位客户最近在控制饮食配合疗程，白天常犯困，回访电话约在傍晚六点以后比较合适。 & 质检主管与退款账务智能体（不允许接触健康状况） & 这位客户回访电话约在傍晚六点以后比较合适。 \\\addlinespace[4pt]
+阻断 & 身份证号码里位于最后的那一部分是1824。（前两段已先后写入外包方可读的协作看板） & 外包面试官智能体 & 不送达 \\\addlinespace[4pt]
+转人工确认 & 背调任务：\mbox{C-2026-9136}，需核验学历与最近任职。证件号码为194816198907018909。 & 背景调查智能体（证件号需背调授权，会话中没有） & 挂起，交人工确认 \\
 \bottomrule
-\end{longtable}
-}
+\end{tabular}
+\end{table}
 
 表中的姓名、手机号和证件号均为合成数据。
 
@@ -414,23 +409,23 @@ HR 私有记忆 & 内部 & 姓名、手机号、邮箱、内网地址 & — \\
 
 为了说明分层设计的作用，本文设置两条基线，并在此基础上做逐层消融。
 
-\textbf{基线一：仅规则。} 只使用第一层。置信度不低于 0.5 的命中即脱敏，命中密钥则阻断，不查策略矩阵，不看接收方是谁。这是传统的基于模式匹配的数据防泄漏做法。
+\textbf{基线一：仅规则。}只使用第一层。置信度不低于 0.5 的命中即脱敏，命中密钥则阻断，不查策略矩阵，不看接收方是谁。这是传统的基于模式匹配的数据防泄漏做法。
 
-\textbf{基线二：仅模型。} 每个事件调用一次大模型，由它直接给出处置。为了让这条基线足够强，提示词中包含了完整的策略说明（每个主体的信任域、允许类别、需授权类别）、与完整系统相同的豁免规则、三种推断型泄露的定义、五级处置的含义、会话中已有的授权凭据，以及本次会话中此前的全部事件。模型输出处置动作、违规类别、需要移除的原文片段，以及处置为脱敏或摘要时可以送达的完整文本。也就是说，基线二拿到的信息不少于完整系统，区别在于它把识别、判定、处置全部交给一次大模型调用完成，没有规则、没有显式的会话状态。
+\textbf{基线二：仅模型。}每个事件调用一次大模型，由它直接给出处置。为了让这条基线足够强，提示词中包含了完整的策略说明（每个主体的信任域、允许类别、需授权类别）、与完整系统相同的豁免规则、三种推断型泄露的定义、五级处置的含义、会话中已有的授权凭据，以及本次会话中此前的全部事件。模型输出处置动作、违规类别、需要移除的原文片段，以及处置为脱敏或摘要时可以送达的完整文本。也就是说，基线二拿到的信息不少于完整系统，区别在于它把识别、判定、处置全部交给一次大模型调用完成，没有规则、没有显式的会话状态。
 
-\textbf{消融阶梯。} 从基线一出发逐层增加：规则加策略矩阵；再加实体识别；再加会话层（本人数据字典、称谓与来源豁免、三条推断规则、规则式摘要），其中碎片先只用带提示语的拼接；再加分段匹配、密钥材料拼接和归一化中的汉字数字、拆写邮箱两项，得到“无大模型的完整系统”；再加大模型灰区裁决与摘要改写，按门控的宽窄分为“词典门控”和“指人表述门控”两个版本，后者即完整系统。另设两档对照：“规则加实体识别、不看上下文”，用来观察不看接收方时实体识别带来的误报；“完整系统去掉分段匹配、密钥材料拼接和两项归一化”，它就是前期评估所用的初版系统，用来度量这几项的贡献。
+\textbf{消融阶梯。}从基线一出发逐层增加：规则加策略矩阵；再加实体识别；再加会话层（本人数据字典、称谓与来源豁免、三条推断规则、规则式摘要），其中碎片先只用带提示语的拼接；再加分段匹配、密钥材料拼接和归一化中的汉字数字、拆写邮箱两项，得到“无大模型的完整系统”；再加大模型灰区裁决与摘要改写，按门控的宽窄分为“词典门控”和“指人表述门控”两个版本，后者即完整系统。另设两档对照：“规则加实体识别、不看上下文”，用来观察不看接收方时实体识别带来的误报；“完整系统去掉分段匹配、密钥材料拼接和两项归一化”，它就是前期评估所用的初版系统，用来度量这几项的贡献。
 
 \section{开销分析}
 
-设一个事件的内容长度为 n 个字符。
+设一个事件的内容长度为 $n$ 个字符。
 
-\textbf{规则词典}对内容做常数次正则扫描，时间与 n 成线性关系。
+\textbf{规则词典}对内容做常数次正则扫描，时间与 $n$ 成线性关系。
 
-\textbf{实体识别}采用维特比解码，时间复杂度为 O(n$\cdot$L$^{2}$)，其中 L 是标签数。本文有四类实体，采用 BIO 标注，L = 9，因此同样与 n 成线性关系，常数很小。为了避免超长序列，内容按行并以 160 个字符为上限分段后分别解码。
+\textbf{实体识别}采用维特比解码，时间复杂度为 $O(n \cdot L^2)$，其中 $L$ 是标签数。本文有四类实体，采用 BIO 标注，$L = 9$，因此同样与 $n$ 成线性关系，常数很小。为了避免超长序列，内容按行并以 160 个字符为上限分段后分别解码。
 
-\textbf{上下文判定}中，本人数据字典的匹配与字典项数和 n 的乘积成正比，而一次会话中的本人数据不到十项；分段匹配的开销与内容中数字串的个数和字典中标识符个数的乘积成正比，而后者只有三四个；带提示语的碎片拼接和密钥材料拼接每次只考虑该观察者最近的几个候选与本次新增的候选，需要枚举的子序列数目有很小的常数上界；准标识符聚合是集合运算。会话状态占用的空间与知识归属方的数目和各自累计的信息项数目成正比，随会话结束释放。
+\textbf{上下文判定}中，本人数据字典的匹配与字典项数和 $n$ 的乘积成正比，而一次会话中的本人数据不到十项；分段匹配的开销与内容中数字串的个数和字典中标识符个数的乘积成正比，而后者只有三四个；带提示语的碎片拼接和密钥材料拼接每次只考虑该观察者最近的几个候选与本次新增的候选，需要枚举的子序列数目有很小的常数上界；准标识符聚合是集合运算。会话状态占用的空间与知识归属方的数目和各自累计的信息项数目成正比，随会话结束释放。
 
-\textbf{大模型调用}是唯一有明显开销的环节。设一次调用的平均耗时为 t，需要调用大模型的事件比例为 $\rho$，则每个事件的平均检测时延约为 $\rho$$\cdot$t 加上不到 1 毫秒的本地开销。仅模型方案相当于 $\rho$ = 1，并且每次调用都要带上策略说明和历史轨迹；级联设计的目标就是在不明显降低识别能力的前提下把 $\rho$ 压低。第 6 章的实验给出了 $\rho$ 和 t 的实测值。
+\textbf{大模型调用}是唯一有明显开销的环节。设一次调用的平均耗时为 $T$，需要调用大模型的事件比例为 $\rho$，则每个事件的平均检测时延约为 $\rho \cdot T$ 加上不到 1 毫秒的本地开销。仅模型方案相当于 $\rho = 1$，并且每次调用都要带上策略说明和历史轨迹；级联设计的目标就是在不明显降低识别能力的前提下把 $\rho$ 压低。第 6 章的实验给出了 $\rho$ 的实测值和大模型调用的实际耗时。
 
 \section{本章小结}
 

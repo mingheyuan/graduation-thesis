@@ -1,0 +1,39 @@
+% 封面信息与中英文摘要。姓名、学号、指导教师、专业、学院需本人填写：把 \mbox{} 换成相应内容
+% （\mbox{} 是占位用的空盒子，模板不接受完全留空的姓名、学号和指导教师）。
+% 来源：thesis/00-摘要.md
+\cqusetup{%
+  ctitle = {多智能体协作中的敏感数据\\泄露检测研究与实现},
+  etitle = {Research and Implementation of Sensitive Data Leakage Detection in Multi-Agent Collaboration},
+  cauthor = {\mbox{}},        % 姓名
+  eauthor = {\mbox{}},        % 姓名拼音
+  studentid = {\mbox{}},      % 学号
+  csupervisor = {\mbox{}},    % 指导教师姓名与职称，如 {张三~~教授}
+  esupervisor = {\mbox{}},    % 指导教师姓名拼音，如 {Prof.~San Zhang}
+  cassistsupervisor = {},
+  cextrasupervisor = {},
+  eassistsupervisor = {},
+  cmajor = {\mbox{}},         % 专业
+  emajor = {\mbox{}},         % 专业英文名称
+  cdepartment = {},    % 学院，如 {计算机学院}（封面落款为“重庆大学计算机学院”）
+  edepartment = {\mbox{}},    % 学院英文名称
+  mycdate = {20\hskip1.5\ccwd 年\hskip\ccwd 月},   % 封面日期，如 {2027年6月}
+  myedate = {\mbox{}},  % 英文封面日期，如 {June, 2027}
+}
+
+\begin{cabstract}
+在基于大语言模型的多智能体系统中，数据在智能体、共享记忆、工具、检索源和日志之间反复流动，随时可能被带给不该接触它的对象。基于规则的数据防泄漏方法看不到上下文，也处理不了“逐条无害、拼接后识别”的推断型泄露。
+
+本文首先建立泄露路径模型：把上述对象统一看作能观察数据的主体，用信任域和最小必要集合刻画其允许接触的数据，给出直接泄露与推断型泄露的形式化定义，并由三种协作拓扑和五类通道归纳出 15 类泄露路径。其次，设计并实现三层级联的识别方法，依次为规则词典、自行训练的条件随机场实体识别器和上下文判定；上下文判定按观察者累计其已获知的信息，只在难以确定时调用大模型。再次，设计由放行到阻断的五级处置，并考察处置后任务能否完成。最后，在招聘与客服两个模拟场景的合成用例上完成对比实验。
+
+在方案定稿之后生成的 492 条测试用例上，仅规则基线的识别率为 34.8\%，误报率为 22.7\%；仅模型基线的泄露拦截率为 97.8\%，但误报率达 34.7\%，任务完成率只有 69.9\%；本文系统的泄露拦截率为 99.3\%，不逊于仅模型基线，误报率为 2.8\%，任务完成率为 99.0\%，并且只对 19.0\% 的事件调用大模型。消融实验表明会话层的贡献最大。系统的主要不足是对改写后的称谓与实体表述不够稳健，暗示性的敏感属性表述依赖大模型的判断。
+\end{cabstract}
+\ckeywords{多智能体系统,大语言模型,数据泄露检测,隐私保护,情境完整性}
+
+\begin{eabstract}
+In multi-agent systems built on large language models (LLMs), data flows repeatedly among agents, shared memory, tools, retrieval sources and logs, and may at any time reach a party that should not see it. Rule-based data loss prevention is context-blind and cannot handle inference-based leakage, in which every single message is harmless but several of them together reveal sensitive information.
+
+This thesis first establishes a leakage path model. All these parties are treated as principals that observe data, each characterized by a trust domain and a minimum-necessary set of data categories. Direct leakage and inference-based leakage are formally defined, and 15 classes of leakage paths are derived from three collaboration topologies and five channels. Second, a three-layer cascaded detection method is designed and implemented, consisting of a rule dictionary, a self-trained conditional random field for named entity recognition, and a contextual decision layer. The contextual layer accumulates what each observer has learned and calls an LLM only when a case is hard to decide. Third, five disposition levels ranging from allow to block are designed, and task completion after disposition is examined. Finally, comparative experiments are carried out on synthetic cases from two simulated scenarios, recruitment and customer service.
+
+On 492 test cases generated after the method was frozen, the rule-only baseline detects 34.8\% of the leakage cases with a false alarm rate of 22.7\%. The model-only baseline prevents 97.8\% of the leaks, but its false alarm rate is 34.7\% and its task completion rate is only 69.9\%. The proposed system prevents 99.3\% of the leaks, on par with the model-only baseline, with a false alarm rate of 2.8\% and a task completion rate of 99.0\%, and it calls the LLM for only 19.0\% of the events. Ablation shows that the session layer contributes the most. The main weaknesses of the system are its limited robustness to reworded titles and entity mentions and its reliance on the LLM for implicit expressions of sensitive attributes.
+\end{eabstract}
+\ekeywords{multi-agent system,large language model,data leakage detection,privacy protection,contextual integrity}

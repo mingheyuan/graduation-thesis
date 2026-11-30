@@ -1,0 +1,2 @@
+# 本地工具与下载的模板源码包，不入库（编译需要的模板文件在 scripts/cqu-template/）
+.tools/

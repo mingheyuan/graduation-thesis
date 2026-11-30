@@ -8,12 +8,13 @@
 
 | 目录 | 内容 |
 | --- | --- |
-| `thesis/` | 论文：**`latex/` 是 LaTeX 工程，`毕业论文.pdf` 是它编译出的成品**；`毕业论文.docx` 是备用的 Word 版；每章一个 Markdown 工作稿（摘要、第 1–7 章、参考文献、致谢、附录）是两者共同的内容来源 |
+| `thesis/` | 论文：**`latex/` 是 LaTeX 工程（套用重庆大学毕业论文模板 cquthesis），`毕业论文.pdf` 是它编译出的成品**；`毕业论文.docx` 是备用的 Word 版；每章一个 Markdown 工作稿（摘要、第 1–7 章、参考文献、致谢、附录）是两者共同的内容来源 |
 | `src/mas_dlp/` | 原型代码：策略矩阵、规则词典、CRF 实体识别、会话状态、完整检测处置管线、两条基线、消息总线（重放 / 在线）、用例生成器、评测 |
 | `data/` | 合成用例集（开发集 180 条、测试集 492 条及其碎片改写子集、三个各 492 条的前期评估集）与素材池，说明见 `data/README.md` |
 | `experiments/` | 评测与绘图脚本；`results/` 逐用例原始结果与汇总；`figures/` 论文用图；`llm_cache/` 全部大模型调用的原始返回 |
 | `tests/` | 32 项自动化测试 |
-| `docs/` | 开题报告（`latex/` 工程与 `开题报告.pdf`，另有 `开题报告.docx` 与 Markdown 稿）、进度日志、技术选型与设计决策、泄露路径模型、评测口径 |
+| `docs/` | 开题报告（`latex/` 工程与 `开题报告.pdf`，另有 `开题报告.docx` 与 Markdown 稿）、答辩准备、进度日志、技术选型与设计决策、泄露路径模型（前期设计笔记）、评测口径 |
+| `scripts/` | 论文构建与核对脚本；`cqu-template/` 是重庆大学毕业论文 LaTeX 模板 cquthesis 的原始文件 |
 | `literature/` | 文献清单（50 条，逐条核实）、文献笔记、核实脚本与原始返回 |
 
 ## 快速开始
@@ -91,7 +92,7 @@ DEEPSEEK_BASE_URL=https://api.deepseek.com
 
 ```bash
 python scripts/renumber.py && python scripts/build_appendix.py && scripts/build_thesis.sh
-scripts/build_pdf.sh                     # 生成 thesis/latex/、docs/latex/ 并编译出 thesis/毕业论文.pdf、docs/开题报告.pdf
+scripts/build_pdf.sh                     # 生成 thesis/latex/、docs/latex/ 并编译出 thesis/毕业论文.pdf、docs/开题报告.pdf，编译后检查图表顺序
 python scripts/build_docx.py thesis      # 生成 thesis/毕业论文.docx
 python scripts/build_docx.py proposal    # 生成 docs/开题报告.docx
 ```

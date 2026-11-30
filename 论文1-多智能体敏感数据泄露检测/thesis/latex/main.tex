@@ -1,25 +1,23 @@
 % !TEX program = xelatex
 % 由 scripts/build_latex.py 从 thesis/*.md 生成。编译：latexmk -xelatex main.tex
-\documentclass[UTF8,a4paper,zihao=-4,openany,oneside]{ctexbook}
+%
+% 文档类 cquthesis 是重庆大学毕业论文 LaTeX 模板（CTAN，LPPL 1.3），type=bachelor 为本科。
+% printmode=twoside：双面版式（学校现行规范要求双面打印），偶数页页眉为论文类别名、奇数页页眉为章名，
+%   每章从奇数页开始，blankleft 使因此产生的空白页不带页眉页脚。只要单面的电子版时改成 printmode=oneside。
+% seriftoc：目录一级条目用黑体四号、二级用黑体五号。
+\documentclass[type=bachelor,printmode=twoside,blankleft,seriftoc,bilinguallist=off]{cquthesis}
 \input{thesis-style}
-\ctexset{
-  chapter={name={第,章}, number=\arabic{chapter}, format=\centering\heiti\zihao{3}, beforeskip=18pt, afterskip=24pt},
-  section={format=\heiti\zihao{4}, beforeskip=14pt, afterskip=8pt},
-  subsection={format=\heiti\zihao{-4}, beforeskip=10pt, afterskip=6pt},
-  appendix={name={附录~,}, number=\Alph{chapter}},
-}
-\renewcommand{\thefigure}{\thechapter-\arabic{figure}}
-\renewcommand{\thetable}{\thechapter-\arabic{table}}
-\numberwithin{algorithm}{chapter}
-\renewcommand{\thealgorithm}{\thechapter-\arabic{algorithm}}
+\input{chapters/info}
 
 \begin{document}
+\makecover          % 中、英文封面
+
 \frontmatter
-\input{chapters/cover}
-\input{chapters/abstract}
+\makeabstract       % 中、英文摘要
 \tableofcontents
 
 \mainmatter
+\hyphenpenalty=10000 \exhyphenpenalty=10000   % 中文正文里夹的西文词不用连字符断开
 \input{chapters/ch01}
 \input{chapters/ch02}
 \input{chapters/ch03}
@@ -28,13 +26,12 @@
 \input{chapters/ch06}
 \input{chapters/ch07}
 
-{\small
+\backmatter         % 后置部分的顺序按现行规范：参考文献、附录、致谢、原创性声明和使用授权书
 \input{chapters/references}
-}
-
-\input{chapters/acknowledgements}
 
 \appendix
 \input{chapters/appendix}
 
+\input{chapters/acknowledgements}
+\input{chapters/declaration}
 \end{document}

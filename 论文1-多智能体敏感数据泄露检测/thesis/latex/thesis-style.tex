@@ -1,34 +1,58 @@
-% 版式设置。学校有 LaTeX 模板时，以模板为准：保留下面“本文用到的命令”一段，其余可删。
-\usepackage[top=2.54cm,bottom=2.54cm,left=3cm,right=2.5cm]{geometry}
-\usepackage{graphicx,booktabs,longtable,array,float,enumitem,amsmath,amssymb,xcolor,fancyvrb,fancyhdr}
-\usepackage{caption}
-\usepackage[hidelinks]{hyperref}
+% 本文在 cquthesis 文档类（重庆大学毕业论文 LaTeX 模板）之上补充的设置。
+% 页边距、页眉页脚、各级标题与题注的格式、封面和声明页都由文档类规定，这里不改；
+% 这里只加载本文另外用到的宏包、定义本文用到的命令，并处理两处与本文内容有关的细节（等宽字体、宽表字号）。
+\usepackage{float,fancyvrb,placeins}
+\graphicspath{{figures/}}
 
-% 西文字体：有 Times New Roman 就用它，否则用 TeX 发行版自带的 TeX Gyre Termes（Overleaf 上是后者）
-\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{%
-  \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]}
-% 中文字体由 ctex 按操作系统自动选择（Windows 为中易宋体/黑体，macOS 为华文宋体/黑体，其他为 Fandol）
+% 文档类加载的 courier 宏包在 XeLaTeX 下没有对应的字体，等宽字体改回 Latin Modern Mono
+\renewcommand{\ttdefault}{lmtt}
 
-\linespread{1.35}
-\setlength{\parindent}{2em}
+% 数学字体：用 Times 风格的 TeX Gyre Termes Math，与正文西文字体一致（TeX Live 自带）
+\usepackage{unicode-math}
+\setmathfont{texgyretermes-math.otf}
+
+% 表格：文档类把 longtable 一律排成五号字、列间距 12pt。本文有 8、9 列的结果表，五号字排不下，
+% 所以列数不多的表仍用五号字，列数多的表由各表自行指定更小的字号；列间距取 LaTeX 的默认值。
+\makeatletter
+\let\LT@array\cqu@LT@array
+\makeatother
+\setlength{\tabcolsep}{6pt}
 \setlength{\LTcapwidth}{\linewidth}
-\setlength{\LTpre}{6pt}
+\setlength{\LTpre}{8pt}
 \setlength{\LTpost}{8pt}
 \setlist{nosep,leftmargin=2em,itemsep=2pt}
-\captionsetup{font=small,labelsep=quad,skip=6pt}
-\captionsetup[table]{position=top}
-\captionsetup[longtable]{position=top}
-\pagestyle{plain}
-\setcounter{tocdepth}{2}
-\setcounter{secnumdepth}{2}
 \setlength{\emergencystretch}{3em}
 
-% ---------- 本文用到的命令 ----------
-\DeclareRobustCommand{\upcite}[1]{\textsuperscript{\cite{#1}}}  % 上角标形式的文献引用
-\DeclareRobustCommand{\code}[1]{\texttt{#1}}                    % 行内代码
+% ---------- 按现行规范对模板做的调整 ----------
+% cquthesis 依据的是 2007 年版的撰写规范。学校现行的是《重庆大学普通本科毕业论文（设计）撰写规范化要求（2023 年修订）》，
+% 下面几处按现行规范调整（只在这里覆盖模板的设置，不改模板文件）：论文类别的名称、下边距、题注的间隔、
+% 摘要在目录中的名称与关键词的分隔符、封面校徽的大小。
+\makeatletter
+\def\cqu@thesistypenameCN{重庆大学本科学生毕业论文（设计）}
+\def\cqu@thesistypenameEN{Undergraduate Thesis (Design) of Chongqing University}
+\let\cqu@thesisname\cqu@thesistypenameCN
+\def\cqu@cabstract@tocname{摘要}
+\def\cqu@eabstract@tocname{ABSTRACT}
+\def\cqu@ckeywords@separator{；}
+\def\cqu@ekeywords@separator{; }
+\patchcmd{\make@cover@CN}{width=6cm}{width=3.5cm}{}{\PackageWarning{thesis-style}{cover patch (CN) failed}}
+\patchcmd{\make@cover@EN}{width=5cm}{width=3.5cm}{}{\PackageWarning{thesis-style}{cover patch (EN) failed}}
+\patchcmd{\make@cover@EN}{\zihao{-2}\cqu@thesistypenameEN}{\zihao{3}\cqu@thesistypenameEN}{}{\PackageWarning{thesis-style}{cover patch (EN title) failed}}
+\makeatother
+\geometry{bottom=40mm}
+\captionsetup{labelsep=quad}
+% 声明页用到的方框和可断行的下划线
+\newcommand{\checkbox}{\raisebox{-0.15ex}{\framebox[1em]{\rule{0pt}{0.72em}}}}
+
+% 算法：带上下横线的浮动体，编号方式与图表一致（章号.序号）
 \floatstyle{ruled}
-\newfloat{algorithm}{H}{loa}
+\newfloat{algorithm}{H}{loa}[chapter]
 \floatname{algorithm}{算法}
+\renewcommand{\thealgorithm}{\thechapter.\arabic{algorithm}}
+\captionsetup[algorithm]{justification=raggedright,singlelinecheck=false}
+
+% ---------- 本文用到的命令 ----------
+\DeclareRobustCommand{\code}[1]{\texttt{#1}}                    % 行内代码
 % 代码块：朴素的 Verbatim，过长的行在生成 .tex 时已经折好
 \fvset{fontsize=\footnotesize, frame=single, rulecolor=\color{black!35}, framesep=5pt, baselinestretch=1.1}
 % 含数学符号的代码块（算法）：逐行排版，第一个参数是该行的缩进

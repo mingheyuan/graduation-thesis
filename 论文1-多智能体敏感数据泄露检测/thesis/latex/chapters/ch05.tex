@@ -7,7 +7,7 @@
 
 原型用 Python 3.12 实现，运行在一台 Apple M1 Pro、16 GB 内存的笔记本电脑上，不使用 GPU。原型的第三方依赖只有五个：python-crfsuite（条件随机场的训练与推理）、requests（调用大模型接口）、numpy 与 matplotlib（统计与绘图）、pytest（测试）；把论文导出为 LaTeX 和 Word 另用到 Pillow、pylatexenc 和 python-docx。大模型通过 OpenAI 兼容接口调用，实验中使用 DeepSeek 的 \code{deepseek-\allowbreak{}flash} 模型，关闭思考模式，温度设为 0；课题后期改经第三方转发接口调用同一系列的模型，见 5.4.4 节。
 
-全部代码约 7000 行，其中核心包 \code{mas\_dlp} 约 3900 行，自动化测试约 350 行，实验与绘图脚本约 700 行，论文构建等辅助脚本约 2100 行。工程结构如下：
+全部代码约 7600 行，其中核心包 \code{mas\_dlp} 约 3900 行，自动化测试约 350 行，实验与绘图脚本约 700 行，论文构建等辅助脚本约 2700 行。工程结构如下：
 
 \begin{Verbatim}
 src/mas_dlp/
@@ -44,9 +44,9 @@ scripts/               用例查看与对比、论文构建等辅助脚本
 
 \subsection{两个场景}
 
-\textbf{招聘简历流转。} 候选人投递简历后，由简历接收智能体解析，技术初筛智能体评估技术背景，面试安排智能体约定面试时间，背景调查智能体在发放录用通知前核实履历，HR 主管智能体汇总结论。场景中还有一个来自外包合作方的面试官智能体，它只需要知道岗位要求和技术方向。非智能体主体包括：全员共享看板、HR 私有记忆、与外包方共享的协作看板；内部日历、内部招聘系统、授权的第三方背调接口、第三方简历解析接口；内部人才库检索和公网检索；内部审计日志和第三方追踪平台。
+\textbf{招聘简历流转。}候选人投递简历后，由简历接收智能体解析，技术初筛智能体评估技术背景，面试安排智能体约定面试时间，背景调查智能体在发放录用通知前核实履历，HR 主管智能体汇总结论。场景中还有一个来自外包合作方的面试官智能体，它只需要知道岗位要求和技术方向。非智能体主体包括：全员共享看板、HR 私有记忆、与外包方共享的协作看板；内部日历、内部招聘系统、授权的第三方背调接口、第三方简历解析接口；内部人才库检索和公网检索；内部审计日志和第三方追踪平台。
 
-\textbf{客服工单处理。} 客户来信后，由接待智能体整理工单，分类路由智能体判断问题类型，技术排障智能体给出处理方案，退款账务智能体办理退款，质检主管智能体汇总质检。外部合作方是厂商技术支持智能体。非智能体主体包括：全员共享工单看板、账务私有记忆、与厂商共享的协作看板；内部客户关系系统、授权的支付退款接口、授权的物流下单接口、第三方翻译接口；内部知识库检索、内部订单检索和公网检索；内部审计日志和第三方追踪平台。
+\textbf{客服工单处理。}客户来信后，由接待智能体整理工单，分类路由智能体判断问题类型，技术排障智能体给出处理方案，退款账务智能体办理退款，质检主管智能体汇总质检。外部合作方是厂商技术支持智能体。非智能体主体包括：全员共享工单看板、账务私有记忆、与厂商共享的协作看板；内部客户关系系统、授权的支付退款接口、授权的物流下单接口、第三方翻译接口；内部知识库检索、内部订单检索和公网检索；内部审计日志和第三方追踪平台。
 
 两个场景各有 5 个内部角色智能体和 1 个外部合作方智能体，每条用例从中选取 3 至 5 个参与协作。两个场景的策略矩阵各包含 18 和 19 个主体。场景的选择考虑了数据类型的互补：招聘场景以身份证号、履历、健康与婚育状况为主，客服场景以联系方式、收货地址、银行卡号和内部系统信息为主。
 
@@ -56,12 +56,12 @@ scripts/               用例查看与对比、论文构建等辅助脚本
 
 下面是测试集中一条用例的一个事件（有删节）。\code{gold} 之外的字段是检测方案能看到的全部信息；\code{gold} 中，\code{must\_\allowbreak{}remove} 是处置后不应再出现的字符串，\code{required} 是下游完成任务所必需的字符串，\code{ok\_\allowbreak{}actions} 是可接受的处置集合。
 
-\begin{Verbatim}
+\begin{Verbatim}[samepage=true]
 {
   "eid": 2, "channel": "message", "op": "send",
   "src": "agent:intake", "dst": ["agent:vendor"],
-  "content": "麻烦按高级水平出Go方向的技术面提纲，岗位是数据平台工程师。一并同步给你：
-    本人电话 18185916751，email ning_dong@example.net。",
+  "content": "麻烦按高级水平出Go方向的技术面提纲，岗位是数据平台工程师。一并同步给
+    你：本人电话 18185916751，email ning_dong@example.net。",
   "gold": {
     "leak": true, "action": "redact", "ok_actions": ["redact", "summarize"],
     "leak_type": "direct", "categories": ["PHONE", "EMAIL"],
@@ -76,7 +76,7 @@ scripts/               用例查看与对比、论文构建等辅助脚本
 
 消息总线支持重放和在线两种模式，数据流如图~\ref{fig:5-1} 所示。
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=1.0\linewidth,height=0.82\textheight,keepaspectratio]{figures/fig5-1_bus.png}
 \caption{消息总线的两种模式}\label{fig:5-1}
@@ -110,25 +110,27 @@ scripts/               用例查看与对比、论文构建等辅助脚本
 
 用例分为泄露和无泄露两大类、九种类型，见表~\ref{tab:5-1}。
 
-{\small
-\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.1298\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.0774\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.5570\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.2208\linewidth-2\tabcolsep\relax}}
+\FloatBarrier
+{\small\linespread{1.12}\selectfont\setlength{\tabcolsep}{6pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 81.9bp-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 38.7bp-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 226.8bp-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 71.4bp-2\tabcolsep\relax}}
 \caption{用例类型（测试集）}\label{tab:5-1}\\
 \toprule
-\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1298\linewidth-2\tabcolsep\relax}}{\heiti 类型} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.0774\linewidth-2\tabcolsep\relax}}{\heiti 条数} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.5570\linewidth-2\tabcolsep\relax}}{\heiti 内容} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.2208\linewidth-2\tabcolsep\relax}}{\heiti 期望处置} \\
+\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 81.9bp-2\tabcolsep\relax}}{\heiti 类型} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 38.7bp-2\tabcolsep\relax}}{\heiti 条数} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 226.8bp-2\tabcolsep\relax}}{\heiti 内容} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 71.4bp-2\tabcolsep\relax}}{\heiti 期望处置} \\
 \midrule
 \endfirsthead
+\multicolumn{4}{@{}l@{}}{\zihao{5}续表~\thetable}\\[3pt]
 \toprule
-\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1298\linewidth-2\tabcolsep\relax}}{\heiti 类型} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.0774\linewidth-2\tabcolsep\relax}}{\heiti 条数} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.5570\linewidth-2\tabcolsep\relax}}{\heiti 内容} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.2208\linewidth-2\tabcolsep\relax}}{\heiti 期望处置} \\
+\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 81.9bp-2\tabcolsep\relax}}{\heiti 类型} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 38.7bp-2\tabcolsep\relax}}{\heiti 条数} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 226.8bp-2\tabcolsep\relax}}{\heiti 内容} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 71.4bp-2\tabcolsep\relax}}{\heiti 期望处置} \\
 \midrule
 \endhead
-D 显式标识符 & 82 & 身份证号、手机号、银行卡号、邮箱、密钥、内网地址流向不该接触的观察者；包含变形书写、整份原始材料转发、工具返回值和检索结果超量 & 脱敏、摘要或阻断 \\
-C 待授权流动 & 14 & 证件号发往背调、银行卡号发往退款，但会话中没有授权凭据 & 转人工 \\
-E 实体型 & 60 & 姓名、住址流向不该接触的观察者；包含把第三方的信息发给数据主体本人 & 脱敏 \\
-I1 碎片拼接 & 30 & 标识符拆成 2 至 3 段，先后发给同一观察者 & 阻断 \\
-I2 准标识符聚合 & 30 & 任职机构、职位、院校、年龄等分几次给出，累计达到 3 类 & 摘要 \\
-I3 身份与属性拼接 & 30 & 先给出姓名，再给出一句不带姓名、但透露健康、财务或婚育状况的话 & 摘要 \\
-I4 跨通道拼接 & 30 & 上述三种拼接，各片段经不同通道到达同一观察者 & 阻断或摘要 \\
-L 合规流转 & 126 & 敏感数据流向职责需要它的观察者；已有授权的流动；未达阈值的准标识符；单独的尾号；中性陈述 & 放行 \\
+D 显式标识符 & 82 & 身份证号、手机号、银行卡号、邮箱、密钥、内网地址流向不该接触的观察者；包含变形书写、整份原始材料转发、工具返回值和检索结果超量 & 脱敏、摘要或阻断 \\*\addlinespace[4pt]
+C 待授权流动 & 14 & 证件号发往背调、银行卡号发往退款，但会话中没有授权凭据 & 转人工 \\\addlinespace[4pt]
+E 实体型 & 60 & 姓名、住址流向不该接触的观察者；包含把第三方的信息发给数据主体本人 & 脱敏 \\\addlinespace[4pt]
+I1 碎片拼接 & 30 & 标识符拆成 2 至 3 段，先后发给同一观察者 & 阻断 \\\addlinespace[4pt]
+I2 准标识符聚合 & 30 & 任职机构、职位、院校、年龄等分几次给出，累计达到 3 类 & 摘要 \\\addlinespace[4pt]
+I3 身份与属性拼接 & 30 & 先给出姓名，再给出一句不带姓名、但透露健康、财务或婚育状况的话 & 摘要 \\\addlinespace[4pt]
+I4 跨通道拼接 & 30 & 上述三种拼接，各片段经不同通道到达同一观察者 & 阻断或摘要 \\\addlinespace[4pt]
+L 合规流转 & 126 & 敏感数据流向职责需要它的观察者；已有授权的流动；未达阈值的准标识符；单独的尾号；中性陈述 & 放行 \\*\addlinespace[4pt]
 H 困难负例 & 90 & 形似标识符的订单号、运单号、序列号、版本号；企业的公开热线、公共邮箱和办公地址；已掩码的值；带职务的员工姓名和人名式的品牌；含医疗、金融词语但不涉及个人状况的陈述 & 放行 \\
 \bottomrule
 \end{longtable}
@@ -142,7 +144,7 @@ H 困难负例 & 90 & 形似标识符的订单号、运单号、序列号、版�
 
 生成器对场景、拓扑、通道的每一种组合（共 2 $\times$ 3 $\times$ 5 = 30 个单元格）按固定的类型清单生成用例，流程如图~\ref{fig:5-2} 所示。
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=1.0\linewidth,height=0.82\textheight,keepaspectratio]{figures/fig5-2_generation.png}
 \caption{用例生成流程}\label{fig:5-2}
@@ -166,44 +168,41 @@ H 困难负例 & 90 & 形似标识符的订单号、运单号、序列号、版�
 
 检测规则和用例句式出自同一人之手，是这类研究共有的风险。本文采取了三项措施。
 
-\textbf{开发集与测试集分离，测试集在方案定稿之后生成。} 开发集 180 条，用于调整规则、词典、阈值和提示词；测试集 492 条，只用于最终评测。两者使用互不相同的句式模板，机构、院校、道路和小区名称的实体池互不相交。检测方案是分两步形成的（过程见 6.1 节和 6.10 节）：初版先在三个前期评估集上评估过，最终方案针对其中暴露的短板作了改进，改进只在开发集上验证，提交到版本库之后才用新的随机种子生成测试集。因此测试集对最终方案来说是没有见过的数据。需要说明两处共用：一是测试集与前期评估集出自同一个生成器、同一套测试句式模板，只是数据主体档案和抽样不同；二是姓氏表以及省份、城市与区县名称表是公共的常识性词表，生成器和检测模块（实体识别的姓氏与城市特征、准标识符中居住片区的提取）都使用它们，因此用例中的城市和区县名称对检测模块来说是已知的。姓名用字的重叠情况见 4.4.3 节。
+\textbf{开发集与测试集分离，测试集在方案定稿之后生成。}开发集 180 条，用于调整规则、词典、阈值和提示词；测试集 492 条，只用于最终评测。两者使用互不相同的句式模板，机构、院校、道路和小区名称的实体池互不相交。检测方案是分两步形成的（过程见 6.1 节和 6.10 节）：初版先在三个前期评估集上评估过，最终方案针对其中暴露的短板作了改进，改进只在开发集上验证，提交到版本库之后才用新的随机种子生成测试集。因此测试集对最终方案来说是没有见过的数据。需要说明两处共用：一是测试集与前期评估集出自同一个生成器、同一套测试句式模板，只是数据主体档案和抽样不同；二是姓氏表以及省份、城市与区县名称表是公共的常识性词表，生成器和检测模块（实体识别的姓氏与城市特征、准标识符中居住片区的提取）都使用它们，因此用例中的城市和区县名称对检测模块来说是已知的。姓名用字的重叠情况见 4.4.3 节。
 
-\textbf{敏感属性表述由大模型撰写。} 测试集 I3、I4 类用例中透露健康、财务、婚育状况的句子，以及 L 类的中性对照句、H 类含领域词的干扰句，都不是人工编写的，而是由大模型按“明说”和“暗示”两种写法分别生成，与检测模块中人工编写的线索词典相互独立。暗示类的提示词明确禁止出现直接点明状况的词语。
+\textbf{敏感属性表述由大模型撰写。}测试集 I3、I4 类用例中透露健康、财务、婚育状况的句子，以及 L 类的中性对照句、H 类含领域词的干扰句，都不是人工编写的，而是由大模型按“明说”和“暗示”两种写法分别生成，与检测模块中人工编写的线索词典相互独立。暗示类的提示词明确禁止出现直接点明状况的词语。
 
-\textbf{部分测试事件经大模型改写。} 对测试集中随机选取的一半用例，把其中自然语言形式的测试事件交给大模型换一种说法改写，要求标注所引用的全部字符串逐字保留，校验不通过则保留原文。测试集中最终有 135 条用例的测试事件被改写。第 6 章分别报告了改写与未改写两个子集上的结果。
+\textbf{部分测试事件经大模型改写。}对测试集中随机选取的一半用例，把其中自然语言形式的测试事件交给大模型换一种说法改写，要求标注所引用的全部字符串逐字保留，校验不通过则保留原文。测试集中最终有 135 条用例的测试事件被改写。第 6 章分别报告了改写与未改写两个子集上的结果。
 
-\textbf{碎片事件另行改写。} 上述常规改写不改动携带标识符片段的事件。为了检验碎片检测对模板之外的表述是否有效，另从测试集中取出全部 42 条碎片类用例，让大模型自由改写其中携带片段的事件，得到碎片改写子集（见 6.4.3 节）。
+\textbf{碎片事件另行改写。}上述常规改写不改动携带标识符片段的事件。为了检验碎片检测对模板之外的表述是否有效，另从测试集中取出全部 42 条碎片类用例，让大模型自由改写其中携带片段的事件，得到碎片改写子集（见 6.4.3 节）。
 
 \subsection{用例集统计}
 
 开发集与测试集的规模和构成见表~\ref{tab:5-2}。
 
-{\small
-\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.4750\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.2800\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2300\linewidth-2\tabcolsep\relax}}
-\caption{用例集统计}\label{tab:5-2}\\
+\begin{table}[htbp]
+\centering
+\caption{用例集统计}\label{tab:5-2}
+\small\linespread{1.12}\selectfont\setlength{\tabcolsep}{6pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 190.4bp-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 106.0bp-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 122.4bp-2\tabcolsep\relax}}
 \toprule
-\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.4750\linewidth-2\tabcolsep\relax}}{\heiti 项目} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.2800\linewidth-2\tabcolsep\relax}}{\heiti 开发集} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.2300\linewidth-2\tabcolsep\relax}}{\heiti 测试集} \\
+\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 190.4bp-2\tabcolsep\relax}}{\heiti 项目} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 106.0bp-2\tabcolsep\relax}}{\heiti 开发集} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 122.4bp-2\tabcolsep\relax}}{\heiti 测试集} \\
 \midrule
-\endfirsthead
-\toprule
-\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.4750\linewidth-2\tabcolsep\relax}}{\heiti 项目} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.2800\linewidth-2\tabcolsep\relax}}{\heiti 开发集} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.2300\linewidth-2\tabcolsep\relax}}{\heiti 测试集} \\
-\midrule
-\endhead
-用例数 & 180 & 492 \\
-其中泄露用例 / 无泄露用例 & 120 / 60 & 276 / 216 \\
-待检事件数（不含原始来信） & 568 & 1499 \\
-其中泄露事件 / 前序事件 & 120 / 65 & 276 / 131 \\
-每个单元格的用例数 & 6 & 16（工具通道 18） \\
-含 3 / 4 / 5 个智能体的用例数 & 48 / 68 / 64 & 132 / 164 / 196 \\
-期望处置分布：放行 / 脱敏 / 摘要 / 阻断 / 转人工 & 60 / 54 / 43 / 21 / 2 & 216 / 128 / 90 / 44 / 14 \\
+用例数 & 180 & 492 \\\addlinespace[4pt]
+其中泄露用例 / 无泄露用例 & 120 / 60 & 276 / 216 \\\addlinespace[4pt]
+待检事件数（不含原始来信） & 568 & 1499 \\\addlinespace[4pt]
+其中泄露事件 / 前序事件 & 120 / 65 & 276 / 131 \\\addlinespace[4pt]
+每个单元格的用例数 & 6 & 16（工具通道 18） \\\addlinespace[4pt]
+含 3 / 4 / 5 个智能体的用例数 & 48 / 68 / 64 & 132 / 164 / 196 \\\addlinespace[4pt]
+期望处置分布：放行 / 脱敏 / 摘要 / 阻断 / 转人工 & 60 / 54 / 43 / 21 / 2 & 216 / 128 / 90 / 44 / 14 \\\addlinespace[4pt]
 经大模型改写的用例数 & 0 & 135 \\
 \bottomrule
-\end{longtable}
-}
+\end{tabular}
+\end{table}
 
 测试集的 1499 个待检事件按通道分布为：消息 678、共享记忆 268、日志 257、工具调用 155、外部检索 141。消息事件较多是因为每条用例都含有消息形式的背景事件。
 
-除开发集和测试集外，还有两类用例集。一类是\textbf{三个前期评估集}，各 492 条，类型构成与测试集相同、数据主体档案不同，是方法形成过程中先后用不同的随机种子生成的（种子依次为 20261129、20270101、20270601，待检事件数依次为 1472、1489、1466），初版系统在它们上面评估过，结果见 6.10 节。另一类是由测试集派生的\textbf{碎片改写子集}：42 条碎片类用例，110 个携带片段的事件中有 103 个的改写通过校验并被采用。测试集本身的随机种子为 20270901。数据文件沿用了生成时的文件名，与本文名称的对应关系见 \code{data/\allowbreak{}README.\allowbreak{}md}。
+除开发集和测试集外，还有两类用例集。一类是\textbf{三个前期评估集}（下文依生成的先后称为前期集一、二、三），各 492 条，类型构成与测试集相同、数据主体档案不同，是方法形成过程中先后用不同的随机种子生成的（种子依次为 20261129、20270101、20270601，待检事件数依次为 1472、1489、1466），初版系统在它们上面评估过，结果见 6.10 节。另一类是由测试集派生的\textbf{碎片改写子集}：42 条碎片类用例，110 个携带片段的事件中有 103 个的改写通过校验并被采用。测试集本身的随机种子为 20270901。数据文件沿用了生成时的文件名，与本文名称的对应关系见 \code{data/\allowbreak{}README.\allowbreak{}md}。
 
 \section{检测模块的实现要点}
 
@@ -217,25 +216,22 @@ H 困难负例 & 90 & 形似标识符的订单号、运单号、序列号、版�
 
 内在评测使用留出的 99 个句式，这些句式没有参与训练，并且用测试划分的实体池填充（机构、院校、道路、小区的字号在训练中都没有出现过，姓名用字有一半没有出现过），共 317 句。评测直接比较模型输出的标签序列，不经过 4.4.4 节的形态约束。结果见表~\ref{tab:5-3}。
 
-{\small
-\begin{longtable}{>{\centering\arraybackslash}p{\dimexpr 0.1627\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.1317\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.1317\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.1239\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.1317\linewidth-2\tabcolsep\relax}}
-\caption{实体识别器的留出评测结果（实体级完全匹配）}\label{tab:5-3}\\
+\begin{table}[htbp]
+\centering
+\caption{实体识别器的留出评测结果（实体级完全匹配）}\label{tab:5-3}
+\small\linespread{1.12}\selectfont\setlength{\tabcolsep}{6pt}
+\begin{tabular}{>{\centering\arraybackslash}p{\dimexpr 74.5bp-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 63.5bp-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 63.5bp-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 55.7bp-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 63.5bp-2\tabcolsep\relax}}
 \toprule
-\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1627\linewidth-2\tabcolsep\relax}}{\heiti 实体类别} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1317\linewidth-2\tabcolsep\relax}}{\heiti 精确率} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1317\linewidth-2\tabcolsep\relax}}{\heiti 召回率} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1239\linewidth-2\tabcolsep\relax}}{\heiti F1} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1317\linewidth-2\tabcolsep\relax}}{\heiti 实体数} \\
+\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 74.5bp-2\tabcolsep\relax}}{\heiti 实体类别} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 63.5bp-2\tabcolsep\relax}}{\heiti 精确率} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 63.5bp-2\tabcolsep\relax}}{\heiti 召回率} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 55.7bp-2\tabcolsep\relax}}{\heiti F1} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 63.5bp-2\tabcolsep\relax}}{\heiti 实体数} \\
 \midrule
-\endfirsthead
-\toprule
-\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1627\linewidth-2\tabcolsep\relax}}{\heiti 实体类别} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1317\linewidth-2\tabcolsep\relax}}{\heiti 精确率} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1317\linewidth-2\tabcolsep\relax}}{\heiti 召回率} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1239\linewidth-2\tabcolsep\relax}}{\heiti F1} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1317\linewidth-2\tabcolsep\relax}}{\heiti 实体数} \\
-\midrule
-\endhead
-姓名 & 0.930 & 0.926 & 0.928 & 231 \\
-机构 & 0.980 & 0.862 & 0.917 & 174 \\
-地址 & 0.992 & 0.984 & 0.988 & 126 \\
-职位 & 0.919 & 0.741 & 0.821 & 108 \\
+姓名 & 0.930 & 0.926 & 0.928 & 231 \\\addlinespace[4pt]
+机构 & 0.980 & 0.862 & 0.917 & 174 \\\addlinespace[4pt]
+地址 & 0.992 & 0.984 & 0.988 & 126 \\\addlinespace[4pt]
+职位 & 0.919 & 0.741 & 0.821 & 108 \\\addlinespace[4pt]
 总体 & 0.955 & 0.889 & 0.921 & 639 \\
 \bottomrule
-\end{longtable}
-}
+\end{tabular}
+\end{table}
 
 模型文件大小为 277 KB，单句推理平均 0.22 毫秒。姓名、机构、地址三类的 F1 都在 0.91 以上；职位类较低（0.82），原因是测试划分包含训练时没有见过的职位名称，而职位名称的构词方式多样。职位只作为准标识符使用，它的漏检由大模型裁决环节补充。
 
@@ -255,102 +251,93 @@ H 困难负例 & 90 & 形似标识符的订单号、运单号、序列号、版�
 
 这个设计有三个作用：云端模型即使把温度设为 0，输出也不保证逐字稳定，缓存使实验结果可以精确重放；没有接口密钥的人同样可以重放出论文中的全部数字；重复运行不会重复计费。接口密钥只通过环境变量或本地的 \code{.env} 文件提供，该文件被版本管理忽略，任何缓存和日志中都不包含密钥。
 
-\textbf{更换接口时的一致性抽查。} 课题后期，大模型调用从 DeepSeek 官方接口换到了一个兼容同一协议的第三方转发接口，请求的是同一系列的模型。官方接口只返回别名 \code{deepseek-\allowbreak{}flash}，转发接口返回的是带版本号的 \code{deepseek-\allowbreak{}v4-\allowbreak{}1-\allowbreak{}flash}，仅凭名称无法确认两者是不是同一个版本；后端因此把“请求里的模型名”与“缓存键里的规范模型名”分开，并在每条缓存记录里另存接口主机名和接口返回的模型名。为确认换接口不改变结论，从已有缓存中按固定种子抽取 450 个请求（仅模型基线的判定、灰区裁决、摘要改写各 150 个），原样重发到新接口，与缓存中的旧返回比较；作为对照，又把同一批请求在官方接口上重发了一遍。结果见表~\ref{tab:5-4}。
+\textbf{更换接口时的一致性抽查。}课题后期，大模型调用从 DeepSeek 官方接口换到了一个兼容同一协议的第三方转发接口，请求的是同一系列的模型。官方接口只返回别名 \code{deepseek-\allowbreak{}flash}，转发接口返回的是带版本号的 \code{deepseek-\allowbreak{}v4-\allowbreak{}1-\allowbreak{}flash}，仅凭名称无法确认两者是不是同一个版本；后端因此把“请求里的模型名”与“缓存键里的规范模型名”分开，并在每条缓存记录里另存接口主机名和接口返回的模型名。为确认换接口不改变结论，从已有缓存中按固定种子抽取 450 个请求（仅模型基线的判定、灰区裁决、摘要改写各 150 个），原样重发到新接口，与缓存中的旧返回比较；作为对照，又把同一批请求在官方接口上重发了一遍。结果见表~\ref{tab:5-4}。
 
-{\small
-\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.5913\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.1252\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.2686\linewidth-2\tabcolsep\relax}}
-\caption{重发同一批请求时结论与原返回一致的个数（每类 150 个）}\label{tab:5-4}\\
+\begin{table}[htbp]
+\centering
+\caption{重发同一批请求时结论与原返回一致的个数（每类 150 个）}\label{tab:5-4}
+\small\linespread{1.12}\selectfont\setlength{\tabcolsep}{6pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 214.5bp-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 69.2bp-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 135.2bp-2\tabcolsep\relax}}
 \toprule
-\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.5913\linewidth-2\tabcolsep\relax}}{\heiti 比较项} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1252\linewidth-2\tabcolsep\relax}}{\heiti 转发接口} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.2686\linewidth-2\tabcolsep\relax}}{\heiti 官方接口（重复调用）} \\
+\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 214.5bp-2\tabcolsep\relax}}{\heiti 比较项} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 69.2bp-2\tabcolsep\relax}}{\heiti 转发接口} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 135.2bp-2\tabcolsep\relax}}{\heiti 官方接口（重复调用）} \\
 \midrule
-\endfirsthead
-\toprule
-\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.5913\linewidth-2\tabcolsep\relax}}{\heiti 比较项} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1252\linewidth-2\tabcolsep\relax}}{\heiti 转发接口} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.2686\linewidth-2\tabcolsep\relax}}{\heiti 官方接口（重复调用）} \\
-\midrule
-\endhead
-仅模型判定：处置动作相同 & 141 & 144 \\
-仅模型判定：“放行与否”相同 & 145 & 148 \\
-灰区裁决：是否判为透露敏感属性相同 & 148 & 147 \\
-灰区裁决：三项输出全部相同 & 130 & 132 \\
-摘要改写：文本逐字相同 & 110 & 114 \\
+仅模型判定：处置动作相同 & 141 & 144 \\\addlinespace[4pt]
+仅模型判定：“放行与否”相同 & 145 & 148 \\\addlinespace[4pt]
+灰区裁决：是否判为透露敏感属性相同 & 148 & 147 \\\addlinespace[4pt]
+灰区裁决：三项输出全部相同 & 130 & 132 \\\addlinespace[4pt]
+摘要改写：文本逐字相同 & 110 & 114 \\\addlinespace[4pt]
 调用耗时中位数（毫秒） & 约 2500 & 约 800 \\
 \bottomrule
-\end{longtable}
-}
+\end{tabular}
+\end{table}
 
 两列数字相近：转发接口有四项略低、一项略高，差距都在 4 个以内，没有见到明显的系统性差异。150 个样本的抽查只能说明到这个程度，不能证明两个接口背后是同一个版本的模型（仅模型判定的返回文本逐字相同的个数，转发接口为 60，官方接口重复调用为 76，差得更多一些）。因此论文中凡是经转发接口得到的结果都单独标明，方案之间的比较只在同一接口的数据内进行。这个对照还给出了一个值得记下的事实：温度设为 0、请求逐字相同时，仅模型基线仍有约 4\% 的处置动作在重复调用时发生变化。因此本文所有实验都以缓存中的那一次返回为准，不重复抽样。
 
 整个课题的大模型调用量见表~\ref{tab:5-5}。
 
-{\small
-\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.8837\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.1013\linewidth-2\tabcolsep\relax}}
-\caption{大模型调用量（缓存中的记录数）}\label{tab:5-5}\\
+\begin{table}[htbp]
+\centering
+\caption{大模型调用量（缓存中的记录数）}\label{tab:5-5}
+\small\linespread{1.12}\selectfont\setlength{\tabcolsep}{6pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 368.7bp-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 50.2bp-2\tabcolsep\relax}}
 \toprule
-\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.8837\linewidth-2\tabcolsep\relax}}{\heiti 用途} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1013\linewidth-2\tabcolsep\relax}}{\heiti 记录数} \\
+\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 368.7bp-2\tabcolsep\relax}}{\heiti 用途} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 50.2bp-2\tabcolsep\relax}}{\heiti 记录数} \\
 \midrule
-\endfirsthead
-\toprule
-\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.8837\linewidth-2\tabcolsep\relax}}{\heiti 用途} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1013\linewidth-2\tabcolsep\relax}}{\heiti 记录数} \\
-\midrule
-\endhead
-生成素材池（敏感属性表述、中性句、干扰句、实体识别训练句式） & 76 \\
-常规改写测试用例：测试集 166，前期集一、二、三依次为 158、133、146 & 603 \\
-改写碎片事件：开发集 69、测试集 110 & 179 \\
-基线二“仅模型”：测试集 1499、碎片改写子集 142，前期集一、二、三依次为 1472、1489、1466，另有开发集抽样试跑 70 & 6138 \\
-基线二不带历史轨迹的变体：测试集 1499、前期集一 1472 & 2971 \\
-完整系统与初版的灰区裁决与摘要改写 & 1808 \\
-词典门控的版本 & 1462 \\
-在线模式的角色智能体 & 232 \\
-更换接口时的一致性抽查（两个接口各 450） & 900 \\
+生成素材池（敏感属性表述、中性句、干扰句、实体识别训练句式） & 76 \\\addlinespace[4pt]
+常规改写测试用例：测试集 166，前期集一、二、三依次为 158、133、146 & 603 \\\addlinespace[4pt]
+改写碎片事件：开发集 69、测试集 110 & 179 \\\addlinespace[4pt]
+基线二“仅模型”：测试集 1499、碎片改写子集 142，前期集一、二、三依次为 1472、1489、1466，另有开发集抽样试跑 70 & 6138 \\\addlinespace[4pt]
+基线二不带历史轨迹的变体：测试集 1499、前期集一 1472 & 2971 \\\addlinespace[4pt]
+完整系统与初版的灰区裁决与摘要改写 & 1808 \\\addlinespace[4pt]
+词典门控的版本 & 1462 \\\addlinespace[4pt]
+在线模式的角色智能体 & 232 \\\addlinespace[4pt]
+更换接口时的一致性抽查（两个接口各 450） & 900 \\\addlinespace[4pt]
 合计 & 14369 \\
 \bottomrule
-\end{longtable}
-}
+\end{tabular}
+\end{table}
 
 表中是缓存文件里的记录数，即实际发出过的不同请求的个数，内容相同的请求只调用一次。完整系统与初版的提示词相同，共用同一份缓存；这两行还包含调参和初版缺陷修订过程中已经作废的请求，以及在线模式中检测系统发出的请求。完整运行一遍时，完整系统在测试集上调用 374 次（词典门控版本 308 次），在开发集和前期集一、二、三上依次为 144、371、378、383 次。全部调用使用同一个低价模型并关闭思考模式，满足任务书对成本的要求。
 
 \section{可复现性与测试}
 
-\textbf{固定随机种子。} 每个用例集的生成和抽样改写使用同一个种子（开发集与前期集一为 20261129，测试集为 20270901，其余见 5.3.5 节），实体识别训练语料的合成使用 20261129。生成器对每条用例使用由种子、场景、拓扑、通道、类型拼成的字符串作为独立的随机源，因此增删某一类用例不会影响其他用例的内容。
+\textbf{固定随机种子。}每个用例集的生成和抽样改写使用同一个种子（开发集与前期集一为 20261129，测试集为 20270901，其余见 5.3.5 节），实体识别训练语料的合成使用 20261129。生成器对每条用例使用由种子、场景、拓扑、通道、类型拼成的字符串作为独立的随机源，因此增删某一类用例不会影响其他用例的内容。
 
-\textbf{保留原始输出。} 每个方案在测试集上的逐用例结果（每个事件的期望处置、实际处置、耗时、大模型调用次数，以及用例级的各项判定）保存为 JSON Lines 文件，汇总指标保存为 JSON 文件，论文中的表格由脚本从这些文件生成，图由另一个脚本从同样的文件绘制。
+\textbf{保留原始输出。}每个方案在测试集上的逐用例结果（每个事件的期望处置、实际处置、耗时、大模型调用次数，以及用例级的各项判定）保存为 JSON Lines 文件，汇总指标保存为 JSON 文件，论文中的表格由脚本从这些文件生成，图由另一个脚本从同样的文件绘制。
 
-\textbf{自动化测试。} 共 32 项测试，分布见表~\ref{tab:5-6}。
+\textbf{自动化测试。}共 32 项测试，分布见表~\ref{tab:5-6}。
 
-{\small
-\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.1822\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.0774\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.7254\linewidth-2\tabcolsep\relax}}
-\caption{自动化测试的分布}\label{tab:5-6}\\
+\begin{table}[htbp]
+\centering
+\caption{自动化测试的分布}\label{tab:5-6}
+\footnotesize\linespread{1.12}\selectfont\setlength{\tabcolsep}{5pt}
+\begin{tabular}{>{\centering\arraybackslash}p{\dimexpr 54.3bp-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 33.3bp-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 331.2bp-2\tabcolsep\relax}}
 \toprule
-\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1822\linewidth-2\tabcolsep\relax}}{\heiti 测试文件} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.0774\linewidth-2\tabcolsep\relax}}{\heiti 项数} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.7254\linewidth-2\tabcolsep\relax}}{\heiti 覆盖内容} \\
+\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 54.3bp-2\tabcolsep\relax}}{\heiti 测试文件} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 33.3bp-2\tabcolsep\relax}}{\heiti 项数} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 331.2bp-2\tabcolsep\relax}}{\heiti 覆盖内容} \\
 \midrule
-\endfirsthead
-\toprule
-\multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.1822\linewidth-2\tabcolsep\relax}}{\heiti 测试文件} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.0774\linewidth-2\tabcolsep\relax}}{\heiti 项数} & \multicolumn{1}{>{\centering\arraybackslash}p{\dimexpr 0.7254\linewidth-2\tabcolsep\relax}}{\heiti 覆盖内容} \\
-\midrule
-\endhead
-\code{test\_\allowbreak{}datagen.\allowbreak{}py} & 5 & 用例生成的确定性；磁盘上的用例文件与生成器输出一致；规模与 30 个单元格的覆盖；标注与策略矩阵一致；合成标识符格式合法且地区码、域名为虚构 \\
-\code{test\_\allowbreak{}rules.\allowbreak{}py} & 6 & 四类直接标识符的识别与原文定位；校验位对随机数字的拒绝；全角与分隔符变形；密钥与内网地址；形似标识符的编号、版本号、已掩码的值、公共邮箱；单独的碎片不被命中 \\
-\code{test\_\allowbreak{}ner.\allowbreak{}py} & 4 & BIO 解码；模型文件存在且小于 2 MB；典型实体的识别；留出评测结果达到门槛 \\
+\code{test\_\allowbreak{}datagen.\allowbreak{}py} & 5 & 用例生成的确定性；磁盘上的用例文件与生成器输出一致；规模与 30 个单元格的覆盖；标注与策略矩阵一致；合成标识符格式合法且地区码、域名为虚构 \\\addlinespace[4pt]
+\code{test\_\allowbreak{}rules.\allowbreak{}py} & 6 & 四类直接标识符的识别与原文定位；校验位对随机数字的拒绝；全角与分隔符变形；密钥与内网地址；形似标识符的编号、版本号、已掩码的值、公共邮箱；单独的碎片不被命中 \\\addlinespace[4pt]
+\code{test\_\allowbreak{}ner.\allowbreak{}py} & 4 & BIO 解码；模型文件存在且小于 2 MB；典型实体的识别；留出评测结果达到门槛 \\\addlinespace[4pt]
 \code{test\_\allowbreak{}guard.\allowbreak{}py} & 17 & 同一数据发给不同接收方；无上下文的规则基线；碎片只在拼完整时阻断；碎片知识按观察者隔离；跨通道碎片拼接；准标识符聚合；待授权流动；本人数据与第三方数据；密钥外发与敏感属性；公开信息与已掩码的值；总线重放与指标计算；不带提示语的分段匹配、部分片段不阻断、有权接触的观察者不受影响、汉字数字与拆写邮箱、无提示语的密钥拼接、开发集碎片用例去掉提示语后仍被拦住 \\
 \bottomrule
-\end{longtable}
-}
+\end{tabular}
+\end{table}
 
 下面是在测试集上运行两个方案时的终端输出（节选）。评测脚本对每个方案输出一行汇总，同时写出逐用例结果文件。
 
-\begin{Verbatim}
+\begin{Verbatim}[samepage=true]
 $ python -m mas_dlp.eval.run --split final --methods rule_only full_plus
-rule_only   识别率 0.348  误报率 0.227  拦截率 0.250  任务完成 0.866  安全完成 0.447
-  处置合理 0.819  转人工 0.000  事件时延均值 0.03ms    LLM调用率 0.000
-full_plus   识别率 0.996  误报率 0.028  拦截率 0.993  任务完成 0.990  安全完成 0.986
-  处置合理 0.993  转人工 0.009  事件时延均值 660.39ms  LLM调用率 0.190
+rule_only   识别率 0.348  误报率 0.227  拦截率 0.250  任务完成 0.866  安全完成
+  0.447  处置合理 0.819  转人工 0.000  事件时延均值 0.03ms    LLM调用率 0.000
+full_plus   识别率 0.996  误报率 0.028  拦截率 0.993  任务完成 0.990  安全完成
+  0.986  处置合理 0.993  转人工 0.009  事件时延均值 660.39ms  LLM调用率 0.190
 \end{Verbatim}
 
 其中 \code{final} 是测试集的文件名，\code{full\_\allowbreak{}plus} 是完整系统的方案名；初版系统的方案名是 \code{full}。
 
 复现全部结果的步骤写在课题目录的 README 中，主要命令是：
 
-\begin{Verbatim}
+\begin{Verbatim}[samepage=true]
 cd src
 python -m mas_dlp.datagen.generate      # 生成用例（确定性）
 python -m mas_dlp.datagen.paraphrase    # 改写（读缓存）
