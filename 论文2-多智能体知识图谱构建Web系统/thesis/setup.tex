@@ -1,95 +1,149 @@
-% 版式设置：按本科毕业论文的通用规范（A4；上下 2.5 cm、左 3 cm、右 2.5 cm；章标题黑体三号居中，
-% 节标题黑体四号，小节标题黑体小四；正文宋体小四、西文 Times、1.5 倍行距；图表题注五号；三线表）。
-% 拿到学校模板后，主要改这个文件和 main.tex 中的封面。
+% 版式设置：重庆大学普通本科毕业论文（设计）格式。
+% 依据学校下发的《撰写规范化要求（2023 年修订）》及配套的 Word、LaTeX 模版（2023 年 12 月、2024 年 1 月）：
+%   A4、双面印制；页边距上 3 cm、下 4 cm、左右 2.5 cm，另留 1 cm 装订线；
+%   正文宋体小四、西文 Times New Roman、行距固定值 20 磅、首行缩进 2 字符；
+%   章标题黑体三号居中（1  绪论），节标题黑体小三（1.1），小节标题黑体四号（1.1.1）；
+%   页眉小五宋体：偶数页为“重庆大学本科学生毕业论文（设计）”，奇数页为章题；页码居页脚中部，
+%   摘要至目录用罗马数字，正文起用阿拉伯数字；每章从奇数页开始；
+%   图、表、公式、算法按章编号（图 1.1、表 1.1），题注五号；参考文献按顺序编码制著录，五号。
+% 学院有补充规定时，改这个文件即可。
 
-\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=3cm, right=2.5cm, headheight=15pt]{geometry}
+\usepackage[a4paper, twoside, top=3cm, bottom=4cm, left=2.5cm, right=2.5cm, bindingoffset=1cm,
+            headheight=16mm]{geometry}
 \usepackage{amsmath}
 \usepackage{unicode-math}
 \usepackage{graphicx}
 \graphicspath{{figures/}{../experiments/figures/}{../docs/screenshots/}}
-\usepackage{float}                 % 表格和算法用 [H] 固定在引用处
+\usepackage{float}                 % 算法用 [H] 固定在引用处
 \usepackage[section, below]{placeins}   % 图不漂出所在的节
 \usepackage{booktabs, tabularx, array, multirow}
 \usepackage{caption}
 \usepackage{enumitem}
 \usepackage{fancyhdr}
+\usepackage{titletoc}
 \usepackage{listings}
 \usepackage{xcolor}
 \usepackage{etoolbox}
+\usepackage{xeCJKfntef}
 \usepackage[chapter]{algorithm}
 \usepackage{algpseudocode}
 \usepackage[sort&compress]{gbt7714}
 \usepackage[hidelinks, bookmarksnumbered]{hyperref}
 
-% ---------- 字体：西文 Times（没有 Times New Roman 时用 TeX Gyre Termes），中文由 ctex 按操作系统选择 ----------
+% ---------- 论文信息：封面、页眉和声明页都从这里取 ----------
+\newcommand{\thesistitle}{基于多智能体协同的知识图谱自动构建 Web 系统}
+\newcommand{\thesistitlecover}{基于多智能体协同的\\ 知识图谱自动构建 Web 系统}   % 封面上的题名（可手工断行）
+\newcommand{\thesistitleen}{A Web System for Automatic Knowledge\\ Graph Construction Based on\\ Multi-Agent Collaboration}
+\newcommand{\thesisauthor}{XXX}            % 学生姓名
+\newcommand{\thesisauthoren}{XXX}          % 学生姓名（拼音）
+\newcommand{\thesisstudentid}{XXXXXXXX}    % 学号
+\newcommand{\thesisadvisor}{XXX}           % 指导教师
+\newcommand{\thesisadvisoren}{Prof. XXX}   % 指导教师（英文）
+\newcommand{\thesismajor}{XXX}             % 专业
+\newcommand{\thesismajoren}{XXX}           % 专业（英文）
+\newcommand{\thesisschool}{XXX学院}         % 学院
+\newcommand{\thesisschoolen}{School of XXX}
+\newcommand{\thesisdate}{20XX年X月}
+\newcommand{\thesisdateen}{Month, 20XX}
+
+% ---------- 字体：西文 Times New Roman（没有时用 TeX Gyre Termes），中文由 ctex 按操作系统选择宋体、黑体 ----------
 \IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{%
   \setmainfont{texgyretermes}[Extension = .otf, UprightFont = *-regular, BoldFont = *-bold,
     ItalicFont = *-italic, BoldItalicFont = *-bolditalic]}
 \setmathfont{texgyretermes-math.otf}
-% Fandol 字体缺少个别生僻字（如人名中的“彧”），系统里有思源宋体时用它补缺
+% 个别生僻字（如人名中的“彧”）在 Fandol 字体里没有，系统里有思源宋体时用它补缺
 \IfFontExistsTF{Noto Serif CJK SC}{%
   \xeCJKsetup{AutoFallBack = true}%
   \setCJKfallbackfamilyfont{\CJKrmdefault}{Noto Serif CJK SC}}{}
 \emergencystretch = 2em   % 行内有长的代码或网址时放宽断行，避免顶出版心
 
+% ---------- 正文：小四号，行距固定值 20 磅 ----------
+\makeatletter
+\renewcommand{\normalsize}{%
+  \@setfontsize\normalsize{12bp}{20bp}%
+  \abovedisplayskip 8bp \@plus 2bp \@minus 4bp
+  \abovedisplayshortskip \z@ \@plus 3bp
+  \belowdisplayshortskip 6bp \@plus 3bp \@minus 3bp
+  \belowdisplayskip \abovedisplayskip
+  \let\@listi\@listI}
+\makeatother
+\normalsize
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+\raggedbottom
+
 % ---------- 章节标题 ----------
 \ctexset{
   chapter = {
-    name = {第,章}, number = \arabic{chapter},
-    format = \centering\heiti\zihao{3}, beforeskip = 12pt, afterskip = 24pt, pagestyle = fancy,
+    name = {,}, number = \arabic{chapter}, aftername = \hspace{0.5em},
+    format = \centering\heiti\zihao{3}, beforeskip = 0pt, afterskip = 20bp, pagestyle = fancy,
   },
-  section = {format = \raggedright\heiti\zihao{4}, beforeskip = 16pt plus 2pt, afterskip = 8pt},
-  subsection = {format = \raggedright\heiti\zihao{-4}, beforeskip = 10pt plus 2pt, afterskip = 6pt},
+  section = {format = \raggedright\heiti\zihao{-3}, aftername = \hspace{0.5em}, beforeskip = 20bp, afterskip = 4bp},
+  subsection = {format = \raggedright\heiti\zihao{4}, aftername = \hspace{0.5em}, beforeskip = 6bp, afterskip = 2bp},
   contentsname = {目\quad 录},
   bibname = {参考文献},
 }
 \setcounter{secnumdepth}{2}
 \setcounter{tocdepth}{2}
 
+% ---------- 目录：章黑体四号，节黑体五号，小节宋体五号 ----------
+\titlecontents{chapter}[0pt]{\heiti\fontsize{14bp}{20bp}\selectfont}
+  {\thecontentslabel\hspace{0.5em}}{}{\titlerule*[8pt]{.}\contentspage}
+\titlecontents{section}[1em]{\heiti\fontsize{10.5bp}{20bp}\selectfont}
+  {\thecontentslabel\hspace{0.5em}}{}{\titlerule*[8pt]{.}\contentspage}
+\titlecontents{subsection}[2em]{\songti\fontsize{10.5bp}{20bp}\selectfont}
+  {\thecontentslabel\hspace{0.5em}}{}{\titlerule*[8pt]{.}\contentspage}
+
 % ---------- 页眉页脚 ----------
-\newcommand{\thesistitle}{基于多智能体协同的知识图谱自动构建 Web 系统}
+\newcommand{\thesisheadertext}{重庆大学本科学生毕业论文（设计）}
 \fancypagestyle{fancy}{%
   \fancyhf{}%
-  \fancyhead[C]{\zihao{-5}\thesistitle}%
+  \fancyhead[CE]{\songti\zihao{-5}\thesisheadertext}%
+  \fancyhead[CO]{\songti\zihao{-5}\leftmark}%
   \fancyfoot[C]{\zihao{-5}\thepage}%
-  \renewcommand{\headrulewidth}{0.5pt}%
-}
-\fancypagestyle{front}{%  摘要与目录：只有页码
-  \fancyhf{}%
-  \fancyfoot[C]{\zihao{-5}\thepage}%
-  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\footrulewidth}{0pt}%
 }
 \pagestyle{fancy}
+\makeatletter
+% 页眉中的章题：正文各章带章号，摘要、目录、参考文献、致谢等不带
+\renewcommand{\chaptermark}[1]{\markboth{\if@mainmatter\thechapter\hspace{0.5em}\fi #1}{}}
+\renewcommand{\sectionmark}[1]{}
+% 为了让下一章从奇数页开始而插入的空白页不印页眉页脚
+\renewcommand{\cleardoublepage}{%
+  \clearpage
+  \if@twoside\ifodd\c@page\else\null\thispagestyle{empty}\newpage\fi\fi}
+% 摘要、目录、参考文献、致谢等紧接上一页排，只有正文各章另起奇数页
+\newcommand{\openanypage}{\@openrightfalse}
+\newcommand{\openrightpage}{\@openrighttrue}
+\makeatother
 \hypersetup{pdftitle = {\thesistitle}}
 
-% ---------- 图、表、公式、算法的编号与题注 ----------
-\renewcommand{\thefigure}{\thechapter-\arabic{figure}}
-\renewcommand{\thetable}{\thechapter-\arabic{table}}
-\renewcommand{\theequation}{\thechapter-\arabic{equation}}
-\renewcommand{\thealgorithm}{\thechapter-\arabic{algorithm}}
+% ---------- 图、表、公式、算法：按章编号，题注五号 ----------
 \floatname{algorithm}{算法}
-\DeclareCaptionFont{thesiscap}{\zihao{5}\heiti}
-\captionsetup{font = thesiscap, labelsep = quad, skip = 6pt}
+\captionsetup{font = small, labelsep = quad, skip = 6bp}
 \captionsetup[table]{position = top}
 \renewcommand{\algorithmicrequire}{\textbf{输入：}}
 \renewcommand{\algorithmicensure}{\textbf{输出：}}
 \algrenewcommand{\algorithmiccomment}[1]{\hfill$\triangleright$ #1}
-\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
-\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\AtBeginEnvironment{algorithmic}{\linespread{1.3}\selectfont}
+\setlength{\textfloatsep}{12bp plus 2bp minus 2bp}
+\setlength{\intextsep}{10bp plus 2bp minus 2bp}
+\setcounter{topnumber}{3}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{5}
 \renewcommand{\topfraction}{0.9}
 \renewcommand{\bottomfraction}{0.8}
 \renewcommand{\textfraction}{0.1}
 \renewcommand{\floatpagefraction}{0.75}
 \makeatletter   % 只有图表的页面：从页面顶部排起，不上下均分
-\setlength{\@fptop}{0pt}\setlength{\@fpsep}{18pt}\setlength{\@fpbot}{0pt plus 1fil}
+\setlength{\@fptop}{0pt}\setlength{\@fpsep}{16bp}\setlength{\@fpbot}{0pt plus 1fil}
 \makeatother
 
-% ---------- 表格：L{比例}、C{比例} 是可折行的左对齐、居中列，比例之和等于列数 ----------
+% ---------- 表格：三线表；L{比例}、C{比例} 是可折行的左对齐、居中列，比例之和等于列数 ----------
 \newcolumntype{L}[1]{>{\hsize=#1\hsize\raggedright\arraybackslash}X}
 \newcolumntype{C}[1]{>{\hsize=#1\hsize\centering\arraybackslash}X}
 \renewcommand{\arraystretch}{1.2}
 \AtBeginEnvironment{tabularx}{\linespread{1.15}\selectfont}   % 表内行距比正文紧
-\newcommand{\tablenote}[1]{\par\vspace{3pt}\parbox{\linewidth}{\zihao{-5}\songti #1}}
+\newcommand{\tablenote}[1]{\par\vspace{3pt}\parbox{\linewidth}{\zihao{-5}\linespread{1.2}\selectfont #1}}
 
 % ---------- 列表 ----------
 \setlist{nosep, leftmargin = 4em, labelsep = 0.5em}
@@ -108,7 +162,11 @@
 % ---------- 引用块（示例文本）用楷体 ----------
 \renewenvironment{quote}{\par\vspace{4pt}\begin{list}{}{\leftmargin=2em\rightmargin=2em}\item\relax\kaishu}{\end{list}\vspace{4pt}}
 
-% ---------- 参考文献 ----------
+% ---------- 参考文献：顺序编码制，正文中为上标 ----------
 \bibliographystyle{gbt7714-numerical}
-\setlength{\bibsep}{2pt}
-\renewcommand{\bibfont}{\zihao{5}}
+\setlength{\bibsep}{0pt}
+\renewcommand{\bibfont}{\fontsize{10.5bp}{16bp}\selectfont}
+
+% ---------- 声明页用的勾选框 ----------
+\newcommand{\uncheckedbox}{\raisebox{-0.15em}{\fbox{\rule{0pt}{0.65em}\hspace{0.65em}}}}
+\newcommand{\checkedbox}{\raisebox{-0.15em}{\fbox{\makebox[0.65em]{\rule{0pt}{0.65em}\smash{\raisebox{0.05em}{\fontsize{9bp}{9bp}\selectfont √}}}}}}

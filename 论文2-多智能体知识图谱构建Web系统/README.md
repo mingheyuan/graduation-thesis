@@ -17,7 +17,7 @@
 
 | 内容 | 位置 |
 | --- | --- |
-| 论文（LaTeX 源文件与编译好的 PDF） | [`thesis/`](thesis)（成品为 `thesis/毕业论文.pdf`，主文件 `thesis/main.tex`，每章一个 `.tex` 文件） |
+| 论文（LaTeX 源文件与编译好的 PDF，重庆大学本科毕业论文格式） | [`thesis/`](thesis)（成品为 `thesis/毕业论文.pdf`，主文件 `thesis/main.tex`，每章一个 `.tex` 文件） |
 | 可运行的 Web 系统（FastAPI 后端 + Vue 3 前端） | [`src/`](src) |
 | 对比实验脚本、原始输出、图表 | [`experiments/`](experiments) |
 | 文献清单与笔记（逐篇核实） | [`literature/`](literature) |

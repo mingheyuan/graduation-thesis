@@ -1,67 +1,27 @@
-% 基于多智能体协同的知识图谱自动构建 Web 系统 —— 本科毕业论文
+% 基于多智能体协同的知识图谱自动构建 Web 系统 —— 重庆大学本科毕业论文（设计）
 % 编译：latexmk -xelatex main.tex（或依次运行 xelatex、bibtex、xelatex、xelatex），详见 README.md
-\documentclass[UTF8, a4paper, zihao=-4, oneside, openany, linespread=1.5]{ctexbook}
+% 封面上的学生、学号、导师、专业、学院和日期在 setup.tex 开头填写。
+\documentclass[UTF8, a4paper, zihao=-4, twoside, openright, linespread=1]{ctexbook}
 \input{setup}
 
 \begin{document}
+
+% ====================== 中、英文题名页 ======================
 \frontmatter
 \pagestyle{empty}
-
-% ====================== 封面（按学校模板替换） ======================
-\begin{titlepage}
-  \centering
-  \vspace*{1.5cm}
-  {\heiti\zihao{0} 本科毕业设计（论文）\par}
-  \vspace{2cm}
-  {\heiti\zihao{2} 基于多智能体协同的\\ 知识图谱自动构建 Web 系统\par}
-  \vspace{0.6cm}
-  {\zihao{4} A Web System for Automatic Knowledge Graph Construction\\ Based on Multi-Agent Collaboration\par}
-  \vfill
-  {\zihao{3}
-  \renewcommand{\arraystretch}{1.8}
-  \begin{tabular}{l@{：}c}
-    学\qquad 院 & \underline{\makebox[7.5cm]{}} \\
-    专\qquad 业 & \underline{\makebox[7.5cm]{}} \\
-    学生姓名 & \underline{\makebox[7.5cm]{}} \\
-    学\qquad 号 & \underline{\makebox[7.5cm]{}} \\
-    指导教师 & \underline{\makebox[7.5cm]{}} \\
-  \end{tabular}\par}
-  \vspace{1.6cm}
-  {\zihao{3} 年 \qquad 月\par}
-  \vspace*{0.8cm}
-\end{titlepage}
-
-% ====================== 原创性声明（按学校规定的文字替换） ======================
-\begin{center}\heiti\zihao{3} 原创性声明\end{center}
-\vspace{6pt}
-
-本人郑重声明：所呈交的毕业设计（论文），是本人在指导教师的指导下独立进行研究工作所取得的成果。除文中已经注明引用的内容外，本论文不包含任何其他个人或集体已经发表或撰写过的作品成果。对本文的研究做出重要贡献的个人和集体，均已在文中以明确方式标明。本人完全意识到本声明的法律后果由本人承担。
-
-\vspace{1cm}
-\hfill 作者签名：\makebox[4cm]{}日期：\qquad 年 \quad 月 \quad 日
-
-\vspace{2cm}
-\begin{center}\heiti\zihao{3} 关于论文使用授权的说明\end{center}
-\vspace{6pt}
-
-本人完全了解学校有关保留、使用毕业设计（论文）的规定，同意学校保留并向有关部门送交论文的复印件和电子版，允许论文被查阅和借阅；学校可以公布论文的全部或部分内容，可以采用影印、缩印或其他复制手段保存论文。
-
-\vspace{1cm}
-\hfill 作者签名：\makebox[2.6cm]{}指导教师签名：\makebox[2.6cm]{}日期：\qquad 年 \quad 月 \quad 日
-\clearpage
+\input{chapters/cover}
 
 % ====================== 摘要与目录（罗马数字页码） ======================
 \pagenumbering{Roman}
-\pagestyle{front}
-\ctexset{chapter/pagestyle = front}
+\pagestyle{fancy}
+\openanypage
 \input{chapters/abstract}
 
 \tableofcontents
 
-% ====================== 正文 ======================
+% ====================== 正文（阿拉伯数字页码，每章另起奇数页） ======================
 \mainmatter
-\pagestyle{fancy}
-\ctexset{chapter/pagestyle = fancy}
+\openrightpage
 \input{chapters/ch01-introduction}
 \input{chapters/ch02-background}
 \input{chapters/ch03-requirements}
@@ -71,13 +31,18 @@
 \input{chapters/ch07-experiments}
 \input{chapters/ch08-conclusion}
 
-% ====================== 参考文献与致谢 ======================
+% ====================== 参考文献、附录、致谢、原创性声明和使用授权书 ======================
 \backmatter
-\cleardoublepage
+\openanypage
+\clearpage
 \phantomsection
 \addcontentsline{toc}{chapter}{参考文献}
 \bibliography{refs}
 
+\input{chapters/appendix}
+
 \input{chapters/acknowledgements}
+
+\input{chapters/declaration}
 
 \end{document}

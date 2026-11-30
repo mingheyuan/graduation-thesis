@@ -32,9 +32,9 @@ SENT_CONFIGS = [
     ("ma_extract", "实体+关系智能体"),
     ("ma_audit_rule", "+审核（仅规则）"),
     ("ma_audit_nofb", "+审核（规则+大模型）"),
-    ("ma_full", "完整系统（含反馈）"),
+    ("ma_full", "完整流水线（含反馈）"),
 ]
-SHORT = {"single": "单智能体", "single_selfcheck": "单智能体自检", "ma_extract": "实体+关系", "ma_audit_rule": "+规则审核", "ma_audit_nofb": "+大模型审核", "ma_full": "完整系统"}
+SHORT = {"single": "单智能体", "single_selfcheck": "单智能体自检", "ma_extract": "实体+关系", "ma_audit_rule": "+规则校验", "ma_audit_nofb": "+大模型核验", "ma_full": "完整流水线"}
 DOC_CONFIGS = [
     ("single", "单智能体基线"),
     ("single_selfcheck", "单智能体自检"),
@@ -44,7 +44,7 @@ DOC_CONFIGS = [
     ("ma_audit_nofb", "+审核（无融合、无反馈）"),
     ("ma_audit", "+审核（无融合）"),
     ("ma_full_nofb", "融合+审核（无反馈）"),
-    ("ma_full", "完整系统（融合+审核+反馈）"),
+    ("ma_full", "完整流水线（融合+审核+反馈）"),
 ]
 
 
@@ -213,7 +213,7 @@ def fig_per_relation(conll: dict) -> None:
     xs = range(len(labels))
     ax.bar([x - w / 2 - 0.015 for x in xs], [100 * a[k]["f1"] for k in labels], width=w, color=BLUE, label="单智能体基线", zorder=2)
     ax.bar([x + w / 2 + 0.015 for x in xs], [100 * b[k]["f1"] for k in labels], width=w, color=ORANGE, hatch="///",
-           edgecolor="white", linewidth=0, label="完整系统", zorder=2)
+           edgecolor="white", linewidth=0, label="完整流水线", zorder=2)
     for x, k in zip(xs, labels):
         ax.text(x - w / 2 - 0.015, 100 * a[k]["f1"] + 0.8, f"{100 * a[k]['f1']:.1f}", ha="center", fontsize=9)
         ax.text(x + w / 2 + 0.015, 100 * b[k]["f1"] + 0.8, f"{100 * b[k]['f1']:.1f}", ha="center", fontsize=9)
@@ -321,6 +321,36 @@ def fig_cost(conll: dict, duie: dict) -> None:
     plt.close(fig)
 
 
+def fig_run_variance() -> None:
+    """重复运行：每个配置各次运行的关系 F1（圆点）及其均值（短横线）。"""
+    path = RES / "run_variance.json"
+    if not path.exists():
+        return
+    data = json.loads(path.read_text(encoding="utf-8"))
+    fig, axes = plt.subplots(1, 2, figsize=(12.6, 3.9), sharey=False)
+    for ax, (ds, title) in zip(axes, [("conll04", "CoNLL04 测试集（288 句，3 次运行）"), ("duie", "DuIE 2.0 开发集抽样（1000 句，2 次运行）")]):
+        res = data[ds]
+        keys = [k for k, _ in SENT_CONFIGS]
+        every = [v for k in keys for v in res["configs"][k]["f1"]["values"]]
+        for x, k in enumerate(keys):
+            f1 = res["configs"][k]["f1"]
+            n = len(f1["values"])
+            for i, v in enumerate(f1["values"]):
+                ax.scatter(x + (i - (n - 1) / 2) * 0.16, v, s=58, color=BLUE, edgecolor="white", linewidth=1.5, zorder=3,
+                           label="单次运行" if x == 0 and i == 0 else None)
+            ax.plot([x - 0.3, x + 0.3], [f1["mean"]] * 2, color=INK, linewidth=1.6, zorder=2, label="均值" if x == 0 else None)
+            ax.text(x, max(f1["values"]) + 0.45, f"{f1['mean']:.1f}", ha="center", va="bottom", fontsize=10, color=INK)
+        ax.set_xticks(range(len(keys)), [SHORT[k].replace("单智能体自检", "单智能体\n自检") for k in keys], fontsize=9.5)
+        ax.set_ylim(min(every) - 1.2, max(every) + 1.6)
+        ax.set_title(title, loc="left")
+        ax.set_ylabel("关系抽取 F1（%）")
+        ax.legend(frameon=False, loc="lower right", ncol=2)
+        style(ax)
+    fig.tight_layout(w_pad=3)
+    fig.savefig(FIG / "fig_run_variance.png")
+    plt.close(fig)
+
+
 def variance_section() -> list[str]:
     """重复运行的汇总（由 analyze_runs.py 生成的 run_variance.json）。"""
     path = RES / "run_variance.json"
@@ -364,8 +394,8 @@ def main() -> None:
     out += sentence_table(conll, "实体") + ["", "配对自助检验（关系 F1，5000 次重采样）：", ""] + significance_table(conll, sent_pairs)
     out += ["", "实体 F1 的配对检验：", ""] + significance_table(conll, [("single", "ma_extract"), ("ma_extract", "ma_full"), ("single", "ma_full")], "entity")
     out += ["", "审核结论统计：", ""] + audit_table(conll)
-    out += ["", "各实体类型（单智能体基线与完整系统）：", ""] + per_label_table(conll, "entity_macro", "single", "ma_full")
-    out += ["", "各关系类型（单智能体基线与完整系统）：", ""] + per_label_table(conll, "relation_macro", "single", "ma_full")
+    out += ["", "各实体类型（单智能体基线与完整流水线）：", ""] + per_label_table(conll, "entity_macro", "single", "ma_full")
+    out += ["", "各关系类型（单智能体基线与完整流水线）：", ""] + per_label_table(conll, "relation_macro", "single", "ma_full")
     out += ["", "调用开销：", ""] + cost_table(conll, SENT_CONFIGS)
     out += ["", "## 2 DuIE 2.0 开发集抽样（1000 句）", "", "DuIE 只标注了参与关系的实体，这里的实体指标只统计最终三元组中出现的实体（不区分类型）。", ""]
     out += sentence_table(duie, "关系实体") + ["", "配对自助检验（关系 F1）：", ""] + significance_table(duie, sent_pairs)
@@ -380,7 +410,7 @@ def main() -> None:
                    f"{100 * t['rel']['delta_f1']:+.2f} | {t['rel']['p_value']:.3f} |")
     st = doc["metrics"]["ma_fusion"]["pipeline_stats"]
     out += ["", f"融合过程统计（200 篇）：实体名 {st['fusion_mentions']} 个，归并为 {st['fusion_nodes']} 个节点；规则直接合并 {st['fusion_rule_merges']} 次；"
-            f"交大模型判定的候选对 {st['fusion_llm_pairs']} 对，其中判为同一实体 {st['fusion_llm_merges']} 对；三元组 {st['fusion_triples_in']} → {st['fusion_triples_out']}。"]
+            f"交大语言模型判定的候选对 {st['fusion_llm_pairs']} 对，其中判为同一实体 {st['fusion_llm_merges']} 对；三元组 {st['fusion_triples_in']} → {st['fusion_triples_out']}。"]
     out += ["", "调用开销：", ""] + cost_table(doc, DOC_CONFIGS)
     out += ["", "## 4 Re-DocRED 开发集抽样（200 篇）：完整流水线", "",
             "带审核的配置第一批（2026-11-29 上午，DeepSeek 官方接口）在 200 篇上运行到一半时因额度中断，余下的调用和单智能体自检对照在同日下午经中转接口调用同一版本的模型补齐。", "",
@@ -394,10 +424,10 @@ def main() -> None:
         out.append(f"| {names[b]} 相对 {names[a]} | {100 * t['delta_f1']:+.2f} | [{100 * t['ci95'][0]:+.2f}, {100 * t['ci95'][1]:+.2f}] | {t['p_value']:.3f} |")
     s2 = sub["metrics"]["ma_full"]["pipeline_stats"]
     out += ["", f"完整流水线的审核统计（200 篇）：通过 {s2['audit_accepted']} 条，拒绝 {s2['audit_rejected']} 条（其中规则拒绝 {s2.get('audit_rule_rejected', 0)} 条），"
-            f"修正 {s2['audit_revised']} 条；审核智能体提出疑似遗漏 {s2['audit_feedback_suggested']} 条，经关系抽取智能体复核后补入 {s2['audit_feedback_added']} 条；"
+            f"修正 {s2['audit_revised']} 条；审核智能体提出疑似遗漏 {s2['audit_feedback_suggested']} 条，经关系抽取智能体确认后补入 {s2['audit_feedback_added']} 条；"
             f"剔除实体 {s2['audit_entity_dropped']} 个。"]
     da = err["redocred"]["audit"]
-    out += ["", f"审核决定与标注的符合情况（200 篇，完整系统）：被拒绝的三元组中不在标注里的 {da['rejected_not_in_gold']} 条、在标注里的 {da['rejected_in_gold']} 条；"
+    out += ["", f"审核决定与标注的符合情况（200 篇，完整流水线）：被拒绝的三元组中不在标注里的 {da['rejected_not_in_gold']} 条、在标注里的 {da['rejected_in_gold']} 条；"
             f"反馈补充的三元组中在标注里的 {da['feedback_in_gold']} 条、不在标注里的 {da['feedback_not_in_gold']} 条；"
             f"审核修正后通过的三元组中在标注里的 {da['revised_in_gold']} 条、不在标注里的 {da['revised_not_in_gold']} 条。"]
     out += ["", "## 5 错误分析（由 `analyze_errors.py` 生成）", ""]
@@ -405,7 +435,7 @@ def main() -> None:
     for ds, title in (("conll04", "CoNLL04"), ("duie", "DuIE 2.0")):
         et = err[ds]["error_types"]
         out += [f"{title} 关系抽取错误的类型分布（条数）：", "",
-                "| 错误类型 | 单智能体基线：多报 | 完整系统：多报 | 单智能体基线：漏报 | 完整系统：漏报 |", "| --- | --- | --- | --- | --- |"]
+                "| 错误类型 | 单智能体基线：多报 | 完整流水线：多报 | 单智能体基线：漏报 | 完整流水线：漏报 |", "| --- | --- | --- | --- | --- |"]
         kinds = ["标注中无对应关系", "完全遗漏", "实体边界不一致", "关系类型选错", "方向颠倒"]
         for k in kinds:
             cell = lambda c, side: str(et[c][side].get(k, "—")) if k in et[c][side] or (k != "标注中无对应关系" and side == "fp") or (k != "完全遗漏" and side == "fn") else "—"  # noqa: E731
@@ -413,7 +443,7 @@ def main() -> None:
         out.append(f"| 合计 | {et['single']['fp_total']} | {et['ma_full']['fp_total']} | {et['single']['fn_total']} | {et['ma_full']['fn_total']} |")
         bg = err[ds]["by_gold_triples"]
         out += ["", f"{title} 按句内标注三元组数分组的关系 P / R / F1（%）：", "",
-                "| 句内三元组数 | 句数 | 单智能体基线 | 单智能体自检 | 完整系统 |", "| --- | --- | --- | --- | --- |"]
+                "| 句内三元组数 | 句数 | 单智能体基线 | 单智能体自检 | 完整流水线 |", "| --- | --- | --- | --- | --- |"]
         for k in bg["single"]:
             f = lambda c: f"{pct(bg[c][k]['p'])} / {pct(bg[c][k]['r'])} / {pct(bg[c][k]['f1'])}"  # noqa: E731
             out.append(f"| {k} | {bg['single'][k]['sentences']} | {f('single')} | {f('single_selfcheck')} | {f('ma_full')} |")
@@ -430,7 +460,8 @@ def main() -> None:
     fig_fusion(doc)
     fig_cost(conll, duie)
     fig_document(sub)
-    print("已生成 results/summary.md 和 figures/ 下 6 张图")
+    fig_run_variance()
+    print("已生成 results/summary.md 和 figures/ 下 7 张图")
 
 
 if __name__ == "__main__":

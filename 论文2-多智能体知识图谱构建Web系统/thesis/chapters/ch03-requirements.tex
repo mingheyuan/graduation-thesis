@@ -1,7 +1,7 @@
 % !TeX root = ../main.tex
 \chapter{需求分析}\label{chap:requirements}
 
-本章从系统目标出发，分析用户角色、功能需求和非功能需求，并给出主要业务流程，作为系统设计的依据。
+本章从系统目标出发，依次分析可行性、用户角色与核心用例、功能需求和非功能需求，并给出主要业务流程，作为系统设计的依据。
 
 \section{系统目标}
 
@@ -17,15 +17,15 @@
 
 （4）数据与合规。系统处理的是用户自行提交的文本。实验使用的三个数据集均可公开获取，其中 DuIE 2.0 的使用协议限定非商业的科研或教学用途，本课题的使用方式符合该协议。
 
-\section{用户角色}
+\section{用户角色与用例}
 
 系统设两类用户，如表~\ref{tab:user-roles} 所示。
 
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering
   \caption{用户角色}\label{tab:user-roles}
   \zihao{5}
-  \begin{tabularx}{\textwidth}{L{0.33}L{0.90}L{1.77}}
+  \begin{tabularx}{\textwidth}{L{0.36}L{0.93}L{1.71}}
     \toprule
     \centering 角色 & \centering 说明 & \centering\arraybackslash 权限 \\
     \midrule
@@ -43,13 +43,13 @@
   \caption{系统用例图}\label{fig:usecase}
 \end{figure}
 
-其中最核心的两个用例是“提交文本构建图谱”和“人工复核待审三元组”，它们的用例规约分别如表~\ref{tab:usecase-build} 和表~\ref{tab:usecase-review} 所示。
+其中最核心的两个用例是“提交文本构建图谱”和“人工复核三元组”，它们的用例规约分别如表~\ref{tab:usecase-build} 和表~\ref{tab:usecase-review} 所示。
 
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering
   \caption{用例规约：提交文本构建图谱}\label{tab:usecase-build}
   \zihao{5}
-  \begin{tabularx}{\textwidth}{L{0.21}L{1.79}}
+  \begin{tabularx}{\textwidth}{L{0.23}L{1.77}}
     \toprule
     \centering 项目 & \centering\arraybackslash 内容 \\
     \midrule
@@ -57,24 +57,24 @@
     前置条件 & 用户已登录；系统中至少有一个 Schema；大语言模型服务可用 \\
     基本流程 & 1. 用户进入图谱构建页面；2. 输入文本或上传文件，选择 Schema 和构建选项；3. 提交；4. 系统创建任务并在后台执行；5. 页面实时显示各智能体的消息和当前阶段；6. 任务完成，页面显示结果摘要和每条三元组的审核结论 \\
     备选流程 & 2a. 文本为空或超过长度上限：提示错误，不创建任务。4a. 执行过程中出错（如模型服务不可用）：任务状态置为失败，页面显示错误原因 \\
-    后置条件 & 通过审核的知识已写入图谱；待复核的知识进入审核队列；任务的原文、消息轨迹和审核记录已保存 \\
+    后置条件 & 通过审核的知识已写入图谱；待复核的知识进入人工复核队列；任务的原文、消息轨迹和审核记录已保存 \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering
-  \caption{用例规约：人工复核待审三元组}\label{tab:usecase-review}
+  \caption{用例规约：人工复核三元组}\label{tab:usecase-review}
   \zihao{5}
-  \begin{tabularx}{\textwidth}{L{0.21}L{1.79}}
+  \begin{tabularx}{\textwidth}{L{0.23}L{1.77}}
     \toprule
     \centering 项目 & \centering\arraybackslash 内容 \\
     \midrule
     参与者 & 管理员 \\
-    前置条件 & 管理员已登录；审核队列中有待复核的三元组 \\
+    前置条件 & 管理员已登录；人工复核队列中有待复核的三元组 \\
     基本流程 & 1. 管理员进入审核中心；2. 查看待复核三元组的头尾实体、原文证据、置信度和审核智能体的说明；3. 选择“通过”；4. 系统把该三元组的状态改为已入库，并记录复核人 \\
     备选流程 & 3a. 选择“驳回”：系统从图谱中删除该三元组，并在审核记录中记为拒绝 \\
-    后置条件 & 该三元组不再出现在审核队列中；审核记录中保存了复核结果和复核人 \\
+    后置条件 & 该三元组不再出现在人工复核队列中；审核记录中保存了复核结果和复核人 \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -87,11 +87,11 @@
 
 图谱构建是系统的核心功能，需求如表~\ref{tab:req-build} 所示。
 
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering
   \caption{图谱构建功能需求}\label{tab:req-build}
   \zihao{5}
-  \begin{tabularx}{\textwidth}{L{0.16}L{0.47}L{2.37}}
+  \begin{tabularx}{\textwidth}{L{0.20}L{0.48}L{2.32}}
     \toprule
     \centering 编号 & \centering 功能 & \centering\arraybackslash 说明 \\
     \midrule
@@ -103,7 +103,7 @@
     F6 & 知识融合 & 归并同一实体的不同写法，与图谱中已有实体对齐，去除重复的三元组 \\
     F7 & 知识审核 & 对三元组做规则校验和大模型核验，给出通过、拒绝、修正或待人工复核的结论 \\
     F8 & 过程展示 & 实时显示当前阶段、各智能体之间的消息和中间结果 \\
-    F9 & 结果入库 & 审核通过的知识自动写入图数据库，待复核的进入人工审核队列，被拒绝的只保留记录 \\
+    F9 & 结果入库 & 审核通过的知识自动写入图数据库，待复核的进入人工复核队列，被拒绝的只保留记录 \\
     F10 & 任务记录 & 保存每次构建的原文、选项、消息轨迹、审核记录和统计信息，可随时回看 \\
     \bottomrule
   \end{tabularx}
@@ -115,11 +115,11 @@
 
 图谱可视化的需求如表~\ref{tab:req-visualization} 所示。
 
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering
   \caption{图谱可视化功能需求}\label{tab:req-visualization}
   \zihao{5}
-  \begin{tabularx}{\textwidth}{L{0.18}L{0.43}L{2.39}}
+  \begin{tabularx}{\textwidth}{L{0.20}L{0.45}L{2.35}}
     \toprule
     \centering 编号 & \centering 功能 & \centering\arraybackslash 说明 \\
     \midrule
@@ -136,11 +136,11 @@
 
 图谱查询的需求如表~\ref{tab:req-query} 所示。
 
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering
   \caption{图谱查询功能需求}\label{tab:req-query}
   \zihao{5}
-  \begin{tabularx}{\textwidth}{L{0.16}L{0.49}L{2.35}}
+  \begin{tabularx}{\textwidth}{L{0.20}L{0.52}L{2.28}}
     \toprule
     \centering 编号 & \centering 功能 & \centering\arraybackslash 说明 \\
     \midrule
@@ -157,11 +157,11 @@
 
 图谱管理的需求如表~\ref{tab:req-manage} 所示。
 
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering
   \caption{图谱管理功能需求}\label{tab:req-manage}
   \zihao{5}
-  \begin{tabularx}{\textwidth}{L{0.19}L{0.52}L{2.29}}
+  \begin{tabularx}{\textwidth}{L{0.21}L{0.51}L{2.28}}
     \toprule
     \centering 编号 & \centering 功能 & \centering\arraybackslash 说明 \\
     \midrule
@@ -178,11 +178,11 @@
 
 系统管理的需求如表~\ref{tab:req-system} 所示。
 
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering
   \caption{系统管理功能需求}\label{tab:req-system}
   \zihao{5}
-  \begin{tabularx}{\textwidth}{L{0.20}C{0.39}L{2.41}}
+  \begin{tabularx}{\textwidth}{L{0.22}C{0.40}L{2.38}}
     \toprule
     \centering 编号 & \centering 功能 & \centering\arraybackslash 说明 \\
     \midrule
@@ -195,7 +195,7 @@
 
 \section{非功能需求}
 
-（1）准确性。在公开数据集上，完整的多智能体流水线的关系抽取 F1 应不低于单智能体基线；启用知识融合后，被拆分成多个节点的实体应明显减少。这两点通过第~\ref{chap:experiments}~章的实验验证。
+（1）准确性。在公开数据集上，完整流水线（启用全部四个智能体）的关系抽取 F1 应不低于单智能体基线；启用知识融合后，被拆分成多个节点的实体应明显减少。这两点通过第~\ref{chap:experiments}~章的实验验证。
 
 （2）自动化程度。从提交文本到知识入库不需要人工操作；需要人工复核的条目应只占少数。
 
@@ -219,12 +219,10 @@
   \caption{图谱构建与人工审核的业务流程}\label{fig:flow}
 \end{figure}
 
-（1）图谱构建流程。用户登录后进入图谱构建页面，输入或上传文本，选择 Schema 和构建选项后提交。系统创建任务并在后台执行，页面实时显示四个智能体依次工作的过程。任务完成后，页面显示新增实体数、通过、待复核和被拒绝的三元组数，并列出每条三元组的审核结论。用户可以跳转到可视化页面查看图谱。
-
-（2）人工审核流程。管理员进入审核中心，查看待复核的三元组、原文证据和审核智能体给出的说明。选择通过，则该三元组正式入库；选择驳回，则从图谱中删除。两种操作都会记入审核记录。
+（1）图谱构建流程和（2）人工审核流程的步骤与表~\ref{tab:usecase-build}、表~\ref{tab:usecase-review} 的用例规约一致：用户提交文本后，系统在后台执行构建任务并实时显示四个智能体的工作过程，任务完成后列出每条三元组的审核结论；待复核的三元组由管理员在审核中心通过或驳回，两种操作都记入审核记录。
 
 （3）查询与维护流程。用户在查询页面按名称检索实体，查看其属性、关系和邻域子图；或选择两个实体查询其间的路径；或直接用自然语言提问。管理员如果发现两个节点实际是同一实体，可以在管理页面将其合并，系统自动把被合并节点的名称并入别名、把它的关系迁移到保留的节点上。
 
 \section{本章小结}
 
-本章分析了系统的可行性，明确了系统的目标和两类用户角色，给出了核心用例的规约，从图谱构建、可视化、查询、管理和系统管理五个方面列出了功能需求，给出了准确性、性能、安全性等非功能需求，并描述了三条主要业务流程。
+本章明确了系统的目标，分析了可行性，确定了两类用户角色，给出了核心用例的规约，从图谱构建、可视化、查询、管理和系统管理五个方面列出了功能需求，给出了准确性、性能、安全性等非功能需求，并描述了三条主要业务流程。

@@ -147,7 +147,7 @@ def main() -> None:
               f"关系 P={m['relation']['p']:.4f} R={m['relation']['r']:.4f} F1={m['relation']['f1']:.4f} | "
               f"{m['triple_status']} | calls={m['llm_usage']['calls']}", flush=True)
 
-    # 配对自助检验：各配置相对单智能体基线、完整系统相对仅抽取
+    # 配对自助检验：各配置相对单智能体基线、完整流水线相对仅抽取
     tests = {}
     for a, b in [("single", "ma_extract"), ("single", "ma_full"), ("ma_extract", "ma_full"),
                  ("single", "single_selfcheck"), ("single_selfcheck", "ma_extract"), ("single_selfcheck", "ma_audit_nofb"),
